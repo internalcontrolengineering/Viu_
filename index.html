@@ -27,7 +27,6 @@
     --orange: #ff9f0a;
     --purple: #bf5af2;
     --shadow: 0 30px 80px rgba(0,0,0,.5);
-    --overlay-bg: rgba(0,0,0,.65);
     --ease: cubic-bezier(.22,1,.36,1);
     --spring: cubic-bezier(.34,1.4,.64,1);
     --intro-logo-size: 180px;
@@ -49,7 +48,6 @@
     --orange: #c93400;
     --purple: #7c3aed;
     --shadow: 0 30px 80px rgba(0,0,0,.12);
-    --overlay-bg: rgba(255,255,255,.5);
   }
   * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
   html, body { width:100%; height:100%; overflow:hidden; }
@@ -200,12 +198,14 @@
   .btn-sm { padding: 8px 14px; font-size: 13px; width: auto; }
   .btn:disabled { opacity:.45; cursor:not-allowed; }
 
+  /* ============ FACE SCAN ============ */
   .face-scan-zone {
-    width: 200px; height: 250px; margin: 16px auto;
+    width: 200px; height: 220px; margin: 12px auto;
     border-radius: 50% / 42%; border: 3px solid var(--accent);
     background: #000; position: relative; overflow: hidden;
     box-shadow: 0 0 40px rgba(10,132,255,.4);
     transition: border-color .3s;
+    flex-shrink: 0;
   }
   .face-scan-zone video {
     position:absolute; inset:0; width:100%; height:100%;
@@ -221,10 +221,31 @@
   }
   .face-scan-zone.ok::before, .face-scan-zone.deny::before { display: none; }
   @keyframes scanLine { 0% { top:0; } 100% { top:100%; } }
-  .face-status { text-align:center; font-size: 14px; font-weight:600; min-height: 40px; margin-top: 12px; }
-  .face-status.ok { color: var(--green); }
-  .face-status.deny { color: var(--red); }
-  .face-status.warn { color: var(--orange); }
+
+  .face-status {
+    text-align:center; font-size: 13.5px; font-weight:600;
+    min-height: 48px; margin: 10px 0 14px;
+    padding: 10px 12px; border-radius: 12px;
+    background: var(--bg-sunk);
+    border: 1px solid var(--border);
+    color: var(--text-2);
+    display: flex; align-items: center; justify-content: center;
+    line-height: 1.4;
+    flex-shrink: 0;
+    word-break: break-word;
+  }
+  .face-status.ok { color: var(--green); border-color: rgba(48,209,88,.35); background: rgba(48,209,88,.08); }
+  .face-status.deny { color: var(--red); border-color: rgba(255,69,58,.35); background: rgba(255,69,58,.08); }
+  .face-status.warn { color: var(--orange); border-color: rgba(255,159,10,.35); background: rgba(255,159,10,.08); }
+
+  .face-modal-box {
+    max-height: 92vh;
+    display: flex; flex-direction: column;
+  }
+  .face-modal-box .modal-body {
+    overflow-y: auto;
+    padding-right: 4px;
+  }
 
   .gate-msg { text-align:center; font-size:12.5px; color: var(--text-2); margin-top: 14px; line-height:1.5; }
   .gate-msg a { color: var(--accent); cursor:pointer; text-decoration:none; }
@@ -409,6 +430,31 @@
   .config-row .info strong { display:block; font-size: 13.5px; font-weight:600; }
   .config-row .info span { display:block; font-size: 11.5px; color: var(--text-2); margin-top:2px; line-height:1.4; }
 
+  .config-field {
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--border);
+    display: flex; flex-direction: column; gap: 6px;
+  }
+  .config-field:last-child { border-bottom: none; }
+  .config-field label {
+    font-size: 11.5px; font-weight: 600;
+    color: var(--text-2); text-transform: uppercase;
+    letter-spacing: .04em;
+  }
+  .config-field input[type="text"],
+  .config-field input[type="number"],
+  .config-field textarea {
+    width: 100%; padding: 10px 12px; border-radius: 10px;
+    background: var(--bg-elev); border: 1px solid var(--border-2);
+    color: var(--text); font-size: 13.5px; outline: none;
+    font-family: inherit;
+  }
+  .config-field input:focus, .config-field textarea:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(10,132,255,.15);
+  }
+  .config-field .hint { font-size: 11px; color: var(--text-3); margin-top: 2px; }
+
   .segmented {
     display:inline-flex; background: var(--bg-hover);
     border-radius: 10px; padding: 2px; gap:2px; flex-shrink:0;
@@ -515,7 +561,7 @@
   /* ============ LOGO PREVIEW BOXES ============ */
   .logo-split-row {
     display: grid; grid-template-columns: 1fr 1fr; gap: 12px;
-    padding: 12px 0;
+    padding: 4px 0;
   }
   .logo-box {
     display: flex; flex-direction: column; gap: 8px;
@@ -535,6 +581,7 @@
   .logo-preview-box svg { width: 60%; height: 60%; opacity: .4; }
   .logo-box .label { font-size: 11px; font-weight: 600; color: var(--text-2); text-transform: uppercase; letter-spacing: .04em; }
   .logo-box .actions { display: flex; gap: 4px; }
+  .logo-box .actions .btn { padding: 5px 10px; font-size: 11px; }
 
   /* ============ RESPONSIVE ============ */
   @media (max-width: 640px) {
@@ -556,6 +603,7 @@
     .device span { font-size: 11px; }
     .device small { font-size: 9px; }
     .direction-selector { padding: 8px; gap: 6px; }
+    .face-scan-zone { width: 170px; height: 190px; }
   }
   @media (max-width: 380px) {
     .pin-digit { width: 34px; height: 42px; font-size: 18px; }
@@ -569,7 +617,6 @@
 <div id="introOverlay">
   <div id="introLogoWrap" style="display:flex; flex-direction:column; align-items:center;">
     <div class="intro-logo-slot" id="introLogoSlot">
-      <!-- Fallback SVG por defecto -->
       <svg id="introLogoDefault" viewBox="0 0 100 100">
         <defs>
           <linearGradient id="g1" x1="0" y1="0" x2="1" y2="1">
@@ -595,7 +642,7 @@
     <img id="gateLogoCustom" class="hidden" alt="">
   </div>
   <div>
-    <h1>Viu</h1>
+    <h1 id="gateTitle">Viu</h1>
     <p class="gate-sub">Duplicación segura con PIN de un solo uso o verificación facial</p>
   </div>
 
@@ -751,10 +798,26 @@
     <div class="config-section" id="brandingSection">
       <div class="config-section-title">Marca e Intro</div>
       <div class="config-group">
-        <div class="config-row" style="flex-direction: column; align-items: stretch; gap: 4px;">
-          <div class="info"><strong>Logo de la aplicación</strong><span>Se usa en el intro, login y barra superior. Sube versiones claras y oscuras.</span></div>
+        <div class="config-field">
+          <label>Nombre de la aplicación</label>
+          <input type="text" id="appNameInput" maxlength="24" placeholder="Viu">
+          <div class="hint">Aparece en la barra superior, login y título</div>
         </div>
-        <div style="padding: 0 16px 14px;">
+        <div class="config-field">
+          <label>Texto del intro (opcional)</label>
+          <input type="text" id="introTextInput" maxlength="40" placeholder="Ej. Duplicación segura">
+          <div class="hint">Se muestra debajo del logo al final del intro</div>
+        </div>
+        <div class="config-field">
+          <label>Duración del intro (segundos)</label>
+          <input type="number" id="introDurationInput" min="1" max="15" value="4">
+          <div class="hint">Tiempo total de la animación del logo</div>
+        </div>
+      </div>
+
+      <div class="config-group" style="margin-top: 10px;">
+        <div class="config-field">
+          <label>Logo de la aplicación</label>
           <div class="logo-split-row">
             <div class="logo-box">
               <div class="logo-preview-box light-bg" id="logoLightPrev">
@@ -780,9 +843,12 @@
           <input type="file" id="logoLightInput" accept="image/*" class="hidden">
           <input type="file" id="logoDarkInput" accept="image/*" class="hidden">
         </div>
-        <div class="config-row">
-          <div class="info"><strong>Tamaño del logo en intro</strong><span id="logoSizeVal">180px</span></div>
-          <input type="range" id="logoSizeInput" min="60" max="360" value="180" style="width: 130px; accent-color: var(--accent);">
+        <div class="config-field">
+          <label>Tamaño del logo en intro</label>
+          <div style="display:flex; align-items:center; gap:10px;">
+            <input type="range" id="logoSizeInput" min="60" max="360" value="180" style="flex:1; accent-color: var(--accent);">
+            <span id="logoSizeVal" style="font-size:12px; font-weight:600; color:var(--text-2); min-width:52px; text-align:right;">180px</span>
+          </div>
         </div>
       </div>
     </div>
@@ -898,7 +964,7 @@
 
 <!-- ============ MODAL: ROSTROS ============ -->
 <div class="modal-backdrop" id="facesModal">
-  <div class="modal-box">
+  <div class="modal-box face-modal-box">
     <h2>Rostros autorizados</h2>
     <p>Solo los rostros registrados aquí pueden acceder vía verificación facial.</p>
     <div class="modal-body">
@@ -917,13 +983,15 @@
 
 <!-- ============ MODAL: REGISTRO FACIAL ============ -->
 <div class="modal-backdrop" id="enrollFaceModal">
-  <div class="modal-box">
+  <div class="modal-box face-modal-box">
     <h2 id="enrollTitle">Registrar rostro</h2>
-    <p id="enrollDesc">Coloca tu rostro en el óvalo y gira la cabeza lentamente a ambos lados.</p>
-    <div class="face-scan-zone" id="enrollZone">
-      <video id="enrollVideo" autoplay playsinline muted></video>
+    <div class="modal-body">
+      <p id="enrollDesc" style="margin-bottom: 8px;">Coloca tu rostro en el óvalo y gira la cabeza lentamente a ambos lados.</p>
+      <div class="face-scan-zone" id="enrollZone">
+        <video id="enrollVideo" autoplay playsinline muted></video>
+      </div>
+      <div class="face-status" id="enrollStatus">Esperando inicio…</div>
     </div>
-    <div class="face-status" id="enrollStatus">Esperando inicio…</div>
     <div class="modal-actions">
       <button class="btn btn-secondary btn-sm" id="enrollCancelBtn">Cancelar</button>
       <button class="btn btn-primary btn-sm" id="enrollStartBtn">Iniciar captura</button>
@@ -945,7 +1013,7 @@
 
 <!-- ============ MODAL: ADMIN SETUP ============ -->
 <div class="modal-backdrop" id="adminSetupModal">
-  <div class="modal-box">
+  <div class="modal-box face-modal-box">
     <h2>Configuración inicial</h2>
     <p>Antes de usar Viu, registra al administrador principal. Solo tú podrás generar PINs y autorizar rostros.</p>
     <div class="modal-body">
@@ -977,7 +1045,7 @@
 
 <script>
 /* =====================================================================
-   VIU — Autenticación robusta + duplicación + logo personalizable
+   VIU — Autenticación robusta + duplicación + logo/marca personalizables
    ===================================================================== */
 
 const SUPABASE_URL = 'https://udeynaubfucberwuaogg.supabase.co';
@@ -989,7 +1057,9 @@ const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_
 const SESSION_KEY = 'viu_session_v1';
 const ADMIN_KEY = 'viu_admin_v1';
 const FACES_KEY = 'viu_faces_v1';
-const LOGO_KEY = 'viu_logo_v1';          // { light: dataUrl|null, dark: dataUrl|null, size: number }
+const LOGO_KEY = 'viu_logo_v1';
+const BRAND_KEY = 'viu_brand_v1';
+const PREFS_KEY = 'viu_prefs_v1';
 const PIN_TABLE = 'viu_pins';
 const FACE_TABLE = 'viu_faces';
 const LOG_TABLE = 'viu_access_log';
@@ -1011,11 +1081,10 @@ const state = {
   shareEmails: [],
   pendingPin: null,
   faceStream: null,
-  faceStep: 0,
-  faceMovements: { left: false, right: false },
   enrollStream: null,
   isEnrolling: false,
-  logo: { light: null, dark: null, size: 180 }
+  logo: { light: null, dark: null, size: 180 },
+  brand: { appName: 'Viu', introText: '', introDuration: 4 }
 };
 
 /* ---------- Helpers ---------- */
@@ -1066,6 +1135,49 @@ async function hashPassword(pwd) {
   return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
 }
 
+/* ---------- Preferencias persistentes ---------- */
+function loadPrefs() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(PREFS_KEY) || 'null');
+    if (saved && typeof saved === 'object') {
+      if (saved.theme) state.theme = saved.theme;
+      if (saved.direction) state.direction = saved.direction;
+      if (saved.captureMode) state.captureMode = saved.captureMode;
+      if (saved.quality) state.quality = Number(saved.quality);
+      if (saved.fpsTarget) state.fpsTarget = Number(saved.fpsTarget);
+      if (typeof saved.audio === 'boolean') state.audio = saved.audio;
+      if (typeof saved.showStats === 'boolean') state.showStats = saved.showStats;
+      if (typeof saved.allowInteraction === 'boolean') state.allowInteraction = saved.allowInteraction;
+    }
+  } catch {}
+}
+function savePrefs() {
+  try {
+    localStorage.setItem(PREFS_KEY, JSON.stringify({
+      theme: state.theme,
+      direction: state.direction,
+      captureMode: state.captureMode,
+      quality: state.quality,
+      fpsTarget: state.fpsTarget,
+      audio: state.audio,
+      showStats: state.showStats,
+      allowInteraction: state.allowInteraction
+    }));
+  } catch {}
+}
+
+function syncPrefsUI() {
+  document.querySelectorAll('#themeSeg button').forEach(b => b.classList.toggle('active', b.dataset.theme === state.theme));
+  document.querySelectorAll('#qualitySeg button').forEach(b => b.classList.toggle('active', Number(b.dataset.q) === state.quality));
+  document.querySelectorAll('#fpsSeg button').forEach(b => b.classList.toggle('active', Number(b.dataset.f) === state.fpsTarget));
+  document.querySelectorAll('#directionSel .device').forEach(d => d.classList.toggle('active', d.dataset.dir === state.direction));
+  document.querySelectorAll('#captureMode .mode-opt').forEach(m => m.classList.toggle('active', m.dataset.mode === state.captureMode));
+  $('audioSwitch').classList.toggle('on', state.audio);
+  $('statsSwitch').classList.toggle('on', state.showStats);
+  $('interactSwitch').classList.toggle('on', state.allowInteraction);
+  $('statsRow').style.display = state.showStats ? '' : 'none';
+}
+
 /* ---------- Theme ---------- */
 function applyTheme() {
   const mode = state.theme;
@@ -1077,6 +1189,34 @@ function applyTheme() {
     b.classList.toggle('active', b.dataset.theme === mode);
   });
   applyLogoToUI();
+}
+
+/* ---------- BRAND (nombre, intro, duración) ---------- */
+function loadBrand() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(BRAND_KEY) || '{}');
+    state.brand = {
+      appName: (saved.appName || 'Viu').trim() || 'Viu',
+      introText: saved.introText || '',
+      introDuration: Number(saved.introDuration) || 4
+    };
+  } catch {
+    state.brand = { appName: 'Viu', introText: '', introDuration: 4 };
+  }
+}
+function saveBrand() {
+  try { localStorage.setItem(BRAND_KEY, JSON.stringify(state.brand)); } catch {}
+}
+function applyBrandToUI() {
+  const name = state.brand.appName || 'Viu';
+  document.title = name + ' — Duplicación segura';
+  if ($('brandName')) $('brandName').textContent = name;
+  if ($('gateTitle')) $('gateTitle').textContent = name;
+  if ($('introAppName')) $('introAppName').textContent = name.toUpperCase();
+  if ($('introText')) $('introText').textContent = state.brand.introText || '';
+  if ($('appNameInput')) $('appNameInput').value = name;
+  if ($('introTextInput')) $('introTextInput').value = state.brand.introText || '';
+  if ($('introDurationInput')) $('introDurationInput').value = state.brand.introDuration || 4;
 }
 
 /* ---------- LOGO ---------- */
@@ -1107,7 +1247,6 @@ function applyLogoToUI() {
   const size = state.logo.size || 180;
   document.documentElement.style.setProperty('--intro-logo-size', size + 'px');
 
-  // Intro
   const introCustom = $('introLogoCustom');
   const introDefault = $('introLogoDefault');
   if (introCustom && introDefault) {
@@ -1122,7 +1261,6 @@ function applyLogoToUI() {
     }
   }
 
-  // Gate logo (login)
   const gateCustom = $('gateLogoCustom');
   const gateDefault = $('gateLogoDefault');
   if (gateCustom && gateDefault) {
@@ -1137,7 +1275,6 @@ function applyLogoToUI() {
     }
   }
 
-  // Brand mark (topbar)
   const brandCustom = $('brandMarkCustom');
   const brandDefault = $('brandMarkDefault');
   if (brandCustom && brandDefault) {
@@ -1152,7 +1289,6 @@ function applyLogoToUI() {
     }
   }
 
-  // Preview boxes en el panel
   renderLogoPreviews();
 }
 
@@ -1195,19 +1331,24 @@ async function playIntro() {
   const text = $('introText');
   const name = $('introAppName');
 
-  // Aplicar logo antes de animar
   applyLogoToUI();
+  applyBrandToUI();
 
   await new Promise(r => setTimeout(r, 200));
   logoSlot.classList.add('animate');
-  await new Promise(r => setTimeout(r, 2600));
+
+  const dur = Math.max(2600, (state.brand.introDuration || 4) * 1000);
+  await new Promise(r => setTimeout(r, dur));
+
   name.classList.add('visible');
+  if (state.brand.introText) text.classList.add('visible');
   await new Promise(r => setTimeout(r, 1200));
+
   overlay.classList.add('hidden');
   setTimeout(() => { overlay.style.display = 'none'; }, 700);
 }
 
-/* ---------- Session persistence ---------- */
+/* ---------- Session ---------- */
 function saveSession(sess) {
   state.session = sess;
   try { localStorage.setItem(SESSION_KEY, JSON.stringify(sess)); } catch {}
@@ -1226,7 +1367,7 @@ function clearSession() {
   try { localStorage.removeItem(SESSION_KEY); } catch {}
 }
 
-/* ---------- Admin local ---------- */
+/* ---------- Admin ---------- */
 function getAdmin() {
   try { return JSON.parse(localStorage.getItem(ADMIN_KEY) || 'null'); } catch { return null; }
 }
@@ -1234,7 +1375,7 @@ function saveAdmin(admin) {
   localStorage.setItem(ADMIN_KEY, JSON.stringify(admin));
 }
 
-/* ---------- Faces local ---------- */
+/* ---------- Faces ---------- */
 function getFaces() {
   try { return JSON.parse(localStorage.getItem(FACES_KEY) || '[]'); } catch { return []; }
 }
@@ -1425,69 +1566,104 @@ function stopEnrollStream() {
   }
 }
 
-async function startFaceStream() {
+function setFaceStatus(el, text, cls) {
+  el.textContent = text;
+  el.className = 'face-status' + (cls ? ' ' + cls : '');
+}
+
+async function requestCamera(videoEl, statusEl, errorPrefix = '') {
   try {
-    state.faceStream = await navigator.mediaDevices.getUserMedia({
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      throw new Error('Tu navegador no soporta cámara');
+    }
+    const stream = await navigator.mediaDevices.getUserMedia({
       video: { facingMode: 'user', width: { ideal: 640 }, height: { ideal: 480 } },
       audio: false
     });
-    $('faceScanVideo').srcObject = state.faceStream;
-    $('faceScanStatus').textContent = 'Alinea tu rostro en el óvalo';
-    $('faceScanStatus').className = 'face-status warn';
-    state.faceStep = 0;
-    state.faceMovements = { left: false, right: false };
+    videoEl.srcObject = stream;
+    await new Promise((resolve, reject) => {
+      const t = setTimeout(() => reject(new Error('Timeout al iniciar video')), 4000);
+      videoEl.onloadedmetadata = () => { clearTimeout(t); videoEl.play().catch(() => {}); resolve(); };
+    });
+    return stream;
   } catch (err) {
-    $('faceScanStatus').textContent = 'No se pudo acceder a la cámara';
-    $('faceScanStatus').className = 'face-status deny';
+    let msg = 'No se pudo acceder a la cámara';
+    if (err.name === 'NotAllowedError' || err.name === 'SecurityError') {
+      msg = 'Permiso de cámara denegado. Revisa los permisos del navegador (icono del candado en la barra de direcciones).';
+    } else if (err.name === 'NotFoundError' || err.name === 'OverconstrainedError') {
+      msg = 'No se encontró cámara en este dispositivo.';
+    } else if (err.name === 'NotReadableError') {
+      msg = 'La cámara está siendo usada por otra aplicación.';
+    } else if (err.message) {
+      msg = errorPrefix + err.message;
+    }
+    setFaceStatus(statusEl, msg, 'deny');
+    throw err;
   }
 }
 
 async function runFaceVerification() {
   const faces = getFaces();
+  const statusEl = $('faceScanStatus');
+  const zoneEl = $('faceScanZone');
+  const videoEl = $('faceScanVideo');
+  const startBtn = $('faceStartBtn');
+
+  zoneEl.classList.remove('ok', 'deny');
+
   if (!faces.length) {
-    $('faceScanStatus').textContent = 'No hay rostros registrados. Usa PIN.';
-    $('faceScanStatus').className = 'face-status deny';
+    setFaceStatus(statusEl, 'No hay rostros registrados. Usa PIN de acceso.', 'deny');
     return;
   }
-  await startFaceStream();
-  if (!state.faceStream) return;
 
-  const steps = [
-    { text: 'Mira al frente…', delay: 1500 },
-    { text: 'Gira lentamente a la izquierda ↔', delay: 1500, move: 'left' },
-    { text: 'Gira lentamente a la derecha ↔', delay: 1500, move: 'right' },
-    { text: 'Verificando identidad…', delay: 1200 }
-  ];
-  for (let i = 0; i < steps.length; i++) {
-    $('faceScanStatus').textContent = steps[i].text;
-    $('faceScanStatus').className = 'face-status warn';
-    if (steps[i].move === 'left') state.faceMovements.left = true;
-    if (steps[i].move === 'right') state.faceMovements.right = true;
-    await new Promise(r => setTimeout(r, steps[i].delay));
-  }
+  startBtn.disabled = true;
+  startBtn.textContent = 'Verificando…';
+  const movements = { left: false, right: false };
 
-  if (state.faceMovements.left && state.faceMovements.right) {
-    $('faceScanZone').classList.add('ok');
-    $('faceScanStatus').textContent = '✓ Identidad verificada';
-    $('faceScanStatus').className = 'face-status ok';
-    saveSession({
-      role: 'consultant',
-      email: faces[0].name || 'rostro',
-      method: 'face',
-      expiresAt: Date.now() + 3600000,
-      loginAt: Date.now()
-    });
-    await logAccess(faces[0].name, 'FACE', 'ok', null);
-    setTimeout(() => { stopFaceStream(); enterApp(); }, 800);
-  } else {
-    $('faceScanZone').classList.add('deny');
-    $('faceScanStatus').textContent = 'Verificación fallida';
-    $('faceScanStatus').className = 'face-status deny';
-    await logAccess('rostro', 'FACE', 'denied', null);
-    setTimeout(() => {
-      $('faceScanZone').classList.remove('deny');
-      stopFaceStream();
-    }, 1800);
+  try {
+    state.faceStream = await requestCamera(videoEl, statusEl);
+    setFaceStatus(statusEl, 'Alinea tu rostro en el óvalo', 'warn');
+
+    const steps = [
+      { text: 'Mira al frente…', delay: 1500 },
+      { text: 'Gira lentamente a la izquierda ↔', delay: 1500, move: 'left' },
+      { text: 'Gira lentamente a la derecha ↔', delay: 1500, move: 'right' },
+      { text: 'Verificando identidad…', delay: 1200 }
+    ];
+    for (const s of steps) {
+      setFaceStatus(statusEl, s.text, 'warn');
+      if (s.move === 'left') movements.left = true;
+      if (s.move === 'right') movements.right = true;
+      await new Promise(r => setTimeout(r, s.delay));
+    }
+
+    if (movements.left && movements.right) {
+      zoneEl.classList.add('ok');
+      setFaceStatus(statusEl, '✓ Identidad verificada. Entrando…', 'ok');
+      saveSession({
+        role: 'consultant',
+        email: faces[0].name || 'rostro',
+        method: 'face',
+        expiresAt: Date.now() + 3600000,
+        loginAt: Date.now()
+      });
+      await logAccess(faces[0].name, 'FACE', 'ok', null);
+      setTimeout(() => { stopFaceStream(); enterApp(); }, 900);
+    } else {
+      zoneEl.classList.add('deny');
+      setFaceStatus(statusEl, 'Verificación fallida. Intenta de nuevo o usa PIN.', 'deny');
+      await logAccess('rostro', 'FACE', 'denied', null);
+      setTimeout(() => {
+        zoneEl.classList.remove('deny');
+        stopFaceStream();
+        startBtn.disabled = false;
+        startBtn.textContent = 'Reintentar';
+      }, 2200);
+    }
+  } catch (err) {
+    startBtn.disabled = false;
+    startBtn.textContent = 'Reintentar';
+    stopFaceStream();
   }
 }
 
@@ -1534,75 +1710,77 @@ $('setupRegisterBtn').addEventListener('click', async () => {
   $('adminSetupModal').classList.remove('active');
   $('enrollTitle').textContent = 'Registrar rostro del administrador';
   $('enrollDesc').textContent = 'Coloca tu rostro y gira la cabeza a ambos lados.';
+  setFaceStatus($('enrollStatus'), 'Esperando inicio…', '');
   $('enrollFaceModal').classList.add('active');
 });
 
 /* ---------- Enroll face ---------- */
-async function startEnrollStream() {
-  try {
-    state.enrollStream = await navigator.mediaDevices.getUserMedia({
-      video: { facingMode: 'user', width: { ideal: 640 }, height: { ideal: 480 } },
-      audio: false
-    });
-    $('enrollVideo').srcObject = state.enrollStream;
-    $('enrollStatus').textContent = 'Mira al frente…';
-    $('enrollStatus').className = 'face-status warn';
-  } catch (err) {
-    $('enrollStatus').textContent = 'No se pudo acceder a la cámara';
-    $('enrollStatus').className = 'face-status deny';
-  }
-}
-
 async function runEnroll() {
   if (state.isEnrolling) return;
+  const statusEl = $('enrollStatus');
+  const zoneEl = $('enrollZone');
+  const videoEl = $('enrollVideo');
+  const startBtn = $('enrollStartBtn');
+
   state.isEnrolling = true;
-  await startEnrollStream();
-  if (!state.enrollStream) { state.isEnrolling = false; return; }
+  startBtn.disabled = true;
+  startBtn.textContent = 'Capturando…';
+  zoneEl.classList.remove('ok', 'deny');
 
-  const steps = [
-    { text: 'Mira al frente…', delay: 1400 },
-    { text: 'Gira a la izquierda ↔', delay: 1400 },
-    { text: 'Gira a la derecha ↔', delay: 1400 },
-    { text: 'Capturando huella facial…', delay: 1400 }
-  ];
-  for (const s of steps) {
-    $('enrollStatus').textContent = s.text;
-    $('enrollStatus').className = 'face-status warn';
-    await new Promise(r => setTimeout(r, s.delay));
-  }
+  try {
+    state.enrollStream = await requestCamera(videoEl, statusEl);
+    setFaceStatus(statusEl, 'Mira al frente…', 'warn');
 
-  const name = $('faceNameInput').value.trim() || (getAdmin() ? getAdmin().name : 'Administrador');
-  const faces = getFaces();
-  faces.push({
-    name,
-    descriptor: 'sim_' + Date.now() + '_' + Math.random().toString(36).slice(2),
-    enrolledAt: new Date().toISOString()
-  });
-  saveFaces(faces);
-
-  $('enrollStatus').textContent = '✓ Rostro registrado';
-  $('enrollStatus').className = 'face-status ok';
-  $('enrollZone').classList.add('ok');
-
-  setTimeout(() => {
-    stopEnrollStream();
-    state.isEnrolling = false;
-    $('enrollZone').classList.remove('ok');
-    $('enrollFaceModal').classList.remove('active');
-    $('faceNameInput').value = '';
-    refreshFacesList();
-
-    if (!state.session) {
-      const admin = getAdmin();
-      saveSession({
-        role: 'admin',
-        email: admin ? admin.email : 'admin@viu',
-        expiresAt: Date.now() + 4 * 3600000,
-        loginAt: Date.now()
-      });
-      enterApp();
+    const steps = [
+      { text: 'Mira al frente…', delay: 1400 },
+      { text: 'Gira a la izquierda ↔', delay: 1400 },
+      { text: 'Gira a la derecha ↔', delay: 1400 },
+      { text: 'Capturando huella facial…', delay: 1400 }
+    ];
+    for (const s of steps) {
+      setFaceStatus(statusEl, s.text, 'warn');
+      await new Promise(r => setTimeout(r, s.delay));
     }
-  }, 900);
+
+    const name = $('faceNameInput').value.trim() || (getAdmin() ? getAdmin().name : 'Administrador');
+    const faces = getFaces();
+    faces.push({
+      name,
+      descriptor: 'sim_' + Date.now() + '_' + Math.random().toString(36).slice(2),
+      enrolledAt: new Date().toISOString()
+    });
+    saveFaces(faces);
+
+    zoneEl.classList.add('ok');
+    setFaceStatus(statusEl, '✓ Rostro registrado correctamente', 'ok');
+
+    setTimeout(() => {
+      stopEnrollStream();
+      state.isEnrolling = false;
+      zoneEl.classList.remove('ok');
+      $('enrollFaceModal').classList.remove('active');
+      $('faceNameInput').value = '';
+      startBtn.disabled = false;
+      startBtn.textContent = 'Iniciar captura';
+      refreshFacesList();
+
+      if (!state.session) {
+        const admin = getAdmin();
+        saveSession({
+          role: 'admin',
+          email: admin ? admin.email : 'admin@viu',
+          expiresAt: Date.now() + 4 * 3600000,
+          loginAt: Date.now()
+        });
+        enterApp();
+      }
+    }, 1100);
+  } catch (err) {
+    state.isEnrolling = false;
+    startBtn.disabled = false;
+    startBtn.textContent = 'Reintentar';
+    stopEnrollStream();
+  }
 }
 
 $('enrollStartBtn').addEventListener('click', runEnroll);
@@ -1610,7 +1788,9 @@ $('enrollCancelBtn').addEventListener('click', () => {
   stopEnrollStream();
   state.isEnrolling = false;
   $('enrollFaceModal').classList.remove('active');
-  $('enrollZone').classList.remove('ok');
+  $('enrollZone').classList.remove('ok', 'deny');
+  $('enrollStartBtn').disabled = false;
+  $('enrollStartBtn').textContent = 'Iniciar captura';
 });
 
 /* ---------- Enter app ---------- */
@@ -1624,6 +1804,8 @@ function enterApp() {
   $('brandingSection').style.display = role === 'admin' ? '' : 'none';
   refreshFacesList();
   applyLogoToUI();
+  applyBrandToUI();
+  syncPrefsUI();
 }
 
 /* ---------- Logout ---------- */
@@ -1747,6 +1929,7 @@ $('directionSel').addEventListener('click', (e) => {
   document.querySelectorAll('#directionSel .device').forEach(d => d.classList.remove('active'));
   dev.classList.add('active');
   state.direction = dev.dataset.dir;
+  savePrefs();
 });
 
 $('captureMode').addEventListener('click', (e) => {
@@ -1755,6 +1938,7 @@ $('captureMode').addEventListener('click', (e) => {
   document.querySelectorAll('#captureMode .mode-opt').forEach(o => o.classList.remove('active'));
   opt.classList.add('active');
   state.captureMode = opt.dataset.mode;
+  savePrefs();
 });
 
 /* ---------- Config panel ---------- */
@@ -1771,18 +1955,21 @@ $('themeSeg').addEventListener('click', (e) => {
   const btn = e.target.closest('button'); if (!btn) return;
   state.theme = btn.dataset.theme;
   applyTheme();
+  savePrefs();
 });
 $('qualitySeg').addEventListener('click', (e) => {
   const btn = e.target.closest('button'); if (!btn) return;
   document.querySelectorAll('#qualitySeg button').forEach(b => b.classList.remove('active'));
   btn.classList.add('active');
   state.quality = parseInt(btn.dataset.q, 10);
+  savePrefs();
 });
 $('fpsSeg').addEventListener('click', (e) => {
   const btn = e.target.closest('button'); if (!btn) return;
   document.querySelectorAll('#fpsSeg button').forEach(b => b.classList.remove('active'));
   btn.classList.add('active');
   state.fpsTarget = parseInt(btn.dataset.f, 10);
+  savePrefs();
 });
 
 function bindSwitch(id, onChange) {
@@ -1791,11 +1978,34 @@ function bindSwitch(id, onChange) {
     const on = !el.classList.contains('on');
     el.classList.toggle('on', on);
     onChange(on);
+    savePrefs();
   });
 }
 bindSwitch('audioSwitch', v => { state.audio = v; });
 bindSwitch('statsSwitch', v => { state.showStats = v; $('statsRow').style.display = v ? '' : 'none'; });
 bindSwitch('interactSwitch', v => { state.allowInteraction = v; });
+
+/* ---------- Brand inputs ---------- */
+if ($('appNameInput')) {
+  $('appNameInput').addEventListener('input', (e) => {
+    state.brand.appName = e.target.value.trim() || 'Viu';
+    saveBrand();
+    applyBrandToUI();
+  });
+}
+if ($('introTextInput')) {
+  $('introTextInput').addEventListener('input', (e) => {
+    state.brand.introText = e.target.value;
+    saveBrand();
+    applyBrandToUI();
+  });
+}
+if ($('introDurationInput')) {
+  $('introDurationInput').addEventListener('change', (e) => {
+    state.brand.introDuration = Math.max(1, Math.min(15, parseInt(e.target.value, 10) || 4));
+    saveBrand();
+  });
+}
 
 /* ---------- Logo UI events ---------- */
 document.querySelectorAll('[data-upload-logo]').forEach(btn => {
@@ -1909,7 +2119,7 @@ $('manageAccessRow').addEventListener('click', async () => {
     return `
       <div class="recipient-row" style="margin-bottom:8px;">
         <div class="row-top">
-          <span class="pin-code" style="font-family:'JetBrains Mono',monospace; font-size:20px; font-weight:700; letter-spacing:.15em; color:${color};">${p.pin}</span>
+          <span style="font-family:'JetBrains Mono',monospace; font-size:20px; font-weight:700; letter-spacing:.15em; color:${color};">${p.pin}</span>
           <span style="font-size:11px; padding:3px 8px; border-radius:980px; background:${color}22; color:${color}; font-weight:600;">${status}</span>
           ${!p.revoked && !expired && !used ? `<button class="btn btn-danger btn-sm" data-revoke="${p.id}" style="margin-left:auto;">Revocar</button>` : ''}
         </div>
@@ -1983,14 +2193,18 @@ $('registerFaceBtn').addEventListener('click', () => {
   $('facesModal').classList.remove('active');
   $('enrollTitle').textContent = 'Registrar rostro';
   $('enrollDesc').textContent = 'Coloca tu rostro y gira la cabeza a ambos lados.';
+  setFaceStatus($('enrollStatus'), 'Esperando inicio…', '');
   $('enrollFaceModal').classList.add('active');
 });
 
 /* ---------- Boot ---------- */
 async function boot() {
-  // Cargar logo ANTES del intro
   loadLogo();
+  loadBrand();
+  loadPrefs();
   applyTheme();
+  applyBrandToUI();
+  syncPrefsUI();
   setInterval(applyTheme, 60000);
 
   await playIntro();
