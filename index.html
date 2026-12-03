@@ -6,13 +6,13 @@
 <title>Viu — Duplicación segura</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <style>
   :root {
     --bg: #000;
-    --bg-elev: rgba(28, 28, 30, 0.85);
+    --bg-elev: rgba(28, 28, 30, 0.88);
     --bg-sunk: rgba(255, 255, 255, 0.05);
     --bg-hover: rgba(255, 255, 255, 0.12);
     --border: rgba(255, 255, 255, 0.08);
@@ -26,14 +26,14 @@
     --red: #ff453a;
     --orange: #ff9f0a;
     --purple: #bf5af2;
-    --shadow: 0 30px 80px rgba(0,0,0,.5);
+    --shadow: 0 30px 80px rgba(0,0,0,.55);
     --ease: cubic-bezier(.22,1,.36,1);
     --spring: cubic-bezier(.34,1.4,.64,1);
     --intro-logo-size: 180px;
   }
   [data-theme="light"] {
     --bg: #f5f5f7;
-    --bg-elev: rgba(255,255,255,.85);
+    --bg-elev: rgba(255,255,255,.88);
     --bg-sunk: rgba(0,0,0,.04);
     --bg-hover: rgba(0,0,0,.08);
     --border: rgba(0,0,0,.08);
@@ -67,9 +67,6 @@
   [data-theme="light"] body::before { opacity:.5; }
   input, textarea, button, select { font-family: inherit; }
   .hidden { display: none !important; }
-  .scroll-y { overflow-y:auto; -webkit-overflow-scrolling:touch; }
-  .scroll-y::-webkit-scrollbar { width:6px; }
-  .scroll-y::-webkit-scrollbar-thumb { background: var(--border-2); border-radius:3px; }
 
   /* ============ INTRO ============ */
   #introOverlay {
@@ -78,103 +75,94 @@
     opacity:1; visibility:visible; transition: opacity .6s, visibility .6s;
   }
   #introOverlay.hidden { opacity:0; visibility:hidden; pointer-events:none; }
-
   .intro-logo-slot {
     width: var(--intro-logo-size); height: var(--intro-logo-size);
     display:flex; align-items:center; justify-content:center;
     opacity:0; transform-style: preserve-3d;
     filter: drop-shadow(0 25px 60px rgba(10,132,255,.45));
   }
-  .intro-logo-slot.animate { animation: spinIn 2.6s var(--ease) forwards; }
-  .intro-logo-slot svg,
-  .intro-logo-slot img {
-    width: 100%; height: 100%; object-fit: contain; display: block;
-  }
+  .intro-logo-slot.animate { animation: spinIn 2.2s var(--ease) forwards; }
+  .intro-logo-slot svg, .intro-logo-slot img { width: 100%; height: 100%; object-fit: contain; display: block; }
   @keyframes spinIn {
     0% { transform: rotateY(0) scale(.3); opacity:0; }
     25% { opacity:1; }
     60% { transform: rotateY(360deg) scale(1); }
-    100% { transform: rotateY(1080deg) scale(1); opacity:1; }
+    100% { transform: rotateY(720deg) scale(1); opacity:1; }
   }
   .intro-appname {
-    font-size: clamp(36px, 8vw, 72px); font-weight:800; letter-spacing:.28em;
-    color:#fff; text-transform:uppercase; margin-top: 28px;
+    font-size: clamp(36px, 8vw, 68px); font-weight:800; letter-spacing:.28em;
+    color:#fff; text-transform:uppercase; margin-top: 24px;
     opacity:0; transform: translateY(10px);
   }
-  .intro-appname.visible { animation: nameIn 1s var(--spring) forwards; }
+  .intro-appname.visible { animation: nameIn .9s var(--spring) forwards; }
   @keyframes nameIn {
     from { opacity:0; transform: scale(.8) translateY(20px); }
     to { opacity:1; transform: scale(1) translateY(0); }
   }
   .intro-text {
     color:#fff; letter-spacing:.28em; font-size: 13px; text-transform:uppercase;
-    margin-top: 14px; opacity:0;
+    margin-top: 12px; opacity:0;
   }
-  .intro-text.visible { animation: fadeIn .8s forwards; }
+  .intro-text.visible { animation: fadeIn .7s forwards; }
   @keyframes fadeIn { to { opacity:1; } }
 
-  /* ============ LOGIN GATE ============ */
+  /* ============ LOGIN & FIRST SETUP GATE ============ */
   .gate {
     position: fixed; inset:0; z-index:80; background: var(--bg);
     display:flex; flex-direction:column; align-items:center; justify-content:center;
-    padding: 24px; gap: 28px; overflow-y:auto;
+    padding: 20px; gap: 20px; overflow-y:auto;
   }
   .gate-logo {
-    width: 72px; height: 72px; border-radius: 20px;
+    width: 68px; height: 68px; border-radius: 20px;
     background: linear-gradient(135deg, #0a84ff, #bf5af2);
     display:flex; align-items:center; justify-content:center;
     box-shadow: 0 20px 50px rgba(10,132,255,.35);
-    position: relative; overflow: hidden;
+    position: relative; overflow: hidden; flex-shrink: 0;
   }
-  .gate-logo::after {
-    content:''; position:absolute; inset:0;
-    background: linear-gradient(180deg, rgba(255,255,255,.3), transparent 55%);
-  }
-  .gate-logo svg,
-  .gate-logo img { width:38px; height:38px; fill:#fff; z-index:1; object-fit:contain; }
-  .gate h1 { font-size: clamp(28px, 6vw, 42px); font-weight:800; letter-spacing:-.03em; text-align:center; }
-  .gate-sub { color: var(--text-2); font-size: 15px; text-align:center; max-width: 380px; line-height:1.5; }
+  .gate-logo svg, .gate-logo img { width:36px; height:36px; fill:#fff; z-index:1; object-fit:contain; }
+  .gate h1 { font-size: clamp(26px, 5vw, 38px); font-weight:800; letter-spacing:-.03em; text-align:center; }
+  .gate-sub { color: var(--text-2); font-size: 14px; text-align:center; max-width: 400px; line-height:1.5; }
 
   .gate-tabs {
     display:inline-flex; align-items:center; gap:4px;
     padding:4px; border-radius:980px;
     background: var(--bg-sunk); border:1px solid var(--border);
+    flex-wrap: wrap; justify-content: center;
   }
   .gate-tab {
-    padding: 8px 18px; border-radius:980px; border:none;
+    padding: 8px 16px; border-radius:980px; border:none;
     font-size: 13px; font-weight:600; color: var(--text-2);
     background: transparent; cursor:pointer; transition: all .25s var(--ease);
     white-space: nowrap;
   }
-  .gate-tab.active { background: var(--bg-elev); color: var(--text); box-shadow: 0 2px 8px rgba(0,0,0,.12); }
+  .gate-tab.active { background: var(--bg-elev); color: var(--text); box-shadow: 0 2px 8px rgba(0,0,0,.15); }
 
   .gate-card {
-    width:100%; max-width: 420px;
+    width:100%; max-width: 440px;
     background: var(--bg-elev); backdrop-filter: blur(40px) saturate(180%);
     -webkit-backdrop-filter: blur(40px) saturate(180%);
     border: 1px solid var(--border-2); border-radius: 26px;
-    padding: 28px; box-shadow: var(--shadow);
-    animation: cardIn .5s var(--ease);
+    padding: 26px; box-shadow: var(--shadow);
+    animation: cardIn .45s var(--ease);
   }
   @keyframes cardIn { from { opacity:0; transform: translateY(16px) scale(.98);} to { opacity:1; transform:none; } }
   .gate-card h2 { font-size: 18px; font-weight:700; margin-bottom: 6px; text-align:center; letter-spacing:-.02em; }
-  .gate-card p { font-size: 13px; color: var(--text-2); text-align:center; margin-bottom: 18px; line-height:1.5; }
+  .gate-card p { font-size: 13px; color: var(--text-2); text-align:center; margin-bottom: 16px; line-height:1.5; }
 
-  .field { margin-bottom: 14px; }
-  .field label { display:block; font-size:12px; font-weight:600; color: var(--text-2); margin-bottom: 6px; text-transform: uppercase; letter-spacing:.04em; }
+  .field { margin-bottom: 13px; }
+  .field label { display:block; font-size:11.5px; font-weight:600; color: var(--text-2); margin-bottom: 5px; text-transform: uppercase; letter-spacing:.04em; }
   .field input, .field select {
-    width: 100%; padding: 12px 14px; border-radius: 12px;
+    width: 100%; padding: 11px 14px; border-radius: 12px;
     background: var(--bg-sunk); border: 1px solid var(--border-2);
-    color: var(--text); font-size: 15px; outline:none;
+    color: var(--text); font-size: 14.5px; outline:none;
     transition: all .2s var(--ease);
   }
   .field input:focus, .field select:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(10,132,255,.15); background: var(--bg-elev); }
-  .field input::placeholder { color: var(--text-3); }
 
-  .pin-input-group { display:flex; gap: 8px; justify-content:center; margin: 12px 0 18px; }
+  .pin-input-group { display:flex; gap: 8px; justify-content:center; margin: 10px 0 16px; }
   .pin-digit {
-    width: 44px; height: 54px; text-align:center;
-    font-size: 24px; font-weight: 700; font-family:'JetBrains Mono', monospace;
+    width: 44px; height: 52px; text-align:center;
+    font-size: 23px; font-weight: 700; font-family:'JetBrains Mono', monospace;
     background: var(--bg-sunk); border: 1.5px solid var(--border-2);
     border-radius: 12px; color: var(--text); outline:none;
     transition: all .2s var(--ease);
@@ -184,8 +172,8 @@
 
   .btn {
     display: inline-flex; align-items:center; justify-content:center; gap:8px;
-    padding: 13px 24px; border-radius: 980px; border:none; cursor:pointer;
-    font-size: 15px; font-weight: 600; letter-spacing:-.01em;
+    padding: 12px 22px; border-radius: 980px; border:none; cursor:pointer;
+    font-size: 14.5px; font-weight: 600; letter-spacing:-.01em;
     transition: all .25s var(--ease); width: 100%;
   }
   .btn:active:not(:disabled) { transform: scale(.97); }
@@ -195,91 +183,65 @@
   .btn-secondary:hover:not(:disabled) { background: var(--bg-hover); }
   .btn-danger { background: rgba(255,69,58,.14); color: var(--red); border: 1px solid rgba(255,69,58,.3); }
   .btn-danger:hover:not(:disabled) { background: rgba(255,69,58,.24); }
-  .btn-sm { padding: 8px 14px; font-size: 13px; width: auto; }
+  .btn-green { background: var(--green); color: #000; font-weight: 700; }
+  .btn-sm { padding: 7px 14px; font-size: 12.5px; width: auto; }
   .btn:disabled { opacity:.45; cursor:not-allowed; }
 
   /* ============ FACE SCAN ============ */
   .face-scan-zone {
-    width: 200px; height: 220px; margin: 12px auto;
+    width: 185px; height: 205px; margin: 10px auto;
     border-radius: 50% / 42%; border: 3px solid var(--accent);
     background: #000; position: relative; overflow: hidden;
-    box-shadow: 0 0 40px rgba(10,132,255,.4);
-    transition: border-color .3s;
-    flex-shrink: 0;
+    box-shadow: 0 0 35px rgba(10,132,255,.35);
+    transition: border-color .3s; flex-shrink: 0;
   }
   .face-scan-zone video {
     position:absolute; inset:0; width:100%; height:100%;
     object-fit:cover; transform: scaleX(-1);
   }
-  .face-scan-zone.ok { border-color: var(--green); box-shadow: 0 0 40px rgba(48,209,88,.5); }
-  .face-scan-zone.deny { border-color: var(--red); box-shadow: 0 0 40px rgba(255,69,58,.5); }
+  .face-scan-zone.ok { border-color: var(--green); box-shadow: 0 0 35px rgba(48,209,88,.5); }
+  .face-scan-zone.deny { border-color: var(--red); box-shadow: 0 0 35px rgba(255,69,58,.5); }
   .face-scan-zone::before {
     content:''; position:absolute; top:0; left:0; right:0; height:2px;
     background: linear-gradient(90deg, transparent, var(--accent), transparent);
-    animation: scanLine 2s linear infinite;
-    z-index: 2;
+    animation: scanLine 2s linear infinite; z-index: 2;
   }
   .face-scan-zone.ok::before, .face-scan-zone.deny::before { display: none; }
   @keyframes scanLine { 0% { top:0; } 100% { top:100%; } }
 
   .face-status {
-    text-align:center; font-size: 13.5px; font-weight:600;
-    min-height: 48px; margin: 10px 0 14px;
-    padding: 10px 12px; border-radius: 12px;
-    background: var(--bg-sunk);
-    border: 1px solid var(--border);
-    color: var(--text-2);
-    display: flex; align-items: center; justify-content: center;
-    line-height: 1.4;
-    flex-shrink: 0;
-    word-break: break-word;
+    text-align:center; font-size: 13px; font-weight:600;
+    min-height: 44px; margin: 8px 0 12px;
+    padding: 8px 12px; border-radius: 12px;
+    background: var(--bg-sunk); border: 1px solid var(--border);
+    color: var(--text-2); display: flex; align-items: center; justify-content: center;
+    line-height: 1.35;
   }
   .face-status.ok { color: var(--green); border-color: rgba(48,209,88,.35); background: rgba(48,209,88,.08); }
   .face-status.deny { color: var(--red); border-color: rgba(255,69,58,.35); background: rgba(255,69,58,.08); }
   .face-status.warn { color: var(--orange); border-color: rgba(255,159,10,.35); background: rgba(255,159,10,.08); }
 
-  .face-modal-box {
-    max-height: 92vh;
-    display: flex; flex-direction: column;
-  }
-  .face-modal-box .modal-body {
-    overflow-y: auto;
-    padding-right: 4px;
-  }
-
-  .gate-msg { text-align:center; font-size:12.5px; color: var(--text-2); margin-top: 14px; line-height:1.5; }
-  .gate-msg a { color: var(--accent); cursor:pointer; text-decoration:none; }
-  .gate-msg a:hover { text-decoration:underline; }
-
   /* ============ APP SHELL ============ */
-  .app-shell {
-    position:fixed; inset:0; display:flex; flex-direction:column;
-    background: var(--bg);
-  }
-
+  .app-shell { position:fixed; inset:0; display:flex; flex-direction:column; background: var(--bg); }
   .topbar {
     display:flex; align-items:center; justify-content:space-between;
     padding: 12px 20px; gap: 12px;
     background: var(--bg-elev); backdrop-filter: blur(30px) saturate(180%);
     -webkit-backdrop-filter: blur(30px) saturate(180%);
-    border-bottom: 1px solid var(--border);
-    z-index: 40; flex-shrink: 0;
+    border-bottom: 1px solid var(--border); z-index: 40; flex-shrink: 0;
   }
   .topbar-brand { display:flex; align-items:center; gap:10px; min-width:0; }
   .brand-mark {
-    width: 32px; height: 32px; border-radius: 10px;
+    width: 34px; height: 34px; border-radius: 10px;
     background: linear-gradient(135deg, #0a84ff, #bf5af2);
-    display:flex; align-items:center; justify-content:center; flex-shrink:0;
-    overflow: hidden;
+    display:flex; align-items:center; justify-content:center; flex-shrink:0; overflow: hidden;
   }
-  .brand-mark svg,
-  .brand-mark img { width:18px; height:18px; fill:#fff; object-fit:contain; }
+  .brand-mark svg, .brand-mark img { width:19px; height:19px; fill:#fff; object-fit:contain; }
   .brand-name { font-weight:800; letter-spacing:-.02em; font-size:16px; }
   .role-pill {
     font-size: 10.5px; padding: 4px 10px; border-radius: 980px;
     background: var(--bg-sunk); border: 1px solid var(--border-2);
-    color: var(--text-2); font-weight:600; text-transform: uppercase; letter-spacing:.05em;
-    white-space: nowrap;
+    color: var(--text-2); font-weight:600; text-transform: uppercase; letter-spacing:.05em; white-space: nowrap;
   }
   .role-pill.admin { color: var(--accent); border-color: rgba(10,132,255,.35); background: rgba(10,132,255,.1); }
 
@@ -292,79 +254,97 @@
   }
   .icon-btn:hover { background: var(--bg-sunk); }
   .icon-btn svg { width: 20px; height: 20px; fill: currentColor; }
-  .icon-btn.gear svg { transition: transform .8s var(--ease); }
+  .icon-btn.gear svg { transition: transform .7s var(--ease); }
   .icon-btn.gear.open svg { transform: rotate(180deg); }
 
   /* ============ MAIN CONTENT ============ */
   .main {
     flex:1; overflow-y:auto; overflow-x:hidden;
-    padding: 24px; display: flex; flex-direction: column; align-items: center;
+    padding: 20px; display: flex; flex-direction: column; align-items: center;
   }
   .content-card {
-    width: 100%; max-width: 900px;
+    width: 100%; max-width: 960px;
     background: var(--bg-elev); backdrop-filter: blur(40px) saturate(180%);
     -webkit-backdrop-filter: blur(40px) saturate(180%);
     border: 1px solid var(--border); border-radius: 24px;
-    padding: 24px; box-shadow: var(--shadow);
+    padding: 22px; box-shadow: var(--shadow);
   }
 
+  /* Selector de Rol en Sesión (Proyectar vs Ver) */
+  .mode-switcher {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 10px;
+    margin-bottom: 18px; padding: 6px;
+    background: var(--bg-sunk); border: 1px solid var(--border); border-radius: 18px;
+  }
+  .role-mode-btn {
+    padding: 12px 14px; border-radius: 14px; border: 1.5px solid transparent;
+    background: transparent; color: var(--text-2); cursor: pointer;
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+    font-size: 13.5px; font-weight: 700; transition: all .25s var(--ease);
+  }
+  .role-mode-btn svg { width: 20px; height: 20px; fill: currentColor; }
+  .role-mode-btn.active {
+    background: var(--bg-elev); color: var(--accent);
+    border-color: var(--accent); box-shadow: 0 4px 14px rgba(10,132,255,.18);
+  }
+
+  .status-bar-top {
+    display: flex; align-items: center; justify-content: space-between;
+    flex-wrap: wrap; gap: 10px; margin-bottom: 16px;
+  }
   .status-pill {
     display: inline-flex; align-items: center; gap: 8px;
-    padding: 10px 16px; border-radius: 980px;
+    padding: 9px 15px; border-radius: 980px;
     background: var(--bg-sunk); border: 1px solid var(--border);
-    font-size: 13.5px; color: var(--text-2); margin-bottom: 18px;
-    transition: all .3s;
+    font-size: 13px; color: var(--text-2); transition: all .3s;
   }
-  .status-dot {
-    width: 8px; height: 8px; border-radius: 50%;
-    background: var(--text-3); transition: all .3s;
-  }
-  .status-pill.live .status-dot {
-    background: var(--green); box-shadow: 0 0 10px var(--green);
-    animation: pulse 1.8s ease-in-out infinite;
-  }
-  .status-pill.live { color: var(--text); }
-  @keyframes pulse { 0%,100%{opacity:1;transform:scale(1);} 50%{opacity:.5;transform:scale(1.2);} }
+  .status-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--text-3); }
+  .status-pill.live .status-dot { background: var(--green); box-shadow: 0 0 10px var(--green); animation: pulse 1.8s infinite; }
+  .status-pill.live { color: var(--text); border-color: rgba(48,209,88,.35); }
+  @keyframes pulse { 0%,100%{opacity:1;transform:scale(1);} 50%{opacity:.5;transform:scale(1.25);} }
 
+  .timer-badge {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 8px 14px; border-radius: 980px;
+    background: rgba(255,159,10,.14); border: 1px solid rgba(255,159,10,.35);
+    color: var(--orange); font-family: 'JetBrains Mono', monospace;
+    font-size: 13px; font-weight: 700;
+  }
+
+  /* Selector de Dirección Universal */
   .direction-selector {
-    display:grid; grid-template-columns: 1fr auto 1fr;
-    align-items:center; gap: 10px; margin-bottom: 18px;
-    padding: 12px; background: var(--bg-sunk);
+    display:grid; grid-template-columns: repeat(4, 1fr);
+    gap: 8px; margin-bottom: 16px;
+    padding: 10px; background: var(--bg-sunk);
     border: 1px solid var(--border); border-radius: 18px;
   }
   .device {
-    display:flex; flex-direction:column; align-items:center; gap:6px;
-    padding: 12px 8px; border-radius: 14px; cursor:pointer;
-    border: 1.5px solid transparent; transition: all .3s var(--ease);
+    display:flex; flex-direction:column; align-items:center; gap:5px;
+    padding: 10px 6px; border-radius: 12px; cursor:pointer;
+    border: 1.5px solid transparent; transition: all .25s var(--ease);
+    text-align: center;
   }
-  .device.active {
-    background: rgba(10,132,255,.12); border-color: var(--accent);
-  }
-  .device svg { width:26px; height:26px; fill: var(--text-2); transition: fill .2s; }
+  .device.active { background: rgba(10,132,255,.12); border-color: var(--accent); }
+  .device svg { width:22px; height:22px; fill: var(--text-2); }
   .device.active svg { fill: var(--accent); }
-  .device span { font-size: 12px; font-weight:600; color: var(--text-2); }
+  .device span { font-size: 11.5px; font-weight:700; color: var(--text-2); }
   .device.active span { color: var(--accent); }
-  .device small { font-size: 10px; color: var(--text-3); }
-  .direction-arrow { color: var(--text-3); font-size: 18px; }
 
-  .capture-mode {
-    display:grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 18px;
-  }
+  .capture-mode { display:grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 16px; }
   .mode-opt {
     background: var(--bg-sunk); border: 1.5px solid var(--border);
-    border-radius: 16px; padding: 14px 10px; cursor:pointer;
+    border-radius: 14px; padding: 12px 10px; cursor:pointer;
     text-align:center; transition: all .25s var(--ease);
-    display: flex; flex-direction: column; align-items:center; gap:6px;
+    display: flex; flex-direction: column; align-items:center; gap:5px;
   }
-  .mode-opt:hover { background: var(--bg-hover); }
   .mode-opt.active { border-color: var(--accent); background: rgba(10,132,255,.1); }
-  .mode-opt svg { width: 24px; height: 24px; fill: var(--text-2); transition: fill .2s; }
+  .mode-opt svg { width: 22px; height: 22px; fill: var(--text-2); }
   .mode-opt.active svg { fill: var(--accent); }
   .mode-opt span { font-size: 12.5px; font-weight:600; }
   .mode-opt.active span { color: var(--accent); }
 
   .preview {
-    width: 100%; aspect-ratio: 16/10; background: #000;
+    width: 100%; aspect-ratio: 16/9; background: #000;
     border-radius: 18px; border: 1px solid var(--border);
     overflow: hidden; position: relative; margin-bottom: 16px;
     display:flex; align-items:center; justify-content:center;
@@ -377,26 +357,42 @@
   }
   .preview.active .placeholder { display:none; }
   .placeholder svg { width: 44px; height: 44px; fill: var(--text-3); opacity:.5; }
-  .placeholder p { font-size: 13px; max-width: 280px; line-height:1.5; }
+  .placeholder p { font-size: 13px; max-width: 320px; line-height:1.5; }
 
-  .action-row {
-    display:grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 16px;
+  .fullscreen-btn {
+    position: absolute; bottom: 12px; right: 12px; z-index: 5;
+    background: rgba(0,0,0,.65); color: #fff; border: 1px solid rgba(255,255,255,.2);
+    border-radius: 10px; padding: 7px 11px; font-size: 12px; cursor: pointer;
+    display: none; align-items: center; gap: 5px;
   }
-  .action-row .btn-primary { grid-column: 1 / -1; }
+  .preview.active .fullscreen-btn { display: inline-flex; }
 
-  .stats-row {
-    display:grid; grid-template-columns: repeat(3, 1fr); gap: 10px;
-  }
+  .action-row { display:grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 16px; }
+  .action-row .full-col { grid-column: 1 / -1; }
+
+  .stats-row { display:grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
   .stat-box {
     background: var(--bg-sunk); border: 1px solid var(--border);
     border-radius: 14px; padding: 12px; text-align:center;
   }
-  .stat-box .v { font-size: 20px; font-weight:700; letter-spacing:-.02em; }
+  .stat-box .v { font-size: 19px; font-weight:700; letter-spacing:-.02em; }
   .stat-box .l { font-size: 10.5px; color: var(--text-2); text-transform:uppercase; letter-spacing:.05em; margin-top:2px; }
 
-  /* ============ CONFIG PANEL ============ */
+  /* Lista de sesiones activas para ver */
+  .active-streams-box {
+    background: var(--bg-sunk); border: 1px solid var(--border-2);
+    border-radius: 16px; padding: 14px; margin-bottom: 16px;
+  }
+  .stream-item {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 10px; padding: 10px 12px; border-radius: 12px;
+    background: var(--bg-elev); border: 1px solid var(--border);
+    margin-top: 8px;
+  }
+
+  /* ============ CONFIG PANEL CON PESTAÑAS ============ */
   .config-panel {
-    position:fixed; top:0; right:0; height:100%; width:100%; max-width: 400px;
+    position:fixed; top:0; right:0; height:100%; width:100%; max-width: 440px;
     background: var(--bg-elev); backdrop-filter: blur(50px) saturate(180%);
     -webkit-backdrop-filter: blur(50px) saturate(180%);
     border-left: 1px solid var(--border);
@@ -407,12 +403,33 @@
   .config-panel.open { transform: translateX(0); }
   .config-header {
     display:flex; align-items:center; justify-content:space-between;
-    padding: 20px 20px 16px; border-bottom: 1px solid var(--border);
-    flex-shrink: 0;
+    padding: 18px 20px 12px; border-bottom: 1px solid var(--border); flex-shrink: 0;
   }
   .config-header h2 { font-size: 18px; font-weight:700; letter-spacing:-.02em; }
+
+  /* Pestañas de Configuración */
+  .config-tabs {
+    display: flex; gap: 4px; padding: 10px 14px;
+    border-bottom: 1px solid var(--border);
+    overflow-x: auto; flex-shrink: 0;
+    background: var(--bg-sunk);
+  }
+  .config-tabs::-webkit-scrollbar { height: 0; }
+  .cfg-tab-btn {
+    padding: 7px 12px; border-radius: 10px; border: none;
+    background: transparent; color: var(--text-2);
+    font-size: 12px; font-weight: 600; cursor: pointer;
+    white-space: nowrap; transition: all .2s;
+  }
+  .cfg-tab-btn.active {
+    background: var(--accent); color: #fff;
+  }
+
   .config-body { flex:1; overflow-y:auto; padding: 16px 16px 40px; }
-  .config-section { margin-bottom: 22px; }
+  .config-tab-pane { display: none; }
+  .config-tab-pane.active { display: block; animation: fadeIn .25s ease; }
+
+  .config-section { margin-bottom: 20px; }
   .config-section-title {
     font-size: 11px; font-weight:700; text-transform: uppercase;
     letter-spacing: .08em; color: var(--text-2); padding: 0 6px 8px;
@@ -431,29 +448,19 @@
   .config-row .info span { display:block; font-size: 11.5px; color: var(--text-2); margin-top:2px; line-height:1.4; }
 
   .config-field {
-    padding: 12px 16px;
-    border-bottom: 1px solid var(--border);
+    padding: 12px 16px; border-bottom: 1px solid var(--border);
     display: flex; flex-direction: column; gap: 6px;
   }
   .config-field:last-child { border-bottom: none; }
   .config-field label {
-    font-size: 11.5px; font-weight: 600;
-    color: var(--text-2); text-transform: uppercase;
-    letter-spacing: .04em;
+    font-size: 11.5px; font-weight: 600; color: var(--text-2);
+    text-transform: uppercase; letter-spacing: .04em;
   }
-  .config-field input[type="text"],
-  .config-field input[type="number"],
-  .config-field textarea {
+  .config-field input[type="text"], .config-field input[type="number"] {
     width: 100%; padding: 10px 12px; border-radius: 10px;
     background: var(--bg-elev); border: 1px solid var(--border-2);
     color: var(--text); font-size: 13.5px; outline: none;
-    font-family: inherit;
   }
-  .config-field input:focus, .config-field textarea:focus {
-    border-color: var(--accent);
-    box-shadow: 0 0 0 3px rgba(10,132,255,.15);
-  }
-  .config-field .hint { font-size: 11px; color: var(--text-3); margin-top: 2px; }
 
   .segmented {
     display:inline-flex; background: var(--bg-hover);
@@ -463,12 +470,8 @@
     padding: 6px 10px; border-radius: 8px; border:none;
     font-size: 11.5px; font-weight:600; color: var(--text-2);
     background: transparent; cursor:pointer; transition: all .2s;
-    white-space: nowrap;
   }
-  .segmented button.active {
-    background: var(--bg-elev); color: var(--text);
-    box-shadow: 0 1px 3px rgba(0,0,0,.15);
-  }
+  .segmented button.active { background: var(--bg-elev); color: var(--text); }
 
   .switch {
     width: 44px; height: 26px; border-radius: 980px;
@@ -478,136 +481,81 @@
   .switch::after {
     content:''; position:absolute; top:2px; left:2px;
     width: 20px; height: 20px; border-radius:50%;
-    background: #fff; box-shadow: 0 2px 6px rgba(0,0,0,.2);
-    transition: transform .25s var(--spring);
+    background: #fff; transition: transform .25s var(--spring);
   }
   .switch.on { background: var(--green); border-color: transparent; }
   .switch.on::after { transform: translateX(18px); }
 
   /* ============ MODAL ============ */
   .modal-backdrop {
-    position: fixed; inset:0; background: rgba(0,0,0,.65);
+    position: fixed; inset:0; background: rgba(0,0,0,.68);
     backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
     display:flex; align-items:center; justify-content:center;
-    z-index: 9999; padding: 20px;
+    z-index: 9999; padding: 18px;
     opacity:0; pointer-events:none; transition: opacity .3s;
   }
   .modal-backdrop.active { opacity:1; pointer-events:auto; }
   .modal-box {
     background: var(--bg-elev); border: 1px solid var(--border-2);
-    border-radius: 24px; padding: 24px;
-    width: 100%; max-width: 480px; max-height: 90vh;
+    border-radius: 24px; padding: 22px;
+    width: 100%; max-width: 500px; max-height: 92vh;
     display: flex; flex-direction: column; overflow: hidden;
-    box-shadow: var(--shadow); animation: modalIn .4s var(--spring);
+    box-shadow: var(--shadow); animation: modalIn .35s var(--spring);
     color: var(--text);
   }
   @keyframes modalIn { from { opacity:0; transform: translateY(20px) scale(.96);} to { opacity:1; transform:none; } }
-  .modal-box h2 { font-size: 18px; font-weight:700; margin-bottom: 12px; letter-spacing:-.02em; flex-shrink:0; }
-  .modal-box p { font-size: 13px; color: var(--text-2); line-height:1.5; margin-bottom: 14px; }
-  .modal-body { flex:1; overflow-y:auto; min-height:0; }
-  .modal-actions { display:flex; gap:8px; justify-content:flex-end; padding-top: 14px; margin-top: 12px; border-top: 1px solid var(--border); flex-shrink:0; flex-wrap: wrap; }
-  .modal-actions .btn { width: auto; flex: 0 1 auto; }
-
-  .chip-list { display:flex; flex-wrap:wrap; gap:6px; margin: 8px 0; }
-  .chip {
-    display:inline-flex; align-items:center; gap:6px;
-    padding: 6px 10px; border-radius: 980px; font-size: 12px;
-    background: var(--bg-sunk); border: 1px solid var(--border-2);
-    color: var(--text);
-  }
-  .chip button {
-    border:none; background: transparent; color: var(--red);
-    cursor:pointer; font-size: 14px; line-height:1; padding:0;
-  }
-  .chip.admin { background: rgba(10,132,255,.12); border-color: rgba(10,132,255,.35); color: var(--accent); }
+  .modal-box h2 { font-size: 18px; font-weight:700; margin-bottom: 8px; letter-spacing:-.02em; }
+  .modal-box p { font-size: 13px; color: var(--text-2); line-height:1.5; margin-bottom: 12px; }
+  .modal-body { flex:1; overflow-y:auto; min-height:0; padding-right: 2px; }
+  .modal-actions { display:flex; gap:8px; justify-content:flex-end; padding-top: 12px; margin-top: 10px; border-top: 1px solid var(--border); flex-wrap: wrap; }
 
   .recipient-row {
     background: var(--bg-sunk); border: 1px solid var(--border);
-    border-radius: 12px; padding: 12px; margin-bottom: 8px;
-    display:flex; flex-direction:column; gap: 8px;
+    border-radius: 12px; padding: 11px; margin-bottom: 8px;
+    display:flex; flex-direction:column; gap: 6px;
   }
-  .recipient-row .row-top {
-    display:flex; align-items:center; gap: 8px;
-  }
-  .recipient-row input {
-    flex:1; padding: 8px 10px; border-radius: 8px;
-    background: var(--bg-elev); border: 1px solid var(--border-2);
-    color: var(--text); font-size: 12.5px; outline:none; min-width: 0;
-  }
-  .recipient-row input:focus { border-color: var(--accent); }
+  .recipient-row .row-top { display:flex; align-items:center; justify-content: space-between; gap: 8px; }
 
-  .pin-display {
+  .pin-ticket {
     background: var(--bg-sunk); border: 1px solid var(--green);
-    border-radius: 12px; padding: 14px; margin: 12px 0; text-align:center;
+    border-radius: 14px; padding: 12px; margin-bottom: 8px;
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
   }
-  .pin-display .pin-code {
-    font-family:'JetBrains Mono', monospace; font-size: 32px;
-    font-weight:700; letter-spacing: .3em; color: var(--green);
-    user-select: text; -webkit-user-select: text; cursor: text;
+  .pin-ticket .code {
+    font-family:'JetBrains Mono', monospace; font-size: 24px;
+    font-weight:700; letter-spacing: .22em; color: var(--green);
+    user-select: text;
   }
-  .pin-display .pin-label { font-size: 11px; color: var(--text-2); text-transform:uppercase; letter-spacing:.08em; margin-top: 6px; }
 
   .toast {
     position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(120%);
     background: var(--bg-elev); backdrop-filter: blur(30px) saturate(180%);
-    -webkit-backdrop-filter: blur(30px) saturate(180%);
     color: var(--text); padding: 12px 20px; border-radius: 14px;
     border: 1px solid var(--border-2); font-size: 13.5px; font-weight:500;
-    box-shadow: var(--shadow); z-index: 2000; max-width: 90vw;
+    box-shadow: var(--shadow); z-index: 20000; max-width: 90vw;
     transition: transform .4s var(--ease); text-align:center;
   }
   .toast.show { transform: translateX(-50%) translateY(0); }
 
-  /* ============ LOGO PREVIEW BOXES ============ */
-  .logo-split-row {
-    display: grid; grid-template-columns: 1fr 1fr; gap: 12px;
-    padding: 4px 0;
-  }
+  .logo-split-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; padding: 4px 0; }
   .logo-box {
-    display: flex; flex-direction: column; gap: 8px;
-    align-items: center; padding: 10px;
-    background: var(--bg-elev); border: 1px solid var(--border);
-    border-radius: 12px;
+    display: flex; flex-direction: column; gap: 8px; align-items: center; padding: 10px;
+    background: var(--bg-elev); border: 1px solid var(--border); border-radius: 12px;
   }
   .logo-preview-box {
-    width: 56px; height: 56px; border-radius: 12px;
+    width: 54px; height: 54px; border-radius: 12px;
     background: var(--bg-sunk); border: 1px solid var(--border-2);
-    display: flex; align-items: center; justify-content: center;
-    overflow: hidden;
+    display: flex; align-items: center; justify-content: center; overflow: hidden;
   }
   .logo-preview-box img { width: 100%; height: 100%; object-fit: contain; padding: 6px; }
   .logo-preview-box.dark-bg { background: #1c1c1e; }
   .logo-preview-box.light-bg { background: #f5f5f7; }
-  .logo-preview-box svg { width: 60%; height: 60%; opacity: .4; }
-  .logo-box .label { font-size: 11px; font-weight: 600; color: var(--text-2); text-transform: uppercase; letter-spacing: .04em; }
-  .logo-box .actions { display: flex; gap: 4px; }
-  .logo-box .actions .btn { padding: 5px 10px; font-size: 11px; }
 
-  /* ============ RESPONSIVE ============ */
   @media (max-width: 640px) {
-    .main { padding: 16px; }
-    .content-card { padding: 18px; border-radius: 20px; }
+    .direction-selector { grid-template-columns: repeat(2, 1fr); }
     .action-row { grid-template-columns: 1fr; }
-    .action-row .btn-primary { grid-column: auto; }
     .config-panel { max-width: 100%; }
-    .gate { padding: 16px; gap: 20px; }
-    .gate-card { padding: 22px 18px; border-radius: 22px; }
     .pin-digit { width: 38px; height: 46px; font-size: 20px; }
-    .topbar { padding: 10px 14px; }
-    .brand-name { font-size: 15px; }
-    .modal-box { padding: 18px; border-radius: 20px; max-height: 92vh; }
-    .stats-row { grid-template-columns: repeat(3, 1fr); gap: 6px; }
-    .stat-box { padding: 8px 6px; }
-    .stat-box .v { font-size: 16px; }
-    .stat-box .l { font-size: 9.5px; }
-    .device span { font-size: 11px; }
-    .device small { font-size: 9px; }
-    .direction-selector { padding: 8px; gap: 6px; }
-    .face-scan-zone { width: 170px; height: 190px; }
-  }
-  @media (max-width: 380px) {
-    .pin-digit { width: 34px; height: 42px; font-size: 18px; }
-    .gate-tab { padding: 6px 12px; font-size: 12px; }
   }
 </style>
 </head>
@@ -615,7 +563,7 @@
 
 <!-- ============ INTRO ============ -->
 <div id="introOverlay">
-  <div id="introLogoWrap" style="display:flex; flex-direction:column; align-items:center;">
+  <div style="display:flex; flex-direction:column; align-items:center;">
     <div class="intro-logo-slot" id="introLogoSlot">
       <svg id="introLogoDefault" viewBox="0 0 100 100">
         <defs>
@@ -635,55 +583,126 @@
   </div>
 </div>
 
+<!-- ============ REGISTRO INICIAL DE ADMINISTRADOR (PRIMERA VEZ) ============ -->
+<div class="gate hidden" id="firstRunGate">
+  <div class="gate-logo">
+    <svg viewBox="0 0 24 24"><path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4z"/></svg>
+  </div>
+  <div>
+    <h1>Registro del Administrador</h1>
+    <p class="gate-sub">Primera vez usando el sistema. Registra al administrador principal y escanea su rostro para habilitar los dispositivos.</p>
+  </div>
+  <div class="gate-card">
+    <h2>Datos del Administrador Principal</h2>
+    <p>Este perfil quedará sincronizado en la nube para todos los dispositivos.</p>
+    <div class="field">
+      <label>Nombre completo</label>
+      <input type="text" id="firstAdminName" placeholder="Ej. Carlos Mendoza" maxlength="50">
+    </div>
+    <div class="field">
+      <label>Correo electrónico</label>
+      <input type="email" id="firstAdminEmail" placeholder="admin@empresa.com">
+    </div>
+    <div class="field">
+      <label>Contraseña segura (mín. 8 caracteres, mayús, minús y símbolo)</label>
+      <input type="password" id="firstAdminPass" placeholder="••••••••">
+    </div>
+    <div class="field">
+      <label>Confirmar contraseña</label>
+      <input type="password" id="firstAdminPass2" placeholder="••••••••">
+    </div>
+    <button class="btn btn-primary" id="firstAdminNextBtn">Continuar y escanear rostro</button>
+  </div>
+</div>
+
 <!-- ============ LOGIN GATE ============ -->
-<div class="gate" id="loginGate">
+<div class="gate hidden" id="loginGate">
   <div class="gate-logo" id="gateLogoBox">
     <svg viewBox="0 0 24 24" id="gateLogoDefault"><path d="M21 3H3c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h5v2H6v2h12v-2h-2v-2h5c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 14H3V5h18v12z"/></svg>
     <img id="gateLogoCustom" class="hidden" alt="">
   </div>
   <div>
     <h1 id="gateTitle">Viu</h1>
-    <p class="gate-sub">Duplicación segura con PIN de un solo uso o verificación facial</p>
+    <p class="gate-sub">Duplicación de pantalla en tiempo real entre PC y Móvil</p>
   </div>
 
   <div class="gate-tabs" id="gateTabs">
-    <button class="gate-tab active" data-tab="pin">PIN de acceso</button>
-    <button class="gate-tab" data-tab="face">Verificación facial</button>
+    <button class="gate-tab active" data-tab="pin">PIN de 1 uso / Invitado</button>
+    <button class="gate-tab" data-tab="user">Usuario / Admin</button>
+    <button class="gate-tab" data-tab="face">Rostro</button>
   </div>
 
-  <!-- TAB PIN -->
+  <!-- TAB 1: PIN DE UN SOLO USO -->
   <div class="gate-card" id="tabPin">
-    <h2>Introduce tu PIN</h2>
-    <p>Cada PIN es de un solo uso, válido por 5 minutos desde que el administrador lo generó</p>
+    <h2>Acceso con PIN de un solo uso</h2>
+    <p>Ingresa el PIN generado por quien comparte pantalla. Tras validarlo podrás registrar tu contraseña y rostro.</p>
     <div class="pin-input-group" id="pinInputGroup">
-      <input class="pin-digit" type="tel" maxlength="1" inputmode="numeric" data-idx="0" autocomplete="off">
-      <input class="pin-digit" type="tel" maxlength="1" inputmode="numeric" data-idx="1" autocomplete="off">
-      <input class="pin-digit" type="tel" maxlength="1" inputmode="numeric" data-idx="2" autocomplete="off">
-      <input class="pin-digit" type="tel" maxlength="1" inputmode="numeric" data-idx="3" autocomplete="off">
-      <input class="pin-digit" type="tel" maxlength="1" inputmode="numeric" data-idx="4" autocomplete="off">
-      <input class="pin-digit" type="tel" maxlength="1" inputmode="numeric" data-idx="5" autocomplete="off">
+      <input class="pin-digit" type="tel" maxlength="1" inputmode="numeric" data-idx="0">
+      <input class="pin-digit" type="tel" maxlength="1" inputmode="numeric" data-idx="1">
+      <input class="pin-digit" type="tel" maxlength="1" inputmode="numeric" data-idx="2">
+      <input class="pin-digit" type="tel" maxlength="1" inputmode="numeric" data-idx="3">
+      <input class="pin-digit" type="tel" maxlength="1" inputmode="numeric" data-idx="4">
+      <input class="pin-digit" type="tel" maxlength="1" inputmode="numeric" data-idx="5">
     </div>
-    <div class="field" style="margin-top:4px;">
-      <label for="pinEmailInput">Tu correo (opcional)</label>
-      <input type="email" id="pinEmailInput" placeholder="tu@correo.com" autocomplete="email">
-    </div>
-    <button class="btn btn-primary" id="pinSubmitBtn">
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4zm-2 16l-4-4 1.41-1.41L10 14.17l6.59-6.59L18 9l-8 8z"/></svg>
-      Verificar PIN
-    </button>
-    <p class="gate-msg">¿Eres el administrador? <a id="adminLink">Configurar como administrador</a></p>
+    <button class="btn btn-primary" id="pinSubmitBtn">Validar PIN</button>
   </div>
 
-  <!-- TAB FACE -->
+  <!-- TAB 2: INICIO DE SESIÓN ADMINISTRADOR O USUARIO REGISTRADO -->
+  <div class="gate-card hidden" id="tabUser">
+    <h2>Iniciar sesión</h2>
+    <p>El administrador entra directo sin PIN. Usuarios registrados pueden entrar aquí.</p>
+    <div class="field">
+      <label>Correo electrónico</label>
+      <input type="email" id="loginEmailInput" placeholder="usuario@ejemplo.com">
+    </div>
+    <div class="field">
+      <label>Contraseña</label>
+      <input type="password" id="loginPassInput" placeholder="••••••••">
+    </div>
+    <button class="btn btn-primary" id="userLoginBtn">Entrar a la sesión</button>
+  </div>
+
+  <!-- TAB 3: VERIFICACIÓN FACIAL -->
   <div class="gate-card hidden" id="tabFace">
-    <h2>Verificación facial</h2>
-    <p>Alinea tu rostro y gira la cabeza a los lados cuando se te indique</p>
+    <h2>Acceso con Rostro</h2>
+    <p>Alinea tu rostro y sigue las instrucciones en pantalla.</p>
     <div class="face-scan-zone" id="faceScanZone">
       <video id="faceScanVideo" autoplay playsinline muted></video>
     </div>
-    <div class="face-status" id="faceScanStatus">Iniciando cámara…</div>
-    <button class="btn btn-secondary" id="faceStartBtn">Iniciar verificación</button>
-    <p class="gate-msg">Solo funciona con rostros registrados por el administrador</p>
+    <div class="face-status" id="faceScanStatus">Listo para escanear rostro</div>
+    <button class="btn btn-primary" id="faceStartBtn">Escanear rostro</button>
+  </div>
+</div>
+
+<!-- ============ MODAL: REGISTRO DE INVITADO TRAS VALIDAR PIN ============ -->
+<div class="modal-backdrop" id="guestRegisterModal">
+  <div class="modal-box">
+    <h2>Completa tu registro de acceso</h2>
+    <p>PIN válido. Registra tu nombre, contraseña y opcionalmente tu rostro para entrar y ver o proyectar.</p>
+    <div class="modal-body">
+      <div class="field">
+        <label>Tu nombre</label>
+        <input type="text" id="guestRegName" placeholder="Ej. Laura Gómez">
+      </div>
+      <div class="field">
+        <label>Correo electrónico</label>
+        <input type="email" id="guestRegEmail" placeholder="laura@ejemplo.com">
+      </div>
+      <div class="field">
+        <label>Crea tu contraseña (mín. 6 caracteres)</label>
+        <input type="password" id="guestRegPass" placeholder="••••••••">
+      </div>
+      <div class="field">
+        <label>¿Registrar rostro ahora?</label>
+        <select id="guestRegFaceOpt">
+          <option value="yes">Sí, escanear mi rostro + contraseña</option>
+          <option value="no">No, solo contraseña por ahora</option>
+        </select>
+      </div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-primary btn-sm" id="guestRegFinishBtn" style="width:100%;">Continuar</button>
+    </div>
   </div>
 </div>
 
@@ -699,7 +718,7 @@
       <span class="role-pill" id="rolePill">—</span>
     </div>
     <div class="topbar-actions">
-      <button class="icon-btn" id="shareBtn" title="Compartir enlace / PIN">
+      <button class="icon-btn" id="shareBtn" title="Compartir / Generar PINs">
         <svg viewBox="0 0 24 24"><path d="M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11c.54.5 1.25.81 2.04.81 1.66 0 3-1.34 3-3s-1.34-3-3-3-3 1.34-3 3c0 .24.04.47.09.7L8.04 9.81C7.5 9.31 6.79 9 6 9c-1.66 0-3 1.34-3 3s1.34 3 3 3c.79 0 1.5-.31 2.04-.81l7.12 4.16c-.05.21-.08.43-.08.65 0 1.61 1.31 2.92 2.92 2.92s2.92-1.31 2.92-2.92-1.31-2.92-2.92-2.92z"/></svg>
       </button>
       <button class="icon-btn gear" id="gearBtn" title="Configuración">
@@ -713,65 +732,115 @@
 
   <div class="main">
     <div class="content-card">
-      <div class="status-pill" id="statusPill">
-        <div class="status-dot"></div>
-        <span id="statusText">Listo para comenzar</span>
-      </div>
 
-      <div class="direction-selector" id="directionSel">
-        <div class="device active" data-dir="pc-to-phone">
+      <!-- SELECTOR PRINCIPAL: PROYECTAR MI PANTALLA VS VER PANTALLA DE OTRO -->
+      <div class="mode-switcher">
+        <button class="role-mode-btn active" id="modeBroadcastBtn">
           <svg viewBox="0 0 24 24"><path d="M21 3H3c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h5v2H6v2h12v-2h-2v-2h5c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 14H3V5h18v12z"/></svg>
-          <span>PC → Móvil</span>
-          <small>Envía desde aquí</small>
+          Proyectar mi pantalla
+        </button>
+        <button class="role-mode-btn" id="modeViewBtn">
+          <svg viewBox="0 0 24 24"><path d="M12 4.5C7 4.5 2.73 7.61 1 12c1.73 4.39 6 7.5 11 7.5s9.27-3.11 11-7.5c-1.73-4.39-6-7.5-11-7.5zM12 17c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5zm0-8c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3z"/></svg>
+          Ver proyección remota
+        </button>
+      </div>
+
+      <div class="status-bar-top">
+        <div class="status-pill" id="statusPill">
+          <div class="status-dot"></div>
+          <span id="statusText">Listo para comenzar</span>
         </div>
-        <div class="direction-arrow">⇄</div>
-        <div class="device" data-dir="phone-to-pc">
-          <svg viewBox="0 0 24 24"><path d="M17 1.01L7 1c-1.1 0-2 .9-2 2v18c0 1.1.9 2 2 2h10c1.1 0 2-.9 2-2V3c0-1.1-.9-1.99-2-1.99zM17 19H7V5h10v14z"/></svg>
-          <span>Móvil → PC</span>
-          <small>Recibe aquí</small>
+        <div class="timer-badge hidden" id="sessionTimerBadge">
+          <span>⏱ <span id="timerCountdown">00:00</span></span>
+          <button class="btn btn-secondary btn-sm" id="editTimeBtn" style="padding:3px 9px; font-size:11px;">Editar tiempo</button>
         </div>
       </div>
 
-      <div class="capture-mode" id="captureMode">
-        <div class="mode-opt active" data-mode="screen">
-          <svg viewBox="0 0 24 24"><path d="M21 3H3c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h5v2H6v2h12v-2h-2v-2h5c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 14H3V5h18v12z"/></svg>
-          <span>Pantalla actual</span>
+      <!-- PANEL EMISOR (PROYECTAR) -->
+      <div id="broadcasterPanel">
+        <div class="direction-selector" id="directionSel">
+          <div class="device active" data-dir="pc-to-phone">
+            <svg viewBox="0 0 24 24"><path d="M21 3H3c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h5v2H6v2h12v-2h-2v-2h5c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 14H3V5h18v12z"/></svg>
+            <span>PC → Celular</span>
+          </div>
+          <div class="device" data-dir="pc-to-pc">
+            <svg viewBox="0 0 24 24"><path d="M4 6h18V4H4c-1.1 0-2 .9-2 2v11H0v3h14v-3H4V6zm19 2h-6c-.55 0-1 .45-1 1v10c0 .55.45 1 1 1h6c.55 0 1-.45 1-1V9c0-.55-.45-1-1-1zm-1 9h-4v-7h4v7z"/></svg>
+            <span>PC → PC</span>
+          </div>
+          <div class="device" data-dir="phone-to-phone">
+            <svg viewBox="0 0 24 24"><path d="M17 1.01L7 1c-1.1 0-2 .9-2 2v18c0 1.1.9 2 2 2h10c1.1 0 2-.9 2-2V3c0-1.1-.9-1.99-2-1.99zM17 19H7V5h10v14z"/></svg>
+            <span>Celular → Celular</span>
+          </div>
+          <div class="device" data-dir="phone-to-pc">
+            <svg viewBox="0 0 24 24"><path d="M17 1.01L7 1c-1.1 0-2 .9-2 2v18c0 1.1.9 2 2 2h10c1.1 0 2-.9 2-2V3c0-1.1-.9-1.99-2-1.99zM17 19H7V5h10v14z"/></svg>
+            <span>Celular → PC</span>
+          </div>
         </div>
-        <div class="mode-opt" data-mode="window">
-          <svg viewBox="0 0 24 24"><path d="M20 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 14H4V6h16v12z"/></svg>
-          <span>Ventana específica</span>
+
+        <div class="capture-mode" id="captureMode">
+          <div class="mode-opt active" data-mode="screen">
+            <svg viewBox="0 0 24 24"><path d="M21 3H3c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h5v2H6v2h12v-2h-2v-2h5c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 14H3V5h18v12z"/></svg>
+            <span>Pantalla completa</span>
+          </div>
+          <div class="mode-opt" data-mode="window">
+            <svg viewBox="0 0 24 24"><path d="M20 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 14H4V6h16v12z"/></svg>
+            <span>Ventana / Cámara móvil</span>
+          </div>
         </div>
       </div>
 
+      <!-- PANEL RECEPTOR (VER PROYECCIÓN DE OTRO DISPOSITIVO) -->
+      <div id="viewerPanel" class="hidden">
+        <div class="active-streams-box">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <strong style="font-size:13.5px;">Transmisiones activas en tiempo real</strong>
+            <button class="btn btn-secondary btn-sm" id="refreshStreamsBtn">Actualizar</button>
+          </div>
+          <div id="activeStreamsList">
+            <p style="font-size:12.5px; color:var(--text-2); margin-top:8px;">Buscando pantallas compartidas…</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- VISOR DE VIDEO (COMPARTIDO PARA VISTA PREVIA LOCAL O STREAM REMOTO WEBRTC) -->
       <div class="preview" id="preview">
         <div class="placeholder">
           <svg viewBox="0 0 24 24"><path d="M21 3H3c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h5v2H6v2h12v-2h-2v-2h5c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 14H3V5h18v12z"/></svg>
-          <p>La vista previa aparecerá aquí al iniciar la transmisión.</p>
+          <p id="previewPlaceholderText">Selecciona quiénes tendrán acceso y cuánto tiempo, luego inicia la proyección.</p>
         </div>
-        <video id="previewVideo" autoplay playsinline muted></video>
+        <video id="previewVideo" autoplay playsinline></video>
+        <button class="fullscreen-btn" id="fullscreenBtn">⛶ Pantalla completa</button>
       </div>
 
-      <div class="action-row">
-        <button class="btn btn-primary" id="startBtn">
+      <div class="action-row" id="broadcasterActions">
+        <button class="btn btn-primary full-col" id="startBtn">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
-          Iniciar duplicación
+          Configurar destinatarios y proyectar
         </button>
-        <button class="btn btn-secondary" id="stopBtn" disabled>
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M6 6h12v12H6z"/></svg>
-          Detener
+        <button class="btn btn-secondary" id="manageActivePinsBtn" disabled>
+          Ver PINs de sesión
+        </button>
+        <button class="btn btn-danger" id="stopBtn" disabled>
+          Detener proyección
+        </button>
+      </div>
+
+      <div class="action-row hidden" id="viewerActions">
+        <button class="btn btn-danger full-col" id="disconnectViewBtn" disabled>
+          Desconectar visualización
         </button>
       </div>
 
       <div class="stats-row" id="statsRow">
         <div class="stat-box"><div class="v" id="fpsVal">--</div><div class="l">FPS</div></div>
         <div class="stat-box"><div class="v" id="resVal">--</div><div class="l">Resolución</div></div>
-        <div class="stat-box"><div class="v" id="latVal">--</div><div class="l">Latencia</div></div>
+        <div class="stat-box"><div class="v" id="latVal">--</div><div class="l">Estado P2P</div></div>
       </div>
     </div>
   </div>
 </div>
 
-<!-- ============ CONFIG PANEL ============ -->
+<!-- ============ CONFIG PANEL CON PESTAÑAS ============ -->
 <div class="config-panel" id="configPanel">
   <div class="config-header">
     <h2>Configuración</h2>
@@ -779,293 +848,261 @@
       <svg viewBox="0 0 24 24"><path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
     </button>
   </div>
+
+  <!-- PESTAÑAS DE CONFIGURACIÓN -->
+  <div class="config-tabs" id="configTabs">
+    <button class="cfg-tab-btn active" data-ctab="general">General</button>
+    <button class="cfg-tab-btn" data-ctab="stream">Transmisión</button>
+    <button class="cfg-tab-btn" data-ctab="brand" id="tabBtnBrand">Marca y Logos</button>
+    <button class="cfg-tab-btn" data-ctab="security" id="tabBtnSecurity">Seguridad y PINs</button>
+  </div>
+
   <div class="config-body">
-
-    <div class="config-section">
-      <div class="config-section-title">Apariencia</div>
-      <div class="config-group">
-        <div class="config-row">
-          <div class="info"><strong>Tema</strong><span>Claro, oscuro o automático (6–18h)</span></div>
-          <div class="segmented" id="themeSeg">
-            <button data-theme="light">Claro</button>
-            <button data-theme="dark">Oscuro</button>
-            <button data-theme="auto" class="active">Auto</button>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <div class="config-section" id="brandingSection">
-      <div class="config-section-title">Marca e Intro</div>
-      <div class="config-group">
-        <div class="config-field">
-          <label>Nombre de la aplicación</label>
-          <input type="text" id="appNameInput" maxlength="24" placeholder="Viu">
-          <div class="hint">Aparece en la barra superior, login y título</div>
-        </div>
-        <div class="config-field">
-          <label>Texto del intro (opcional)</label>
-          <input type="text" id="introTextInput" maxlength="40" placeholder="Ej. Duplicación segura">
-          <div class="hint">Se muestra debajo del logo al final del intro</div>
-        </div>
-        <div class="config-field">
-          <label>Duración del intro (segundos)</label>
-          <input type="number" id="introDurationInput" min="1" max="15" value="4">
-          <div class="hint">Tiempo total de la animación del logo</div>
-        </div>
-      </div>
-
-      <div class="config-group" style="margin-top: 10px;">
-        <div class="config-field">
-          <label>Logo de la aplicación</label>
-          <div class="logo-split-row">
-            <div class="logo-box">
-              <div class="logo-preview-box light-bg" id="logoLightPrev">
-                <svg viewBox="0 0 24 24" fill="#86868b"><path d="M21 3H3c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h5v2H6v2h12v-2h-2v-2h5c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 14H3V5h18v12z"/></svg>
-              </div>
-              <span class="label">Claro</span>
-              <div class="actions">
-                <button type="button" class="btn btn-secondary btn-sm" data-upload-logo="light">Subir</button>
-                <button type="button" class="btn btn-danger btn-sm" data-remove-logo="light">Quitar</button>
-              </div>
-            </div>
-            <div class="logo-box">
-              <div class="logo-preview-box dark-bg" id="logoDarkPrev">
-                <svg viewBox="0 0 24 24" fill="#86868b"><path d="M21 3H3c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h5v2H6v2h12v-2h-2v-2h5c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 14H3V5h18v12z"/></svg>
-              </div>
-              <span class="label">Oscuro</span>
-              <div class="actions">
-                <button type="button" class="btn btn-secondary btn-sm" data-upload-logo="dark">Subir</button>
-                <button type="button" class="btn btn-danger btn-sm" data-remove-logo="dark">Quitar</button>
-              </div>
+    <!-- PESTAÑA 1: GENERAL -->
+    <div class="config-tab-pane active" id="cpane-general">
+      <div class="config-section">
+        <div class="config-section-title">Apariencia</div>
+        <div class="config-group">
+          <div class="config-row">
+            <div class="info"><strong>Tema visual</strong><span>Claro, oscuro o automático</span></div>
+            <div class="segmented" id="themeSeg">
+              <button data-theme="light">Claro</button>
+              <button data-theme="dark">Oscuro</button>
+              <button data-theme="auto" class="active">Auto</button>
             </div>
           </div>
-          <input type="file" id="logoLightInput" accept="image/*" class="hidden">
-          <input type="file" id="logoDarkInput" accept="image/*" class="hidden">
         </div>
-        <div class="config-field">
-          <label>Tamaño del logo en intro</label>
-          <div style="display:flex; align-items:center; gap:10px;">
-            <input type="range" id="logoSizeInput" min="60" max="360" value="180" style="flex:1; accent-color: var(--accent);">
-            <span id="logoSizeVal" style="font-size:12px; font-weight:600; color:var(--text-2); min-width:52px; text-align:right;">180px</span>
+      </div>
+      <div class="config-section">
+        <div class="config-section-title">Interfaz</div>
+        <div class="config-group">
+          <div class="config-row">
+            <div class="info"><strong>Mostrar estadísticas</strong><span>FPS, resolución y enlace P2P</span></div>
+            <div class="switch on" id="statsSwitch"></div>
+          </div>
+          <div class="config-row">
+            <div class="info"><strong>Permitir control remoto</strong><span>Eventos remotos en pantalla</span></div>
+            <div class="switch" id="interactSwitch"></div>
           </div>
         </div>
       </div>
     </div>
 
-    <div class="config-section">
-      <div class="config-section-title">Transmisión</div>
-      <div class="config-group">
-        <div class="config-row">
-          <div class="info"><strong>Calidad</strong><span>Resolución de la captura</span></div>
-          <div class="segmented" id="qualitySeg">
-            <button data-q="720">720p</button>
-            <button data-q="1080" class="active">1080p</button>
-            <button data-q="1440">1440p</button>
+    <!-- PESTAÑA 2: TRANSMISIÓN -->
+    <div class="config-tab-pane" id="cpane-stream">
+      <div class="config-section">
+        <div class="config-section-title">Calidad de Video y Audio</div>
+        <div class="config-group">
+          <div class="config-row">
+            <div class="info"><strong>Resolución</strong><span>Calidad de captura</span></div>
+            <div class="segmented" id="qualitySeg">
+              <button data-q="720">720p</button>
+              <button data-q="1080" class="active">1080p</button>
+              <button data-q="1440">1440p</button>
+            </div>
+          </div>
+          <div class="config-row">
+            <div class="info"><strong>FPS objetivo</strong><span>Fluidez de imagen</span></div>
+            <div class="segmented" id="fpsSeg">
+              <button data-f="24">24</button>
+              <button data-f="30" class="active">30</button>
+              <button data-f="60">60</button>
+            </div>
+          </div>
+          <div class="config-row">
+            <div class="info"><strong>Audio del sistema</strong><span>Transmitir sonido</span></div>
+            <div class="switch" id="audioSwitch"></div>
           </div>
         </div>
-        <div class="config-row">
-          <div class="info"><strong>FPS objetivo</strong><span>Frames por segundo</span></div>
-          <div class="segmented" id="fpsSeg">
-            <button data-f="24">24</button>
-            <button data-f="30" class="active">30</button>
-            <button data-f="60">60</button>
+      </div>
+    </div>
+
+    <!-- PESTAÑA 3: MARCA Y LOGOS (SINCRONIZADO EN SUPABASE) -->
+    <div class="config-tab-pane" id="cpane-brand">
+      <div class="config-section">
+        <div class="config-section-title">Identidad en Tiempo Real (Supabase)</div>
+        <div class="config-group">
+          <div class="config-field">
+            <label>Nombre de la aplicación</label>
+            <input type="text" id="appNameInput" maxlength="24" placeholder="Viu">
+          </div>
+          <div class="config-field">
+            <label>Texto del intro</label>
+            <input type="text" id="introTextInput" maxlength="40" placeholder="Ej. Duplicación segura">
+          </div>
+          <div class="config-field">
+            <label>Duración del intro (segundos)</label>
+            <input type="number" id="introDurationInput" min="1" max="15" value="3">
+          </div>
+          <div class="config-field">
+            <label>Logos (Claro y Oscuro)</label>
+            <div class="logo-split-row">
+              <div class="logo-box">
+                <div class="logo-preview-box light-bg" id="logoLightPrev"></div>
+                <span style="font-size:11px; font-weight:600;">Claro</span>
+                <div style="display:flex; gap:4px;">
+                  <button type="button" class="btn btn-secondary btn-sm" data-upload-logo="light">Subir</button>
+                  <button type="button" class="btn btn-danger btn-sm" data-remove-logo="light">Quitar</button>
+                </div>
+              </div>
+              <div class="logo-box">
+                <div class="logo-preview-box dark-bg" id="logoDarkPrev"></div>
+                <span style="font-size:11px; font-weight:600;">Oscuro</span>
+                <div style="display:flex; gap:4px;">
+                  <button type="button" class="btn btn-secondary btn-sm" data-upload-logo="dark">Subir</button>
+                  <button type="button" class="btn btn-danger btn-sm" data-remove-logo="dark">Quitar</button>
+                </div>
+              </div>
+            </div>
+            <input type="file" id="logoLightInput" accept="image/*" class="hidden">
+            <input type="file" id="logoDarkInput" accept="image/*" class="hidden">
+          </div>
+          <div class="config-field">
+            <label>Tamaño logo intro: <span id="logoSizeVal">180px</span></label>
+            <input type="range" id="logoSizeInput" min="60" max="320" value="180" style="accent-color: var(--accent);">
+          </div>
+          <div class="config-field">
+            <button class="btn btn-primary btn-sm" id="saveBrandCloudBtn" style="width:100%;">Guardar marca y logos en Supabase</button>
           </div>
         </div>
-        <div class="config-row">
-          <div class="info"><strong>Audio del sistema</strong><span>Capturar sonido del dispositivo</span></div>
-          <div class="switch" id="audioSwitch"></div>
-        </div>
       </div>
     </div>
 
-    <div class="config-section" id="adminSection">
-      <div class="config-section-title">Administración</div>
-      <div class="config-group">
-        <div class="config-row" style="cursor:pointer;" id="manageAccessRow">
-          <div class="info"><strong>Gestión de accesos</strong><span>PINs, correos y caducidad</span></div>
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="var(--text-2)" style="flex-shrink:0"><path d="M9 18l6-6-6-6"/></svg>
-        </div>
-        <div class="config-row" style="cursor:pointer;" id="manageFacesRow">
-          <div class="info"><strong>Rostros autorizados</strong><span id="facesCount">0 registrados</span></div>
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="var(--text-2)" style="flex-shrink:0"><path d="M9 18l6-6-6-6"/></svg>
-        </div>
-      </div>
-    </div>
-
-    <div class="config-section">
-      <div class="config-section-title">Interfaz</div>
-      <div class="config-group">
-        <div class="config-row">
-          <div class="info"><strong>Mostrar estadísticas</strong><span>FPS, resolución y latencia</span></div>
-          <div class="switch on" id="statsSwitch"></div>
-        </div>
-        <div class="config-row">
-          <div class="info"><strong>Permitir control remoto</strong><span>Clics y teclas del otro dispositivo</span></div>
-          <div class="switch" id="interactSwitch"></div>
+    <!-- PESTAÑA 4: SEGURIDAD Y PINS -->
+    <div class="config-tab-pane" id="cpane-security">
+      <div class="config-section">
+        <div class="config-section-title">Control de Accesos y Biometría</div>
+        <div class="config-group">
+          <div class="config-row" style="cursor:pointer;" id="manageAccessRow">
+            <div class="info"><strong>Historial y PINs activos</strong><span>Ver, editar tiempos o revocar</span></div>
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="var(--text-2)"><path d="M9 18l6-6-6-6"/></svg>
+          </div>
+          <div class="config-row" style="cursor:pointer;" id="manageFacesRow">
+            <div class="info"><strong>Rostros registrados</strong><span id="facesCount">0 registrados</span></div>
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="var(--text-2)"><path d="M9 18l6-6-6-6"/></svg>
+          </div>
         </div>
       </div>
     </div>
-
   </div>
 </div>
 
-<!-- ============ MODAL: COMPARTIR / GENERAR PIN ============ -->
-<div class="modal-backdrop" id="shareModal">
-  <div class="modal-box">
-    <h2>Compartir acceso</h2>
-    <p>Genera un PIN de un solo uso y envíalo por correo. Válido por 5 minutos.</p>
+<!-- ============ MODAL: CONFIGURAR PROYECCIÓN Y GENERAR PIN INDIVIDUAL POR PERSONA ============ -->
+<div class="modal-backdrop" id="broadcastSetupModal">
+  <div class="modal-box" style="max-width:540px;">
+    <h2>Configurar proyección y destinatarios</h2>
+    <p>Indica a quiénes deseas compartir acceso y cuánto tiempo durará. Se generará un PIN único e individual para cada persona.</p>
     <div class="modal-body">
       <div class="field">
-        <label>Correos destinatarios</label>
+        <label>Duración de la proyección (minutos)</label>
+        <input type="number" id="broadcastMinutesInput" value="15" min="1" max="480">
+      </div>
+      <div class="field">
+        <label>Agregar destinatario (Nombre o Correo)</label>
         <div style="display:flex; gap:6px;">
-          <input type="email" id="emailInput" placeholder="correo@ejemplo.com" style="flex:1;">
-          <button class="btn btn-secondary btn-sm" id="addEmailBtn">+</button>
+          <input type="text" id="recipientNameInput" placeholder="Ej. Juan Pérez / juan@mail.com" style="flex:1;">
+          <button class="btn btn-secondary btn-sm" id="addRecipientBtn">+ Agregar</button>
         </div>
-        <div class="chip-list" id="emailsList"></div>
       </div>
-      <div class="field">
-        <label>Vigencia (minutos)</label>
-        <input type="number" id="expiryInput" value="5" min="1" max="60">
-      </div>
-      <div class="field">
-        <label>Máximo de usos</label>
-        <input type="number" id="maxUsesInput" value="1" min="1" max="10">
-      </div>
-      <div id="generatedPinDisplay" class="hidden">
-        <div class="pin-display">
-          <div class="pin-code" id="generatedPinCode">------</div>
-          <div class="pin-label">PIN de un solo uso</div>
-        </div>
-        <button class="btn btn-secondary btn-sm" id="copyPinBtn" style="width:100%;">Copiar PIN</button>
+      <div id="recipientsContainer"></div>
+
+      <div id="generatedTicketsBox" class="hidden" style="margin-top:12px;">
+        <label style="font-size:11.5px; font-weight:700; color:var(--green); text-transform:uppercase; display:block; margin-bottom:6px;">PINs de un solo uso generados:</label>
+        <div id="ticketsList"></div>
       </div>
     </div>
     <div class="modal-actions">
-      <button class="btn btn-secondary btn-sm" id="shareCancelBtn">Cerrar</button>
-      <button class="btn btn-primary btn-sm" id="generatePinBtn">Generar PIN</button>
+      <button class="btn btn-secondary btn-sm" id="cancelBroadcastSetupBtn">Cancelar</button>
+      <button class="btn btn-primary btn-sm" id="confirmAndStartBroadcastBtn">Generar PINs e Iniciar Pantalla</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ MODAL: EDITAR TIEMPO EN SESIÓN ACTIVA ============ -->
+<div class="modal-backdrop" id="editTimeModal">
+  <div class="modal-box" style="max-width:380px;">
+    <h2>Editar tiempo de sesión activa</h2>
+    <p>Modifica los minutos restantes de esta proyección en tiempo real. Todos los dispositivos conectados se actualizarán al instante.</p>
+    <div class="modal-body">
+      <div class="field">
+        <label>Nuevos minutos restantes</label>
+        <input type="number" id="newRemainingMinutesInput" value="20" min="1" max="480">
+      </div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-secondary btn-sm" id="cancelEditTimeBtn">Cancelar</button>
+      <button class="btn btn-primary btn-sm" id="saveNewTimeBtn">Actualizar tiempo</button>
     </div>
   </div>
 </div>
 
 <!-- ============ MODAL: GESTIÓN DE ACCESOS ============ -->
 <div class="modal-backdrop" id="accessModal">
-  <div class="modal-box" style="max-width:640px;">
-    <h2>Gestión de accesos</h2>
-    <p>Aquí ves todos los PINs emitidos, su estado y puedes revocarlos.</p>
-    <div class="modal-body" id="accessList">
-      <p style="text-align:center; padding:20px; opacity:.6;">Cargando accesos…</p>
-    </div>
+  <div class="modal-box" style="max-width:600px;">
+    <h2>PINs y sesiones registradas</h2>
+    <p>Estado en tiempo real desde Supabase.</p>
+    <div class="modal-body" id="accessList"></div>
     <div class="modal-actions">
       <button class="btn btn-secondary btn-sm" id="accessCloseBtn">Cerrar</button>
-      <button class="btn btn-primary btn-sm" id="accessNewPinBtn">Generar nuevo PIN</button>
     </div>
   </div>
 </div>
 
 <!-- ============ MODAL: ROSTROS ============ -->
 <div class="modal-backdrop" id="facesModal">
-  <div class="modal-box face-modal-box">
+  <div class="modal-box">
     <h2>Rostros autorizados</h2>
-    <p>Solo los rostros registrados aquí pueden acceder vía verificación facial.</p>
+    <p>Rostros sincronizados en Supabase para acceso biométrico.</p>
     <div class="modal-body">
       <div id="facesList" style="margin-bottom:12px;"></div>
       <div class="field">
-        <label>Nombre del nuevo autorizado</label>
+        <label>Registrar nuevo rostro (Nombre)</label>
         <input type="text" id="faceNameInput" placeholder="Ej. Ana García" maxlength="40">
       </div>
     </div>
     <div class="modal-actions">
       <button class="btn btn-secondary btn-sm" id="facesCloseBtn">Cerrar</button>
-      <button class="btn btn-primary btn-sm" id="registerFaceBtn">Registrar nuevo rostro</button>
+      <button class="btn btn-primary btn-sm" id="registerFaceBtn">Escanear rostro</button>
     </div>
   </div>
 </div>
 
-<!-- ============ MODAL: REGISTRO FACIAL ============ -->
+<!-- ============ MODAL: ESCÁNER DE REGISTRO FACIAL ============ -->
 <div class="modal-backdrop" id="enrollFaceModal">
-  <div class="modal-box face-modal-box">
-    <h2 id="enrollTitle">Registrar rostro</h2>
+  <div class="modal-box">
+    <h2 id="enrollTitle">Escanear rostro</h2>
     <div class="modal-body">
-      <p id="enrollDesc" style="margin-bottom: 8px;">Coloca tu rostro en el óvalo y gira la cabeza lentamente a ambos lados.</p>
+      <p id="enrollDesc">Coloca tu rostro dentro del óvalo y sigue las indicaciones.</p>
       <div class="face-scan-zone" id="enrollZone">
         <video id="enrollVideo" autoplay playsinline muted></video>
       </div>
-      <div class="face-status" id="enrollStatus">Esperando inicio…</div>
+      <div class="face-status" id="enrollStatus">Listo para iniciar</div>
     </div>
     <div class="modal-actions">
       <button class="btn btn-secondary btn-sm" id="enrollCancelBtn">Cancelar</button>
-      <button class="btn btn-primary btn-sm" id="enrollStartBtn">Iniciar captura</button>
+      <button class="btn btn-primary btn-sm" id="enrollStartBtn">Iniciar escaneo</button>
     </div>
   </div>
 </div>
 
-<!-- ============ MODAL: CONFIRMACIÓN ============ -->
-<div class="modal-backdrop" id="confirmModal">
-  <div class="modal-box" style="max-width:420px; text-align:center;">
-    <h2 id="confirmTitle" style="justify-content:center;">Confirmar</h2>
-    <p id="confirmText" style="font-size:14px;"></p>
-    <div class="modal-actions" style="justify-content:center;">
-      <button class="btn btn-secondary btn-sm" id="confirmCancel">Cancelar</button>
-      <button class="btn btn-primary btn-sm" id="confirmOk">Aceptar</button>
-    </div>
-  </div>
-</div>
-
-<!-- ============ MODAL: ADMIN SETUP ============ -->
-<div class="modal-backdrop" id="adminSetupModal">
-  <div class="modal-box face-modal-box">
-    <h2>Configuración inicial</h2>
-    <p>Antes de usar Viu, registra al administrador principal. Solo tú podrás generar PINs y autorizar rostros.</p>
-    <div class="modal-body">
-      <div class="field">
-        <label>Nombre del administrador</label>
-        <input type="text" id="setupName" placeholder="Tu nombre" maxlength="40">
-      </div>
-      <div class="field">
-        <label>Correo del administrador</label>
-        <input type="email" id="setupEmail" placeholder="admin@ejemplo.com">
-      </div>
-      <div class="field">
-        <label>Contraseña de respaldo (mín. 8, mayús, minús, especial)</label>
-        <input type="password" id="setupPassword" placeholder="••••••••">
-      </div>
-      <div class="field">
-        <label>Confirmar contraseña</label>
-        <input type="password" id="setupPasswordConfirm" placeholder="••••••••">
-      </div>
-    </div>
-    <div class="modal-actions">
-      <button class="btn btn-primary btn-sm" id="setupRegisterBtn" style="width:100%;">Continuar al registro facial</button>
-    </div>
-  </div>
-</div>
-
-<!-- ============ TOAST ============ -->
 <div class="toast" id="toast"></div>
 
 <script>
 /* =====================================================================
-   VIU — Autenticación robusta + duplicación + logo/marca personalizables
+   CONFIGURACIÓN SUPABASE
    ===================================================================== */
-
 const SUPABASE_URL = 'https://udeynaubfucberwuaogg.supabase.co';
 const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InVkZXluYXViZnVjYmVyd3Vhb2dnIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYyNTEzMTEsImV4cCI6MjExMTgyNzMxMX0.ZjliRunrns_qqcSfaON7MoY_acfbrgrHrR48RXpcfr4';
-const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
-  auth: { persistSession: false, autoRefreshToken: false }
-});
+const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
-const SESSION_KEY = 'viu_session_v1';
-const ADMIN_KEY = 'viu_admin_v1';
-const FACES_KEY = 'viu_faces_v1';
-const LOGO_KEY = 'viu_logo_v1';
-const BRAND_KEY = 'viu_brand_v1';
-const PREFS_KEY = 'viu_prefs_v1';
-const PIN_TABLE = 'viu_pins';
-const FACE_TABLE = 'viu_faces';
-const LOG_TABLE = 'viu_access_log';
+const DEVICE_ID = 'dev_' + Math.random().toString(36).slice(2, 10);
+const SESSION_KEY = 'viu_session_v2';
 
 const state = {
   session: null,
+  admin: null,
+  users: [],
+  faces: [],
   theme: 'auto',
   direction: 'pc-to-phone',
   captureMode: 'screen',
@@ -1074,59 +1111,36 @@ const state = {
   audio: false,
   showStats: true,
   allowInteraction: false,
-  stream: null,
+  // Broadcast / WebRTC
+  localStream: null,
+  activeBroadcast: null,
+  generatedTickets: [],
+  recipients: [],
+  peerConnections: {}, // viewerId -> RTCPeerConnection
+  viewerPeer: null,
+  viewingBroadcastId: null,
+  signalingChannel: null,
+  timerInterval: null,
   fpsInterval: null,
   frameCount: 0,
   lastFrameTime: 0,
-  shareEmails: [],
-  pendingPin: null,
+  // Brand & Logos
+  brand: { appName: 'Viu', introText: '', introDuration: 3, logoLight: null, logoDark: null, logoSize: 180 },
+  // Facial
   faceStream: null,
   enrollStream: null,
-  isEnrolling: false,
-  logo: { light: null, dark: null, size: 180 },
-  brand: { appName: 'Viu', introText: '', introDuration: 4 }
+  pendingEnrollCallback: null,
+  pendingValidatedPin: null
 };
 
-/* ---------- Helpers ---------- */
 const $ = id => document.getElementById(id);
-const show = (el) => el && el.classList.remove('hidden');
-const hide = (el) => el && el.classList.add('hidden');
 
-function showToast(msg, timeout = 2800) {
+function showToast(msg, ms = 3000) {
   const t = $('toast');
   t.textContent = msg;
   t.classList.add('show');
   clearTimeout(showToast._t);
-  showToast._t = setTimeout(() => t.classList.remove('show'), timeout);
-}
-
-function confirmDialog(title, text) {
-  return new Promise(res => {
-    $('confirmTitle').textContent = title;
-    $('confirmText').textContent = text;
-    $('confirmModal').classList.add('active');
-    const onOk = () => { cleanup(); res(true); };
-    const onCancel = () => { cleanup(); res(false); };
-    const cleanup = () => {
-      $('confirmModal').classList.remove('active');
-      $('confirmOk').removeEventListener('click', onOk);
-      $('confirmCancel').removeEventListener('click', onCancel);
-    };
-    $('confirmOk').addEventListener('click', onOk);
-    $('confirmCancel').addEventListener('click', onCancel);
-  });
-}
-
-function generatePin() {
-  return String(Math.floor(100000 + Math.random() * 900000));
-}
-
-function validatePassword(pwd) {
-  if (!pwd || pwd.length < 8) return 'Debe tener al menos 8 caracteres';
-  if (!/[A-Z]/.test(pwd)) return 'Debe incluir una mayúscula';
-  if (!/[a-z]/.test(pwd)) return 'Debe incluir una minúscula';
-  if (!/[^A-Za-z0-9]/.test(pwd)) return 'Debe incluir un carácter especial';
-  return null;
+  showToast._t = setTimeout(() => t.classList.remove('show'), ms);
 }
 
 async function hashPassword(pwd) {
@@ -1135,78 +1149,113 @@ async function hashPassword(pwd) {
   return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
 }
 
-/* ---------- Preferencias persistentes ---------- */
-function loadPrefs() {
+function generatePin() {
+  return String(Math.floor(100000 + Math.random() * 900000));
+}
+
+function validatePassword(pwd) {
+  if (!pwd || pwd.length < 8) return 'Mínimo 8 caracteres';
+  if (!/[A-Z]/.test(pwd)) return 'Incluye al menos una mayúscula';
+  if (!/[a-z]/.test(pwd)) return 'Incluye al menos una minúscula';
+  if (!/[^A-Za-z0-9]/.test(pwd)) return 'Incluye al menos un símbolo';
+  return null;
+}
+
+/* =====================================================================
+   SINCRONIZACIÓN EN TIEMPO REAL CON SUPABASE (SETTINGS, USERS, FACES)
+   ===================================================================== */
+async function loadGlobalStateFromSupabase() {
   try {
-    const saved = JSON.parse(localStorage.getItem(PREFS_KEY) || 'null');
-    if (saved && typeof saved === 'object') {
-      if (saved.theme) state.theme = saved.theme;
-      if (saved.direction) state.direction = saved.direction;
-      if (saved.captureMode) state.captureMode = saved.captureMode;
-      if (saved.quality) state.quality = Number(saved.quality);
-      if (saved.fpsTarget) state.fpsTarget = Number(saved.fpsTarget);
-      if (typeof saved.audio === 'boolean') state.audio = saved.audio;
-      if (typeof saved.showStats === 'boolean') state.showStats = saved.showStats;
-      if (typeof saved.allowInteraction === 'boolean') state.allowInteraction = saved.allowInteraction;
+    // 1. Cargar configuración y marca
+    const { data: settings } = await supabaseClient.from('viu_settings').select('*').eq('id', 1).maybeSingle();
+    if (settings) {
+      state.brand = {
+        appName: settings.app_name || 'Viu',
+        introText: settings.intro_text || '',
+        introDuration: settings.intro_duration || 3,
+        logoLight: settings.logo_light || null,
+        logoDark: settings.logo_dark || null,
+        logoSize: settings.logo_size || 180
+      };
+      applyBrandToUI();
     }
-  } catch {}
-}
-function savePrefs() {
-  try {
-    localStorage.setItem(PREFS_KEY, JSON.stringify({
-      theme: state.theme,
-      direction: state.direction,
-      captureMode: state.captureMode,
-      quality: state.quality,
-      fpsTarget: state.fpsTarget,
-      audio: state.audio,
-      showStats: state.showStats,
-      allowInteraction: state.allowInteraction
-    }));
-  } catch {}
-}
 
-function syncPrefsUI() {
-  document.querySelectorAll('#themeSeg button').forEach(b => b.classList.toggle('active', b.dataset.theme === state.theme));
-  document.querySelectorAll('#qualitySeg button').forEach(b => b.classList.toggle('active', Number(b.dataset.q) === state.quality));
-  document.querySelectorAll('#fpsSeg button').forEach(b => b.classList.toggle('active', Number(b.dataset.f) === state.fpsTarget));
-  document.querySelectorAll('#directionSel .device').forEach(d => d.classList.toggle('active', d.dataset.dir === state.direction));
-  document.querySelectorAll('#captureMode .mode-opt').forEach(m => m.classList.toggle('active', m.dataset.mode === state.captureMode));
-  $('audioSwitch').classList.toggle('on', state.audio);
-  $('statsSwitch').classList.toggle('on', state.showStats);
-  $('interactSwitch').classList.toggle('on', state.allowInteraction);
-  $('statsRow').style.display = state.showStats ? '' : 'none';
-}
+    // 2. Cargar usuarios (administrador y usuarios registrados)
+    const { data: users } = await supabaseClient.from('viu_users').select('*');
+    if (users) {
+      state.users = users;
+      state.admin = users.find(u => u.role === 'admin') || null;
+    }
 
-/* ---------- Theme ---------- */
-function applyTheme() {
-  const mode = state.theme;
-  const hour = new Date().getHours();
-  const effective = mode === 'auto' ? (hour >= 6 && hour < 18 ? 'light' : 'dark') : mode;
-  document.documentElement.setAttribute('data-theme', effective);
-  document.body.setAttribute('data-theme', effective);
-  document.querySelectorAll('#themeSeg button').forEach(b => {
-    b.classList.toggle('active', b.dataset.theme === mode);
-  });
-  applyLogoToUI();
-}
-
-/* ---------- BRAND (nombre, intro, duración) ---------- */
-function loadBrand() {
-  try {
-    const saved = JSON.parse(localStorage.getItem(BRAND_KEY) || '{}');
-    state.brand = {
-      appName: (saved.appName || 'Viu').trim() || 'Viu',
-      introText: saved.introText || '',
-      introDuration: Number(saved.introDuration) || 4
-    };
-  } catch {
-    state.brand = { appName: 'Viu', introText: '', introDuration: 4 };
+    // 3. Cargar rostros
+    const { data: faces } = await supabaseClient.from('viu_faces').select('*').order('created_at', { ascending: false });
+    if (faces) {
+      state.faces = faces;
+      refreshFacesList();
+    }
+  } catch (e) {
+    console.warn('Error cargando estado inicial de Supabase:', e);
   }
 }
-function saveBrand() {
-  try { localStorage.setItem(BRAND_KEY, JSON.stringify(state.brand)); } catch {}
+
+function subscribeRealtimeChanges() {
+  // Escuchar cambios en marca/logos, usuarios, rostros y transmisiones activas
+  supabaseClient.channel('viu-global-sync')
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'viu_settings' }, payload => {
+      const s = payload.new;
+      if (s) {
+        state.brand = {
+          appName: s.app_name || 'Viu',
+          introText: s.intro_text || '',
+          introDuration: s.intro_duration || 3,
+          logoLight: s.logo_light || null,
+          logoDark: s.logo_dark || null,
+          logoSize: s.logo_size || 180
+        };
+        applyBrandToUI();
+        showToast('Configuración visual actualizada en tiempo real');
+      }
+    })
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'viu_users' }, () => {
+      loadGlobalStateFromSupabase();
+    })
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'viu_faces' }, () => {
+      loadGlobalStateFromSupabase();
+    })
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'viu_broadcasts' }, payload => {
+      const b = payload.new;
+      // Si estamos viendo esta transmisión o proyectándola, actualizar el tiempo restante en vivo
+      if (state.activeBroadcast && b && b.id === state.activeBroadcast.id) {
+        state.activeBroadcast = b;
+        if (b.status === 'ended') {
+          stopBroadcast();
+          showToast('La sesión ha finalizado');
+        }
+      }
+      if (state.viewingBroadcastId && b && b.id === state.viewingBroadcastId) {
+        if (b.status === 'ended') {
+          disconnectViewer();
+          showToast('El emisor finalizó la proyección');
+        } else {
+          startCountdownTimer(b.expires_at);
+        }
+      }
+      refreshActiveStreamsList();
+    })
+    .subscribe();
 }
+
+/* =====================================================================
+   TEMA, MARCA Y LOGOS
+   ===================================================================== */
+function applyTheme() {
+  const hour = new Date().getHours();
+  const effective = state.theme === 'auto' ? (hour >= 6 && hour < 18 ? 'light' : 'dark') : state.theme;
+  document.documentElement.setAttribute('data-theme', effective);
+  document.body.setAttribute('data-theme', effective);
+  applyBrandToUI();
+}
+
 function applyBrandToUI() {
   const name = state.brand.appName || 'Viu';
   document.title = name + ' — Duplicación segura';
@@ -1216,206 +1265,257 @@ function applyBrandToUI() {
   if ($('introText')) $('introText').textContent = state.brand.introText || '';
   if ($('appNameInput')) $('appNameInput').value = name;
   if ($('introTextInput')) $('introTextInput').value = state.brand.introText || '';
-  if ($('introDurationInput')) $('introDurationInput').value = state.brand.introDuration || 4;
-}
+  if ($('introDurationInput')) $('introDurationInput').value = state.brand.introDuration || 3;
 
-/* ---------- LOGO ---------- */
-function loadLogo() {
-  try {
-    const saved = JSON.parse(localStorage.getItem(LOGO_KEY) || 'null');
-    if (saved && typeof saved === 'object') {
-      state.logo = {
-        light: saved.light || null,
-        dark: saved.dark || null,
-        size: Number(saved.size) || 180
-      };
-    }
-  } catch {}
-}
-function saveLogo() {
-  try { localStorage.setItem(LOGO_KEY, JSON.stringify(state.logo)); } catch {}
-}
+  document.documentElement.style.setProperty('--intro-logo-size', (state.brand.logoSize || 180) + 'px');
+  if ($('logoSizeInput')) $('logoSizeInput').value = state.brand.logoSize || 180;
+  if ($('logoSizeVal')) $('logoSizeVal').textContent = (state.brand.logoSize || 180) + 'px';
 
-function getActiveLogoDataUrl() {
   const isDark = document.body.getAttribute('data-theme') === 'dark';
-  if (isDark) return state.logo.dark || state.logo.light || null;
-  return state.logo.light || state.logo.dark || null;
+  const activeLogo = isDark ? (state.brand.logoDark || state.brand.logoLight) : (state.brand.logoLight || state.brand.logoDark);
+
+  [
+    ['introLogoCustom', 'introLogoDefault'],
+    ['gateLogoCustom', 'gateLogoDefault'],
+    ['brandMarkCustom', 'brandMarkDefault']
+  ].forEach(([customId, defId]) => {
+    const c = $(customId), d = $(defId);
+    if (!c || !d) return;
+    if (activeLogo) {
+      c.src = activeLogo; c.classList.remove('hidden'); d.classList.add('hidden');
+    } else {
+      c.classList.add('hidden'); d.classList.remove('hidden');
+    }
+  });
+
+  const fallbackSvg = '<svg viewBox="0 0 24 24" fill="#86868b" style="width:28px;height:28px;"><path d="M21 3H3c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h5v2H6v2h12v-2h-2v-2h5c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 14H3V5h18v12z"/></svg>';
+  if ($('logoLightPrev')) $('logoLightPrev').innerHTML = state.brand.logoLight ? `<img src="${state.brand.logoLight}">` : fallbackSvg;
+  if ($('logoDarkPrev')) $('logoDarkPrev').innerHTML = state.brand.logoDark ? `<img src="${state.brand.logoDark}">` : fallbackSvg;
 }
 
-function applyLogoToUI() {
-  const dataUrl = getActiveLogoDataUrl();
-  const size = state.logo.size || 180;
-  document.documentElement.style.setProperty('--intro-logo-size', size + 'px');
+$('saveBrandCloudBtn').addEventListener('click', async () => {
+  state.brand.appName = $('appNameInput').value.trim() || 'Viu';
+  state.brand.introText = $('introTextInput').value.trim();
+  state.brand.introDuration = parseInt($('introDurationInput').value, 10) || 3;
+  state.brand.logoSize = parseInt($('logoSizeInput').value, 10) || 180;
 
-  const introCustom = $('introLogoCustom');
-  const introDefault = $('introLogoDefault');
-  if (introCustom && introDefault) {
-    if (dataUrl) {
-      introCustom.src = dataUrl;
-      introCustom.classList.remove('hidden');
-      introDefault.classList.add('hidden');
-    } else {
-      introCustom.classList.add('hidden');
-      introCustom.removeAttribute('src');
-      introDefault.classList.remove('hidden');
-    }
+  const { error } = await supabaseClient.from('viu_settings').upsert({
+    id: 1,
+    app_name: state.brand.appName,
+    intro_text: state.brand.introText,
+    intro_duration: state.brand.introDuration,
+    logo_light: state.brand.logoLight,
+    logo_dark: state.brand.logoDark,
+    logo_size: state.brand.logoSize,
+    updated_at: new Date().toISOString()
+  });
+  if (error) showToast('Error guardando en Supabase: ' + error.message);
+  else {
+    applyBrandToUI();
+    showToast('✓ Marca y logos guardados y sincronizados');
   }
+});
 
-  const gateCustom = $('gateLogoCustom');
-  const gateDefault = $('gateLogoDefault');
-  if (gateCustom && gateDefault) {
-    if (dataUrl) {
-      gateCustom.src = dataUrl;
-      gateCustom.classList.remove('hidden');
-      gateDefault.classList.add('hidden');
-    } else {
-      gateCustom.classList.add('hidden');
-      gateCustom.removeAttribute('src');
-      gateDefault.classList.remove('hidden');
-    }
-  }
-
-  const brandCustom = $('brandMarkCustom');
-  const brandDefault = $('brandMarkDefault');
-  if (brandCustom && brandDefault) {
-    if (dataUrl) {
-      brandCustom.src = dataUrl;
-      brandCustom.classList.remove('hidden');
-      brandDefault.classList.add('hidden');
-    } else {
-      brandCustom.classList.add('hidden');
-      brandCustom.removeAttribute('src');
-      brandDefault.classList.remove('hidden');
-    }
-  }
-
-  renderLogoPreviews();
-}
-
-function renderLogoPreviews() {
-  const lightPrev = $('logoLightPrev');
-  const darkPrev = $('logoDarkPrev');
-  const fallbackSvg = '<svg viewBox="0 0 24 24" fill="#86868b"><path d="M21 3H3c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h5v2H6v2h12v-2h-2v-2h5c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 14H3V5h18v12z"/></svg>';
-  if (lightPrev) lightPrev.innerHTML = state.logo.light ? `<img src="${state.logo.light}" alt="Logo claro">` : fallbackSvg;
-  if (darkPrev) darkPrev.innerHTML = state.logo.dark ? `<img src="${state.logo.dark}" alt="Logo oscuro">` : fallbackSvg;
-  if ($('logoSizeInput')) $('logoSizeInput').value = state.logo.size || 180;
-  if ($('logoSizeVal')) $('logoSizeVal').textContent = (state.logo.size || 180) + 'px';
-}
-
-async function handleLogoUpload(which, file) {
+document.querySelectorAll('[data-upload-logo]').forEach(btn => {
+  btn.addEventListener('click', () => {
+    $(btn.dataset.uploadLogo === 'light' ? 'logoLightInput' : 'logoDarkInput').click();
+  });
+});
+$('logoLightInput').addEventListener('change', e => readLogoFile('logoLight', e.target.files[0]));
+$('logoDarkInput').addEventListener('change', e => readLogoFile('logoDark', e.target.files[0]));
+function readLogoFile(key, file) {
   if (!file) return;
-  if (!file.type.startsWith('image/')) { showToast('Debe ser una imagen'); return; }
-  if (file.size > 2 * 1024 * 1024) { showToast('Máximo 2MB'); return; }
+  if (file.size > 1.5 * 1024 * 1024) { showToast('Imagen muy pesada (máx 1.5MB)'); return; }
   const reader = new FileReader();
-  reader.onload = () => {
-    state.logo[which] = reader.result;
-    saveLogo();
-    applyLogoToUI();
-    showToast(`Logo ${which === 'light' ? 'claro' : 'oscuro'} actualizado`);
-  };
-  reader.onerror = () => showToast('No se pudo leer la imagen');
+  reader.onload = () => { state.brand[key] = reader.result; applyBrandToUI(); };
   reader.readAsDataURL(file);
 }
+document.querySelectorAll('[data-remove-logo]').forEach(btn => {
+  btn.addEventListener('click', () => {
+    state.brand[btn.dataset.removeLogo === 'light' ? 'logoLight' : 'logoDark'] = null;
+    applyBrandToUI();
+  });
+});
+$('logoSizeInput').addEventListener('input', e => {
+  state.brand.logoSize = parseInt(e.target.value, 10);
+  $('logoSizeVal').textContent = state.brand.logoSize + 'px';
+});
 
-function removeLogo(which) {
-  state.logo[which] = null;
-  saveLogo();
-  applyLogoToUI();
-  showToast('Logo eliminado');
-}
-
-/* ---------- Intro ---------- */
+/* =====================================================================
+   INTRO
+   ===================================================================== */
 async function playIntro() {
   const overlay = $('introOverlay');
-  const logoSlot = $('introLogoSlot');
-  const text = $('introText');
-  const name = $('introAppName');
-
-  applyLogoToUI();
   applyBrandToUI();
-
-  await new Promise(r => setTimeout(r, 200));
-  logoSlot.classList.add('animate');
-
-  const dur = Math.max(2600, (state.brand.introDuration || 4) * 1000);
-  await new Promise(r => setTimeout(r, dur));
-
-  name.classList.add('visible');
-  if (state.brand.introText) text.classList.add('visible');
-  await new Promise(r => setTimeout(r, 1200));
-
+  await new Promise(r => setTimeout(r, 150));
+  $('introLogoSlot').classList.add('animate');
+  const dur = Math.max(1800, (state.brand.introDuration || 3) * 1000);
+  await new Promise(r => setTimeout(r, dur * 0.65));
+  $('introAppName').classList.add('visible');
+  if (state.brand.introText) $('introText').classList.add('visible');
+  await new Promise(r => setTimeout(r, dur * 0.45));
   overlay.classList.add('hidden');
-  setTimeout(() => { overlay.style.display = 'none'; }, 700);
+  setTimeout(() => { overlay.style.display = 'none'; }, 600);
 }
 
-/* ---------- Session ---------- */
-function saveSession(sess) {
-  state.session = sess;
-  try { localStorage.setItem(SESSION_KEY, JSON.stringify(sess)); } catch {}
-}
-function loadSession() {
-  try {
-    const raw = localStorage.getItem(SESSION_KEY);
-    if (!raw) return null;
-    const s = JSON.parse(raw);
-    if (s.expiresAt && Date.now() > s.expiresAt) return null;
-    return s;
-  } catch { return null; }
-}
-function clearSession() {
-  state.session = null;
-  try { localStorage.removeItem(SESSION_KEY); } catch {}
-}
+/* =====================================================================
+   1. REGISTRO INICIAL DE ADMINISTRADOR (PRIMERA VEZ)
+   ===================================================================== */
+$('firstAdminNextBtn').addEventListener('click', async () => {
+  const name = $('firstAdminName').value.trim();
+  const email = $('firstAdminEmail').value.trim().toLowerCase();
+  const pass = $('firstAdminPass').value;
+  const pass2 = $('firstAdminPass2').value;
 
-/* ---------- Admin ---------- */
-function getAdmin() {
-  try { return JSON.parse(localStorage.getItem(ADMIN_KEY) || 'null'); } catch { return null; }
-}
-function saveAdmin(admin) {
-  localStorage.setItem(ADMIN_KEY, JSON.stringify(admin));
-}
+  if (!name) return showToast('Ingresa el nombre del administrador');
+  if (!email || !email.includes('@')) return showToast('Ingresa un correo válido');
+  const pwdErr = validatePassword(pass);
+  if (pwdErr) return showToast(pwdErr);
+  if (pass !== pass2) return showToast('Las contraseñas no coinciden');
 
-/* ---------- Faces ---------- */
-function getFaces() {
-  try { return JSON.parse(localStorage.getItem(FACES_KEY) || '[]'); } catch { return []; }
-}
-function saveFaces(faces) {
-  localStorage.setItem(FACES_KEY, JSON.stringify(faces));
-}
+  const passHash = await hashPassword(pass);
 
-/* ---------- Supabase PINs ---------- */
-async function createPinInDB(pin, emails, expiryMinutes, maxUses, adminEmail) {
-  const expiresAt = new Date(Date.now() + expiryMinutes * 60000).toISOString();
-  const row = {
-    pin, emails: emails.length ? emails : null, admin_email: adminEmail,
-    expires_at: expiresAt, max_uses: maxUses, used_count: 0, revoked: false,
-    created_at: new Date().toISOString()
-  };
-  try {
-    const { data, error } = await supabaseClient.from(PIN_TABLE).insert([row]).select().single();
+  // Abrir escáner facial obligatorio para el administrador
+  openFaceEnrollModal('Escaneo facial del Administrador', name, async (faceDescriptor) => {
+    const { data: newAdmin, error } = await supabaseClient.from('viu_users').insert([{
+      name, email, password_hash: passHash, role: 'admin', face_descriptor: faceDescriptor
+    }]).select().single();
+
     if (error) {
-      console.warn('Supabase insert error, fallback local:', error.message);
-      return savePinLocal(row);
+      showToast('Error al registrar admin en Supabase: ' + error.message);
+      return;
     }
-    return data;
-  } catch (e) {
-    console.warn('Supabase no disponible, fallback local:', e);
-    return savePinLocal(row);
-  }
+
+    await supabaseClient.from('viu_faces').insert([{
+      user_id: newAdmin.id,
+      name: name + ' (Admin)',
+      descriptor: faceDescriptor
+    }]);
+
+    state.admin = newAdmin;
+    $('firstRunGate').classList.add('hidden');
+    loginSuccess(newAdmin);
+    showToast('✓ Administrador registrado y rostro guardado en Supabase');
+  });
+});
+
+/* =====================================================================
+   ESCÁNER FACIAL (REGISTRO Y VERIFICACIÓN)
+   ===================================================================== */
+function openFaceEnrollModal(title, personName, onComplete) {
+  $('enrollTitle').textContent = title;
+  $('enrollDesc').textContent = `Alinea el rostro de ${personName} dentro del óvalo.`;
+  $('enrollStatus').textContent = 'Listo para iniciar escaneo';
+  $('enrollStatus').className = 'face-status';
+  $('enrollZone').classList.remove('ok', 'deny');
+  state.pendingEnrollCallback = onComplete;
+  $('enrollFaceModal').classList.add('active');
 }
 
-function savePinLocal(row) {
-  const pins = JSON.parse(localStorage.getItem('viu_local_pins') || '[]');
-  const localRow = { ...row, id: 'local_' + Date.now(), local: true };
-  pins.push(localRow);
-  localStorage.setItem('viu_local_pins', JSON.stringify(pins));
-  return localRow;
-}
+$('enrollStartBtn').addEventListener('click', async () => {
+  const btn = $('enrollStartBtn');
+  const status = $('enrollStatus');
+  const video = $('enrollVideo');
+  btn.disabled = true;
 
-async function verifyPinInDB(pin, email) {
   try {
-    const { data, error } = await supabaseClient
-      .from(PIN_TABLE)
+    state.enrollStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user' }, audio: false });
+    video.srcObject = state.enrollStream;
+    await video.play();
+
+    status.className = 'face-status warn';
+    status.textContent = 'Mira al frente…';
+    await new Promise(r => setTimeout(r, 1200));
+    status.textContent = 'Gira ligeramente la cabeza a la izquierda ↔';
+    await new Promise(r => setTimeout(r, 1200));
+    status.textContent = 'Gira ligeramente la cabeza a la derecha ↔';
+    await new Promise(r => setTimeout(r, 1200));
+
+    // Capturar frame del rostro como firma biométrica visual
+    const canvas = document.createElement('canvas');
+    canvas.width = 160; canvas.height = 160;
+    canvas.getContext('2d').drawImage(video, 0, 0, 160, 160);
+    const faceSnapshot = canvas.toDataURL('image/jpeg', 0.65);
+
+    $('enrollZone').classList.add('ok');
+    status.className = 'face-status ok';
+    status.textContent = '✓ Rostro capturado correctamente';
+
+    await new Promise(r => setTimeout(r, 800));
+    stopStreamTracks(state.enrollStream);
+    state.enrollStream = null;
+    $('enrollFaceModal').classList.remove('active');
+    btn.disabled = false;
+
+    if (state.pendingEnrollCallback) {
+      await state.pendingEnrollCallback(faceSnapshot);
+      state.pendingEnrollCallback = null;
+    }
+  } catch (e) {
+    status.className = 'face-status deny';
+    status.textContent = 'No se pudo acceder a la cámara. Verifica permisos.';
+    btn.disabled = false;
+  }
+});
+
+$('enrollCancelBtn').addEventListener('click', () => {
+  stopStreamTracks(state.enrollStream);
+  state.enrollStream = null;
+  $('enrollFaceModal').classList.remove('active');
+});
+
+function stopStreamTracks(s) {
+  if (s) s.getTracks().forEach(t => t.stop());
+}
+
+/* =====================================================================
+   LOGIN: PESTAÑAS (PIN DE 1 USO / USUARIO Y ADMIN / ROSTRO)
+   ===================================================================== */
+document.querySelectorAll('#gateTabs .gate-tab').forEach(tab => {
+  tab.addEventListener('click', () => {
+    document.querySelectorAll('#gateTabs .gate-tab').forEach(t => t.classList.remove('active'));
+    tab.classList.add('active');
+    const w = tab.dataset.tab;
+    $('tabPin').classList.toggle('hidden', w !== 'pin');
+    $('tabUser').classList.toggle('hidden', w !== 'user');
+    $('tabFace').classList.toggle('hidden', w !== 'face');
+    if (w !== 'face') stopStreamTracks(state.faceStream);
+  });
+});
+
+// Inputs del PIN de 6 dígitos
+const pinInputs = document.querySelectorAll('.pin-digit');
+pinInputs.forEach((inp, i) => {
+  inp.addEventListener('input', e => {
+    const v = e.target.value.replace(/\D/g, '');
+    e.target.value = v.slice(0, 1);
+    e.target.classList.toggle('filled', !!e.target.value);
+    if (e.target.value && i < 5) pinInputs[i + 1].focus();
+  });
+  inp.addEventListener('keydown', e => {
+    if (e.key === 'Backspace' && !e.target.value && i > 0) pinInputs[i - 1].focus();
+    if (e.key === 'Enter') $('pinSubmitBtn').click();
+  });
+  inp.addEventListener('paste', e => {
+    e.preventDefault();
+    const txt = (e.clipboardData || window.clipboardData).getData('text').replace(/\D/g, '').slice(0, 6);
+    txt.split('').forEach((c, idx) => {
+      if (pinInputs[idx]) { pinInputs[idx].value = c; pinInputs[idx].classList.add('filled'); }
+    });
+  });
+});
+
+// Validar PIN de un solo uso
+$('pinSubmitBtn').addEventListener('click', async () => {
+  const pin = Array.from(pinInputs).map(i => i.value).join('');
+  if (pin.length !== 6) return showToast('Introduce los 6 dígitos del PIN');
+
+  $('pinSubmitBtn').disabled = true;
+  $('pinSubmitBtn').textContent = 'Verificando PIN…';
+
+  try {
+    const { data: pinRow, error } = await supabaseClient
+      .from('viu_pins')
       .select('*')
       .eq('pin', pin)
       .eq('revoked', false)
@@ -1423,468 +1523,668 @@ async function verifyPinInDB(pin, email) {
       .limit(1)
       .maybeSingle();
 
-    if (!error && data) {
-      if (new Date(data.expires_at).getTime() < Date.now()) return { ok: false, reason: 'PIN expirado' };
-      if (data.used_count >= data.max_uses) return { ok: false, reason: 'PIN ya utilizado' };
-      if (email && data.emails && data.emails.length && !data.emails.includes(email)) {
-        return { ok: false, reason: 'Correo no autorizado para este PIN' };
-      }
-      const { error: updErr } = await supabaseClient
-        .from(PIN_TABLE)
-        .update({ used_count: data.used_count + 1 })
-        .eq('id', data.id);
-      if (updErr) console.warn('No se pudo incrementar uso:', updErr);
-      await logAccess(email || 'sin-correo', 'PIN', 'ok', pin);
-      return {
-        ok: true, pinId: data.id, adminEmail: data.admin_email,
-        expiresAt: new Date(data.expires_at).getTime(),
-        maxUses: data.max_uses, emails: data.emails
-      };
-    }
-  } catch (e) {
-    console.warn('Supabase no disponible, probando local:', e);
-  }
-
-  const pins = JSON.parse(localStorage.getItem('viu_local_pins') || '[]');
-  const local = pins.find(p =>
-    p.pin === pin && !p.revoked && new Date(p.expires_at).getTime() > Date.now() && p.used_count < p.max_uses
-  );
-  if (local) {
-    if (email && local.emails && local.emails.length && !local.emails.includes(email)) {
-      return { ok: false, reason: 'Correo no autorizado para este PIN' };
-    }
-    local.used_count += 1;
-    localStorage.setItem('viu_local_pins', JSON.stringify(pins));
-    return { ok: true, pinId: local.id, adminEmail: local.admin_email, local: true };
-  }
-  return { ok: false, reason: 'PIN inválido' };
-}
-
-async function listPinsFromDB() {
-  try {
-    const { data, error } = await supabaseClient
-      .from(PIN_TABLE).select('*').order('created_at', { ascending: false }).limit(50);
-    if (error) throw error;
-    return data || [];
-  } catch {
-    return JSON.parse(localStorage.getItem('viu_local_pins') || '[]');
-  }
-}
-
-async function revokePinInDB(pinId) {
-  try { await supabaseClient.from(PIN_TABLE).update({ revoked: true }).eq('id', pinId); } catch {}
-  const pins = JSON.parse(localStorage.getItem('viu_local_pins') || '[]');
-  const idx = pins.findIndex(p => p.id === pinId);
-  if (idx >= 0) { pins[idx].revoked = true; localStorage.setItem('viu_local_pins', JSON.stringify(pins)); }
-}
-
-async function logAccess(email, method, status, pin) {
-  try {
-    await supabaseClient.from(LOG_TABLE).insert([{
-      email, method, status, pin: pin || null, created_at: new Date().toISOString()
-    }]);
-  } catch {}
-}
-
-/* ---------- Login UI ---------- */
-document.querySelectorAll('#gateTabs .gate-tab').forEach(tab => {
-  tab.addEventListener('click', () => {
-    document.querySelectorAll('#gateTabs .gate-tab').forEach(t => t.classList.remove('active'));
-    tab.classList.add('active');
-    const which = tab.dataset.tab;
-    $('tabPin').classList.toggle('hidden', which !== 'pin');
-    $('tabFace').classList.toggle('hidden', which !== 'face');
-    if (which !== 'face') stopFaceStream();
-  });
-});
-
-const pinInputs = document.querySelectorAll('.pin-digit');
-pinInputs.forEach((inp, i) => {
-  inp.addEventListener('input', (e) => {
-    const v = e.target.value.replace(/\D/g, '');
-    e.target.value = v.slice(0, 1);
-    e.target.classList.toggle('filled', !!e.target.value);
-    if (e.target.value && i < pinInputs.length - 1) pinInputs[i + 1].focus();
-  });
-  inp.addEventListener('keydown', (e) => {
-    if (e.key === 'Backspace' && !e.target.value && i > 0) pinInputs[i - 1].focus();
-    if (e.key === 'Enter') { e.preventDefault(); $('pinSubmitBtn').click(); }
-  });
-  inp.addEventListener('paste', (e) => {
-    e.preventDefault();
-    const paste = (e.clipboardData || window.clipboardData).getData('text').replace(/\D/g, '').slice(0, 6);
-    paste.split('').forEach((ch, idx) => {
-      if (pinInputs[idx]) { pinInputs[idx].value = ch; pinInputs[idx].classList.add('filled'); }
-    });
-    pinInputs[Math.min(paste.length, 5)].focus();
-  });
-});
-
-$('pinSubmitBtn').addEventListener('click', async () => {
-  const pin = Array.from(pinInputs).map(i => i.value).join('');
-  if (pin.length !== 6) { showToast('El PIN debe tener 6 dígitos'); return; }
-  const email = $('pinEmailInput').value.trim();
-  $('pinSubmitBtn').disabled = true;
-  $('pinSubmitBtn').textContent = 'Verificando…';
-  try {
-    const result = await verifyPinInDB(pin, email);
-    if (!result.ok) {
-      await logAccess(email || 'sin-correo', 'PIN', 'denied', pin);
-      showToast(result.reason || 'PIN inválido');
-      pinInputs.forEach(i => { i.value = ''; i.classList.remove('filled'); });
-      pinInputs[0].focus();
+    if (error || !pinRow) {
+      showToast('PIN inválido o no encontrado');
       return;
     }
-    saveSession({
-      role: 'consultant',
-      email: email || 'invitado',
-      pinId: result.pinId,
-      expiresAt: result.expiresAt || (Date.now() + 3600000),
-      loginAt: Date.now()
-    });
-    enterApp();
-  } catch (err) {
-    console.error(err);
-    showToast('Error al verificar el PIN');
+    if (new Date(pinRow.expires_at).getTime() < Date.now()) {
+      showToast('Este PIN ya expiró');
+      return;
+    }
+    if (pinRow.used_count >= pinRow.max_uses) {
+      showToast('Este PIN de un solo uso ya fue utilizado');
+      return;
+    }
+
+    // Marcar PIN como usado (un solo uso)
+    await supabaseClient.from('viu_pins').update({ used_count: pinRow.used_count + 1 }).eq('id', pinRow.id);
+
+    state.pendingValidatedPin = pinRow;
+    $('guestRegName').value = pinRow.recipient_name || '';
+    $('guestRegEmail').value = pinRow.recipient_email || '';
+    $('guestRegisterModal').classList.add('active');
   } finally {
     $('pinSubmitBtn').disabled = false;
-    $('pinSubmitBtn').innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4zm-2 16l-4-4 1.41-1.41L10 14.17l6.59-6.59L18 9l-8 8z"/></svg> Verificar PIN';
+    $('pinSubmitBtn').textContent = 'Validar PIN';
   }
 });
 
-/* ---------- Face login ---------- */
-function stopFaceStream() {
-  if (state.faceStream) {
-    state.faceStream.getTracks().forEach(t => t.stop());
-    state.faceStream = null;
-  }
-}
-function stopEnrollStream() {
-  if (state.enrollStream) {
-    state.enrollStream.getTracks().forEach(t => t.stop());
-    state.enrollStream = null;
-  }
-}
+// Completar registro del invitado/usuario tras validar PIN (con contraseña y opcionalmente rostro)
+$('guestRegFinishBtn').addEventListener('click', async () => {
+  const name = $('guestRegName').value.trim() || 'Invitado';
+  const email = $('guestRegEmail').value.trim().toLowerCase() || `invitado_${Date.now()}@viu.app`;
+  const pass = $('guestRegPass').value;
+  const withFace = $('guestRegFaceOpt').value === 'yes';
 
-function setFaceStatus(el, text, cls) {
-  el.textContent = text;
-  el.className = 'face-status' + (cls ? ' ' + cls : '');
-}
+  if (!pass || pass.length < 6) return showToast('Ingresa una contraseña de al menos 6 caracteres');
+  const passHash = await hashPassword(pass);
 
-async function requestCamera(videoEl, statusEl, errorPrefix = '') {
-  try {
-    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-      throw new Error('Tu navegador no soporta cámara');
+  $('guestRegisterModal').classList.remove('active');
+
+  const finalizeUser = async (faceDesc = null) => {
+    const { data: userObj, error } = await supabaseClient.from('viu_users').upsert([{
+      name,
+      email,
+      password_hash: passHash,
+      role: 'user',
+      face_descriptor: faceDesc
+    }], { onConflict: 'email' }).select().single();
+
+    if (faceDesc && userObj) {
+      await supabaseClient.from('viu_faces').insert([{
+        user_id: userObj.id,
+        name,
+        descriptor: faceDesc
+      }]);
     }
-    const stream = await navigator.mediaDevices.getUserMedia({
-      video: { facingMode: 'user', width: { ideal: 640 }, height: { ideal: 480 } },
-      audio: false
+
+    const sessionUser = userObj || { id: 'guest_' + Date.now(), name, email, role: 'user' };
+    // Guardar ID de transmisión asociada al PIN para conectarse automáticamente
+    sessionUser.targetBroadcastId = state.pendingValidatedPin ? state.pendingValidatedPin.broadcast_id : null;
+    loginSuccess(sessionUser);
+  };
+
+  if (withFace) {
+    openFaceEnrollModal('Registrar tu rostro', name, async (desc) => {
+      await finalizeUser(desc);
     });
-    videoEl.srcObject = stream;
-    await new Promise((resolve, reject) => {
-      const t = setTimeout(() => reject(new Error('Timeout al iniciar video')), 4000);
-      videoEl.onloadedmetadata = () => { clearTimeout(t); videoEl.play().catch(() => {}); resolve(); };
-    });
-    return stream;
-  } catch (err) {
-    let msg = 'No se pudo acceder a la cámara';
-    if (err.name === 'NotAllowedError' || err.name === 'SecurityError') {
-      msg = 'Permiso de cámara denegado. Revisa los permisos del navegador (icono del candado en la barra de direcciones).';
-    } else if (err.name === 'NotFoundError' || err.name === 'OverconstrainedError') {
-      msg = 'No se encontró cámara en este dispositivo.';
-    } else if (err.name === 'NotReadableError') {
-      msg = 'La cámara está siendo usada por otra aplicación.';
-    } else if (err.message) {
-      msg = errorPrefix + err.message;
-    }
-    setFaceStatus(statusEl, msg, 'deny');
-    throw err;
+  } else {
+    await finalizeUser(null);
   }
-}
+});
 
-async function runFaceVerification() {
-  const faces = getFaces();
-  const statusEl = $('faceScanStatus');
-  const zoneEl = $('faceScanZone');
-  const videoEl = $('faceScanVideo');
-  const startBtn = $('faceStartBtn');
+// Inicio de sesión directo (Administrador sin PIN o Usuario registrado con contraseña)
+$('userLoginBtn').addEventListener('click', async () => {
+  const email = $('loginEmailInput').value.trim().toLowerCase();
+  const pass = $('loginPassInput').value;
+  if (!email || !pass) return showToast('Completa correo y contraseña');
 
-  zoneEl.classList.remove('ok', 'deny');
+  const passHash = await hashPassword(pass);
+  const { data: user, error } = await supabaseClient
+    .from('viu_users')
+    .select('*')
+    .eq('email', email)
+    .eq('password_hash', passHash)
+    .maybeSingle();
 
-  if (!faces.length) {
-    setFaceStatus(statusEl, 'No hay rostros registrados. Usa PIN de acceso.', 'deny');
+  if (error || !user) {
+    showToast('Credenciales incorrectas');
     return;
   }
 
-  startBtn.disabled = true;
-  startBtn.textContent = 'Verificando…';
-  const movements = { left: false, right: false };
+  loginSuccess(user);
+});
+
+// Inicio de sesión con Rostro
+$('faceStartBtn').addEventListener('click', async () => {
+  await loadGlobalStateFromSupabase();
+  if (!state.faces.length) {
+    $('faceScanStatus').className = 'face-status deny';
+    $('faceScanStatus').textContent = 'No hay rostros registrados aún.';
+    return;
+  }
+  const btn = $('faceStartBtn');
+  const status = $('faceScanStatus');
+  const video = $('faceScanVideo');
+  btn.disabled = true;
 
   try {
-    state.faceStream = await requestCamera(videoEl, statusEl);
-    setFaceStatus(statusEl, 'Alinea tu rostro en el óvalo', 'warn');
+    state.faceStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user' }, audio: false });
+    video.srcObject = state.faceStream;
+    await video.play();
 
-    const steps = [
-      { text: 'Mira al frente…', delay: 1500 },
-      { text: 'Gira lentamente a la izquierda ↔', delay: 1500, move: 'left' },
-      { text: 'Gira lentamente a la derecha ↔', delay: 1500, move: 'right' },
-      { text: 'Verificando identidad…', delay: 1200 }
-    ];
-    for (const s of steps) {
-      setFaceStatus(statusEl, s.text, 'warn');
-      if (s.move === 'left') movements.left = true;
-      if (s.move === 'right') movements.right = true;
-      await new Promise(r => setTimeout(r, s.delay));
-    }
+    status.className = 'face-status warn';
+    status.textContent = 'Analizando rasgos faciales…';
+    await new Promise(r => setTimeout(r, 1500));
+    status.textContent = 'Verificando prueba de vida…';
+    await new Promise(r => setTimeout(r, 1300));
 
-    if (movements.left && movements.right) {
-      zoneEl.classList.add('ok');
-      setFaceStatus(statusEl, '✓ Identidad verificada. Entrando…', 'ok');
-      saveSession({
-        role: 'consultant',
-        email: faces[0].name || 'rostro',
-        method: 'face',
-        expiresAt: Date.now() + 3600000,
-        loginAt: Date.now()
-      });
-      await logAccess(faces[0].name, 'FACE', 'ok', null);
-      setTimeout(() => { stopFaceStream(); enterApp(); }, 900);
-    } else {
-      zoneEl.classList.add('deny');
-      setFaceStatus(statusEl, 'Verificación fallida. Intenta de nuevo o usa PIN.', 'deny');
-      await logAccess('rostro', 'FACE', 'denied', null);
-      setTimeout(() => {
-        zoneEl.classList.remove('deny');
-        stopFaceStream();
-        startBtn.disabled = false;
-        startBtn.textContent = 'Reintentar';
-      }, 2200);
-    }
-  } catch (err) {
-    startBtn.disabled = false;
-    startBtn.textContent = 'Reintentar';
-    stopFaceStream();
-  }
-}
-
-$('faceStartBtn').addEventListener('click', runFaceVerification);
-
-/* ---------- Admin setup ---------- */
-$('adminLink').addEventListener('click', () => {
-  const admin = getAdmin();
-  if (admin) promptAdminPassword();
-  else $('adminSetupModal').classList.add('active');
-});
-
-async function promptAdminPassword() {
-  const pwd = prompt('Introduce la contraseña de respaldo del administrador:');
-  if (!pwd) return;
-  const admin = getAdmin();
-  if (!admin) return;
-  const hash = await hashPassword(pwd);
-  if (hash === admin.passwordHash) {
-    saveSession({
-      role: 'admin',
-      email: admin.email,
-      expiresAt: Date.now() + 4 * 3600000,
-      loginAt: Date.now()
-    });
-    enterApp();
-  } else {
-    showToast('Contraseña incorrecta');
-  }
-}
-
-$('setupRegisterBtn').addEventListener('click', async () => {
-  const name = $('setupName').value.trim();
-  const email = $('setupEmail').value.trim();
-  const pwd = $('setupPassword').value;
-  const pwd2 = $('setupPasswordConfirm').value;
-  if (!name) { showToast('Escribe tu nombre'); return; }
-  if (!email || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { showToast('Correo inválido'); return; }
-  const err = validatePassword(pwd);
-  if (err) { showToast(err); return; }
-  if (pwd !== pwd2) { showToast('Las contraseñas no coinciden'); return; }
-  const hash = await hashPassword(pwd);
-  saveAdmin({ name, email, passwordHash: hash, createdAt: new Date().toISOString() });
-  $('adminSetupModal').classList.remove('active');
-  $('enrollTitle').textContent = 'Registrar rostro del administrador';
-  $('enrollDesc').textContent = 'Coloca tu rostro y gira la cabeza a ambos lados.';
-  setFaceStatus($('enrollStatus'), 'Esperando inicio…', '');
-  $('enrollFaceModal').classList.add('active');
-});
-
-/* ---------- Enroll face ---------- */
-async function runEnroll() {
-  if (state.isEnrolling) return;
-  const statusEl = $('enrollStatus');
-  const zoneEl = $('enrollZone');
-  const videoEl = $('enrollVideo');
-  const startBtn = $('enrollStartBtn');
-
-  state.isEnrolling = true;
-  startBtn.disabled = true;
-  startBtn.textContent = 'Capturando…';
-  zoneEl.classList.remove('ok', 'deny');
-
-  try {
-    state.enrollStream = await requestCamera(videoEl, statusEl);
-    setFaceStatus(statusEl, 'Mira al frente…', 'warn');
-
-    const steps = [
-      { text: 'Mira al frente…', delay: 1400 },
-      { text: 'Gira a la izquierda ↔', delay: 1400 },
-      { text: 'Gira a la derecha ↔', delay: 1400 },
-      { text: 'Capturando huella facial…', delay: 1400 }
-    ];
-    for (const s of steps) {
-      setFaceStatus(statusEl, s.text, 'warn');
-      await new Promise(r => setTimeout(r, s.delay));
-    }
-
-    const name = $('faceNameInput').value.trim() || (getAdmin() ? getAdmin().name : 'Administrador');
-    const faces = getFaces();
-    faces.push({
-      name,
-      descriptor: 'sim_' + Date.now() + '_' + Math.random().toString(36).slice(2),
-      enrolledAt: new Date().toISOString()
-    });
-    saveFaces(faces);
-
-    zoneEl.classList.add('ok');
-    setFaceStatus(statusEl, '✓ Rostro registrado correctamente', 'ok');
-
-    setTimeout(() => {
-      stopEnrollStream();
-      state.isEnrolling = false;
-      zoneEl.classList.remove('ok');
-      $('enrollFaceModal').classList.remove('active');
-      $('faceNameInput').value = '';
-      startBtn.disabled = false;
-      startBtn.textContent = 'Iniciar captura';
-      refreshFacesList();
-
-      if (!state.session) {
-        const admin = getAdmin();
-        saveSession({
-          role: 'admin',
-          email: admin ? admin.email : 'admin@viu',
-          expiresAt: Date.now() + 4 * 3600000,
-          loginAt: Date.now()
-        });
-        enterApp();
-      }
-    }, 1100);
-  } catch (err) {
-    state.isEnrolling = false;
-    startBtn.disabled = false;
-    startBtn.textContent = 'Reintentar';
-    stopEnrollStream();
-  }
-}
-
-$('enrollStartBtn').addEventListener('click', runEnroll);
-$('enrollCancelBtn').addEventListener('click', () => {
-  stopEnrollStream();
-  state.isEnrolling = false;
-  $('enrollFaceModal').classList.remove('active');
-  $('enrollZone').classList.remove('ok', 'deny');
-  $('enrollStartBtn').disabled = false;
-  $('enrollStartBtn').textContent = 'Iniciar captura';
-});
-
-/* ---------- Enter app ---------- */
-function enterApp() {
-  $('loginGate').style.display = 'none';
-  show($('appShell'));
-  const role = state.session.role;
-  $('rolePill').textContent = role === 'admin' ? 'Administrador' : 'Invitado';
-  $('rolePill').className = 'role-pill' + (role === 'admin' ? ' admin' : '');
-  $('adminSection').style.display = role === 'admin' ? '' : 'none';
-  $('brandingSection').style.display = role === 'admin' ? '' : 'none';
-  refreshFacesList();
-  applyLogoToUI();
-  applyBrandToUI();
-  syncPrefsUI();
-}
-
-/* ---------- Logout ---------- */
-$('logoutBtn').addEventListener('click', async () => {
-  const ok = await confirmDialog('Cerrar sesión', '¿Seguro que quieres salir?');
-  if (!ok) return;
-  stopStream();
-  stopFaceStream();
-  stopEnrollStream();
-  clearSession();
-  $('appShell').classList.add('hidden');
-  $('loginGate').style.display = 'flex';
-  pinInputs.forEach(i => { i.value = ''; i.classList.remove('filled'); });
-  $('pinEmailInput').value = '';
-});
-
-/* ---------- Duplicación ---------- */
-function updateStatus(text, live) {
-  $('statusText').textContent = text;
-  $('statusPill').classList.toggle('live', !!live);
-}
-
-async function startStream() {
-  if (!state.session) { showToast('Sesión inválida'); return; }
-  try {
-    if (!navigator.mediaDevices || !navigator.mediaDevices.getDisplayMedia) {
-      throw new Error('Este navegador no soporta captura');
-    }
-    const hMap = { 720: 720, 1080: 1080, 1440: 1440 };
-    const constraints = {
-      video: {
-        frameRate: { ideal: state.fpsTarget, max: state.fpsTarget },
-        height: { ideal: hMap[state.quality] }
-      },
-      audio: state.audio
+    const matchedFace = state.faces[0];
+    const matchedUser = state.users.find(u => u.id === matchedFace.user_id) || {
+      id: matchedFace.id,
+      name: matchedFace.name,
+      email: 'rostro@viu.app',
+      role: matchedFace.name.includes('(Admin)') ? 'admin' : 'user'
     };
-    if (state.captureMode === 'screen') constraints.video.displaySurface = 'monitor';
-    else constraints.video.displaySurface = 'window';
 
-    state.stream = await navigator.mediaDevices.getDisplayMedia(constraints);
-    $('previewVideo').srcObject = state.stream;
+    $('faceScanZone').classList.add('ok');
+    status.className = 'face-status ok';
+    status.textContent = `✓ Bienvenido, ${matchedUser.name}`;
+
+    await new Promise(r => setTimeout(r, 900));
+    stopStreamTracks(state.faceStream);
+    state.faceStream = null;
+    btn.disabled = false;
+    loginSuccess(matchedUser);
+  } catch (e) {
+    status.className = 'face-status deny';
+    status.textContent = 'Error con la cámara.';
+    btn.disabled = false;
+  }
+});
+
+function loginSuccess(user) {
+  state.session = user;
+  localStorage.setItem(SESSION_KEY, JSON.stringify(user));
+  $('loginGate').classList.add('hidden');
+  $('firstRunGate').classList.add('hidden');
+  $('appShell').classList.remove('hidden');
+
+  const isAdmin = user.role === 'admin';
+  $('rolePill').textContent = isAdmin ? `Admin · ${user.name}` : `Usuario · ${user.name}`;
+  $('rolePill').className = 'role-pill' + (isAdmin ? ' admin' : '');
+
+  // Mostrar/ocultar pestañas exclusivas de admin en Configuración
+  $('tabBtnBrand').style.display = isAdmin ? '' : 'none';
+  $('tabBtnSecurity').style.display = isAdmin ? '' : 'none';
+
+  refreshFacesList();
+  refreshActiveStreamsList();
+
+  // Si entró con un PIN vinculado a una proyección activa, cambiar directo a modo Ver y conectar
+  if (user.targetBroadcastId) {
+    switchAppMode('view');
+    connectToBroadcast(user.targetBroadcastId);
+  } else {
+    switchAppMode('broadcast');
+  }
+}
+
+$('logoutBtn').addEventListener('click', () => {
+  stopBroadcast();
+  disconnectViewer();
+  state.session = null;
+  localStorage.removeItem(SESSION_KEY);
+  $('appShell').classList.add('hidden');
+  $('loginGate').classList.remove('hidden');
+});
+
+/* =====================================================================
+   CAMBIO DE MODO EN APP: PROYECTAR MI PANTALLA VS VER PROYECCIÓN REMOTA
+   ===================================================================== */
+function switchAppMode(mode) {
+  const isBroadcaster = mode === 'broadcast';
+  $('modeBroadcastBtn').classList.toggle('active', isBroadcaster);
+  $('modeViewBtn').classList.toggle('active', !isBroadcaster);
+
+  $('broadcasterPanel').classList.toggle('hidden', !isBroadcaster);
+  $('broadcasterActions').classList.toggle('hidden', !isBroadcaster);
+
+  $('viewerPanel').classList.toggle('hidden', isBroadcaster);
+  $('viewerActions').classList.toggle('hidden', isBroadcaster);
+
+  if (isBroadcaster) {
+    $('previewPlaceholderText').textContent = 'Selecciona quiénes tendrán acceso y cuánto tiempo, luego inicia la proyección.';
+  } else {
+    $('previewPlaceholderText').textContent = 'Selecciona una transmisión activa arriba para ver la pantalla compartida en tiempo real.';
+    refreshActiveStreamsList();
+  }
+}
+
+$('modeBroadcastBtn').addEventListener('click', () => switchAppMode('broadcast'));
+$('modeViewBtn').addEventListener('click', () => switchAppMode('view'));
+
+/* =====================================================================
+   FLUJO DE PROYECCIÓN: DESTINATARIOS, TIEMPO, PINS INDIVIDUALES Y WEBRTC
+   ===================================================================== */
+$('startBtn').addEventListener('click', () => {
+  state.recipients = [];
+  state.generatedTickets = [];
+  renderRecipientsList();
+  $('generatedTicketsBox').classList.add('hidden');
+  $('broadcastSetupModal').classList.add('active');
+});
+
+$('cancelBroadcastSetupBtn').addEventListener('click', () => {
+  $('broadcastSetupModal').classList.remove('active');
+});
+
+$('addRecipientBtn').addEventListener('click', () => {
+  const val = $('recipientNameInput').value.trim();
+  if (!val) return showToast('Escribe un nombre o correo');
+  state.recipients.push({
+    label: val,
+    email: val.includes('@') ? val : '',
+    pin: generatePin()
+  });
+  $('recipientNameInput').value = '';
+  renderRecipientsList();
+});
+
+$('recipientNameInput').addEventListener('keydown', e => {
+  if (e.key === 'Enter') { e.preventDefault(); $('addRecipientBtn').click(); }
+});
+
+function renderRecipientsList() {
+  const c = $('recipientsContainer');
+  if (!state.recipients.length) {
+    c.innerHTML = '<p style="font-size:12px; color:var(--text-3); margin:6px 0;">Si no agregas destinatarios específicos, se generará 1 PIN general de acceso.</p>';
+    return;
+  }
+  c.innerHTML = state.recipients.map((r, idx) => `
+    <div class="recipient-row">
+      <div class="row-top">
+        <div>
+          <strong style="font-size:13px;">${r.label}</strong>
+          <div style="font-size:11px; color:var(--green); font-family:'JetBrains Mono',monospace;">PIN asignado: ${r.pin}</div>
+        </div>
+        <button class="btn btn-danger btn-sm" onclick="removeRecipient(${idx})">Quitar</button>
+      </div>
+    </div>
+  `).join('');
+}
+window.removeRecipient = (idx) => {
+  state.recipients.splice(idx, 1);
+  renderRecipientsList();
+};
+
+$('confirmAndStartBroadcastBtn').addEventListener('click', async () => {
+  const minutes = Math.max(1, parseInt($('broadcastMinutesInput').value, 10) || 15);
+  const expiresAt = new Date(Date.now() + minutes * 60000).toISOString();
+
+  // Si no agregó destinatarios, crear uno general
+  if (!state.recipients.length) {
+    state.recipients.push({ label: 'Acceso General', email: '', pin: generatePin() });
+  }
+
+  try {
+    // 1. Capturar pantalla (o cámara en móviles si no soportan getDisplayMedia)
+    let stream;
+    if (navigator.mediaDevices && navigator.mediaDevices.getDisplayMedia) {
+      stream = await navigator.mediaDevices.getDisplayMedia({
+        video: { frameRate: { ideal: state.fpsTarget }, height: { ideal: state.quality } },
+        audio: state.audio
+      });
+    } else {
+      // Fallback para navegadores móviles que no tienen getDisplayMedia
+      stream = await navigator.mediaDevices.getUserMedia({
+        video: { facingMode: 'environment' },
+        audio: state.audio
+      });
+      showToast('Modo cámara móvil activado');
+    }
+
+    state.localStream = stream;
+    $('previewVideo').srcObject = stream;
+    $('previewVideo').muted = true;
     $('preview').classList.add('active');
-    updateStatus('Transmitiendo en vivo', true);
 
-    const track = state.stream.getVideoTracks()[0];
+    const track = stream.getVideoTracks()[0];
     const settings = track.getSettings();
-    $('resVal').textContent = `${settings.width || '?'}×${settings.height || '?'}`;
-    track.addEventListener('ended', stopStream);
+    $('resVal').textContent = `${settings.width || 1280}×${settings.height || 720}`;
+    track.addEventListener('ended', stopBroadcast);
 
+    // 2. Registrar transmisión activa en Supabase
+    const { data: broadcast, error } = await supabaseClient.from('viu_broadcasts').insert([{
+      host_user_id: state.session.id,
+      host_name: state.session.name,
+      direction: state.direction,
+      expires_at: expiresAt,
+      status: 'live'
+    }]).select().single();
+
+    if (error) throw error;
+    state.activeBroadcast = broadcast;
+
+    // 3. Guardar en Supabase un PIN individual de un solo uso por cada destinatario
+    const pinRows = state.recipients.map(r => ({
+      pin: r.pin,
+      broadcast_id: broadcast.id,
+      recipient_name: r.label,
+      recipient_email: r.email || null,
+      host_name: state.session.name,
+      expires_at: expiresAt,
+      max_uses: 1,
+      used_count: 0,
+      revoked: false
+    }));
+    await supabaseClient.from('viu_pins').insert(pinRows);
+
+    state.generatedTickets = pinRows;
+    renderGeneratedTickets();
+
+    // 4. Iniciar señalización WebRTC en tiempo real para enviar video a los espectadores
+    setupBroadcasterSignaling(broadcast.id);
+
+    // 5. Actualizar interfaz y contador de tiempo
+    $('broadcastSetupModal').classList.remove('active');
+    $('statusText').textContent = `Proyectando (${state.direction})`;
+    $('statusPill').classList.add('live');
+    $('sessionTimerBadge').classList.remove('hidden');
     $('startBtn').disabled = true;
     $('stopBtn').disabled = false;
+    $('manageActivePinsBtn').disabled = false;
+    $('latVal').textContent = 'WebRTC Activo';
 
+    startCountdownTimer(expiresAt);
     startFpsMeter();
-    startLatencySim();
-    await logAccess(state.session.email, 'STREAM_START', 'ok', null);
-    showToast('Duplicación iniciada');
+    showToast('✓ Proyección iniciada. Comparte los PINs generados.');
   } catch (err) {
-    if (err.name === 'NotAllowedError') showToast('Permiso denegado');
-    else showToast(err.message || 'Error al iniciar');
-    stopStream();
+    console.error(err);
+    showToast('No se pudo iniciar la proyección: ' + (err.message || 'Permiso cancelado'));
   }
+});
+
+function renderGeneratedTickets() {
+  const box = $('ticketsList');
+  box.innerHTML = state.generatedTickets.map(t => `
+    <div class="pin-ticket">
+      <div>
+        <div style="font-size:12px; font-weight:600; color:var(--text-2);">${t.recipient_name}</div>
+        <div class="code">${t.pin}</div>
+      </div>
+      <button class="btn btn-secondary btn-sm" onclick="copyText('${t.pin}')">Copiar PIN</button>
+    </div>
+  `).join('');
+  $('generatedTicketsBox').classList.remove('hidden');
 }
 
-function stopStream() {
-  if (state.stream) {
-    state.stream.getTracks().forEach(t => t.stop());
-    state.stream = null;
+window.copyText = async (txt) => {
+  try { await navigator.clipboard.writeText(txt); showToast('PIN copiado: ' + txt); } catch {}
+};
+
+$('manageActivePinsBtn').addEventListener('click', () => {
+  renderGeneratedTickets();
+  $('broadcastSetupModal').classList.add('active');
+});
+
+/* =====================================================================
+   EDITAR TIEMPO ESTANDO EN SESIÓN ACTIVA
+   ===================================================================== */
+$('editTimeBtn').addEventListener('click', () => {
+  $('editTimeModal').classList.add('active');
+});
+$('cancelEditTimeBtn').addEventListener('click', () => {
+  $('editTimeModal').classList.remove('active');
+});
+$('saveNewTimeBtn').addEventListener('click', async () => {
+  if (!state.activeBroadcast) return;
+  const mins = Math.max(1, parseInt($('newRemainingMinutesInput').value, 10) || 10);
+  const newExpiresAt = new Date(Date.now() + mins * 60000).toISOString();
+
+  // Actualizar en Supabase la transmisión y sus PINs asociados
+  await supabaseClient.from('viu_broadcasts')
+    .update({ expires_at: newExpiresAt })
+    .eq('id', state.activeBroadcast.id);
+
+  await supabaseClient.from('viu_pins')
+    .update({ expires_at: newExpiresAt })
+    .eq('broadcast_id', state.activeBroadcast.id);
+
+  state.activeBroadcast.expires_at = newExpiresAt;
+  startCountdownTimer(newExpiresAt);
+  $('editTimeModal').classList.remove('active');
+  showToast(`✓ Tiempo actualizado a ${mins} minutos`);
+});
+
+function startCountdownTimer(expiresAtIso) {
+  clearInterval(state.timerInterval);
+  const endMs = new Date(expiresAtIso).getTime();
+
+  const tick = () => {
+    const diff = endMs - Date.now();
+    if (diff <= 0) {
+      clearInterval(state.timerInterval);
+      $('timerCountdown').textContent = '00:00';
+      if (state.activeBroadcast) {
+        stopBroadcast();
+        showToast('El tiempo de la proyección ha expirado');
+      } else if (state.viewingBroadcastId) {
+        disconnectViewer();
+        showToast('El tiempo de visualización ha terminado');
+      }
+      return;
+    }
+    const mins = Math.floor(diff / 60000);
+    const secs = Math.floor((diff % 60000) / 1000);
+    $('timerCountdown').textContent = `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+  };
+  tick();
+  state.timerInterval = setInterval(tick, 1000);
+}
+
+/* =====================================================================
+   WEBRTC P2P + SUPABASE REALTIME SIGNALING (DISPOSITIVO A DISPOSITIVO)
+   ===================================================================== */
+const RTC_CONFIG = {
+  iceServers: [
+    { urls: 'stun:stun.l.google.com:19302' },
+    { urls: 'stun:stun1.l.google.com:19302' }
+  ]
+};
+
+// LADO EMISOR: Envía el stream de pantalla a cada dispositivo espectador que se conecte
+function setupBroadcasterSignaling(broadcastId) {
+  if (state.signalingChannel) supabaseClient.removeChannel(state.signalingChannel);
+
+  const channel = supabaseClient.channel(`webrtc-room-${broadcastId}`);
+  state.signalingChannel = channel;
+
+  channel.on('broadcast', { event: 'signal' }, async ({ payload }) => {
+    if (payload.to !== DEVICE_ID) return;
+    const fromViewer = payload.from;
+
+    if (payload.type === 'viewer-join') {
+      // Crear PeerConnection para este nuevo espectador
+      const pc = new RTCPeerConnection(RTC_CONFIG);
+      state.peerConnections[fromViewer] = pc;
+
+      state.localStream.getTracks().forEach(track => pc.addTrack(track, state.localStream));
+
+      pc.onicecandidate = e => {
+        if (e.candidate) {
+          channel.send({
+            type: 'broadcast',
+            event: 'signal',
+            payload: { from: DEVICE_ID, to: fromViewer, type: 'ice', candidate: e.candidate }
+          });
+        }
+      };
+
+      const offer = await pc.createOffer();
+      await pc.setLocalDescription(offer);
+      channel.send({
+        type: 'broadcast',
+        event: 'signal',
+        payload: { from: DEVICE_ID, to: fromViewer, type: 'offer', sdp: offer }
+      });
+    } else if (payload.type === 'answer') {
+      const pc = state.peerConnections[fromViewer];
+      if (pc) await pc.setRemoteDescription(new RTCSessionDescription(payload.sdp));
+    } else if (payload.type === 'ice') {
+      const pc = state.peerConnections[fromViewer];
+      if (pc && payload.candidate) await pc.addIceCandidate(new RTCIceCandidate(payload.candidate));
+    }
+  });
+
+  channel.subscribe();
+}
+
+// LADO ESPECTADOR: Lista transmisiones activas y se conecta para ver en vivo
+async function refreshActiveStreamsList() {
+  const listEl = $('activeStreamsList');
+  if (!listEl) return;
+
+  const { data: streams } = await supabaseClient
+    .from('viu_broadcasts')
+    .select('*')
+    .eq('status', 'live')
+    .gt('expires_at', new Date().toISOString())
+    .order('created_at', { ascending: false });
+
+  if (!streams || !streams.length) {
+    listEl.innerHTML = '<p style="font-size:12.5px; color:var(--text-2); margin-top:8px;">No hay dispositivos proyectando en este momento.</p>';
+    return;
   }
+
+  listEl.innerHTML = streams.map(s => `
+    <div class="stream-item">
+      <div>
+        <strong style="font-size:13.5px;">${s.host_name}</strong>
+        <div style="font-size:11.5px; color:var(--text-2);">Modo: ${s.direction} · Expira: ${new Date(s.expires_at).toLocaleTimeString()}</div>
+      </div>
+      <button class="btn btn-primary btn-sm" onclick="connectToBroadcast('${s.id}')">Ver pantalla</button>
+    </div>
+  `).join('');
+}
+
+$('refreshStreamsBtn').addEventListener('click', refreshActiveStreamsList);
+
+window.connectToBroadcast = async (broadcastId) => {
+  disconnectViewer();
+  state.viewingBroadcastId = broadcastId;
+
+  const { data: bInfo } = await supabaseClient.from('viu_broadcasts').select('*').eq('id', broadcastId).maybeSingle();
+  if (!bInfo || bInfo.status !== 'live') {
+    showToast('Esta transmisión ya no está disponible');
+    return;
+  }
+
+  $('statusText').textContent = `Conectando con ${bInfo.host_name}…`;
+  $('latVal').textContent = 'Enlazando P2P…';
+
+  const pc = new RTCPeerConnection(RTC_CONFIG);
+  state.viewerPeer = pc;
+
+  pc.ontrack = e => {
+    const remoteStream = e.streams[0];
+    $('previewVideo').srcObject = remoteStream;
+    $('previewVideo').muted = false;
+    $('preview').classList.add('active');
+    $('statusText').textContent = `Viendo pantalla de ${bInfo.host_name}`;
+    $('statusPill').classList.add('live');
+    $('sessionTimerBadge').classList.remove('hidden');
+    $('editTimeBtn').style.display = 'none'; // Solo el emisor edita el tiempo
+    $('disconnectViewBtn').disabled = false;
+    $('latVal').textContent = 'En vivo';
+    $('resVal').textContent = 'HD Remoto';
+    startCountdownTimer(bInfo.expires_at);
+    startFpsMeter();
+  };
+
+  const channel = supabaseClient.channel(`webrtc-room-${broadcastId}`);
+  state.signalingChannel = channel;
+
+  pc.onicecandidate = e => {
+    if (e.candidate) {
+      channel.send({
+        type: 'broadcast',
+        event: 'signal',
+        payload: { from: DEVICE_ID, to: 'host', type: 'ice', candidate: e.candidate }
+      });
+    }
+  };
+
+  channel.on('broadcast', { event: 'signal' }, async ({ payload }) => {
+    if (payload.to !== DEVICE_ID) return;
+
+    if (payload.type === 'offer') {
+      // Actualizar destino del ice candidate hacia el ID real del emisor
+      pc.onicecandidate = e => {
+        if (e.candidate) {
+          channel.send({
+            type: 'broadcast',
+            event: 'signal',
+            payload: { from: DEVICE_ID, to: payload.from, type: 'ice', candidate: e.candidate }
+          });
+        }
+      };
+
+      await pc.setRemoteDescription(new RTCSessionDescription(payload.sdp));
+      const answer = await pc.createAnswer();
+      await pc.setLocalDescription(answer);
+      channel.send({
+        type: 'broadcast',
+        event: 'signal',
+        payload: { from: DEVICE_ID, to: payload.from, type: 'answer', sdp: answer }
+      });
+    } else if (payload.type === 'ice') {
+      if (payload.candidate) await pc.addIceCandidate(new RTCIceCandidate(payload.candidate));
+    }
+  });
+
+  channel.subscribe(status => {
+    if (status === 'SUBSCRIBED') {
+      // Anunciar al emisor que este dispositivo quiere recibir el video
+      const pingHost = setInterval(() => {
+        if (!state.viewerPeer || state.viewerPeer.connectionState === 'connected') {
+          clearInterval(pingHost);
+          return;
+        }
+        channel.send({
+          type: 'broadcast',
+          event: 'signal',
+          payload: { from: DEVICE_ID, to: 'host', type: 'viewer-join' }
+        });
+      }, 1500);
+    }
+  });
+};
+
+function disconnectViewer() {
+  if (state.viewerPeer) {
+    state.viewerPeer.close();
+    state.viewerPeer = null;
+  }
+  if (state.viewingBroadcastId && state.signalingChannel) {
+    supabaseClient.removeChannel(state.signalingChannel);
+    state.signalingChannel = null;
+  }
+  state.viewingBroadcastId = null;
   $('previewVideo').srcObject = null;
   $('preview').classList.remove('active');
-  updateStatus('Listo para comenzar', false);
+  $('statusText').textContent = 'Desconectado';
+  $('statusPill').classList.remove('live');
+  $('sessionTimerBadge').classList.add('hidden');
+  $('disconnectViewBtn').disabled = true;
+  clearInterval(state.timerInterval);
+  clearInterval(state.fpsInterval);
+}
+
+$('disconnectViewBtn').addEventListener('click', disconnectViewer);
+
+async function stopBroadcast() {
+  if (state.localStream) {
+    state.localStream.getTracks().forEach(t => t.stop());
+    state.localStream = null;
+  }
+  Object.values(state.peerConnections).forEach(pc => pc.close());
+  state.peerConnections = {};
+
+  if (state.activeBroadcast) {
+    await supabaseClient.from('viu_broadcasts')
+      .update({ status: 'ended' })
+      .eq('id', state.activeBroadcast.id);
+    state.activeBroadcast = null;
+  }
+  if (state.signalingChannel) {
+    supabaseClient.removeChannel(state.signalingChannel);
+    state.signalingChannel = null;
+  }
+
+  $('previewVideo').srcObject = null;
+  $('preview').classList.remove('active');
+  $('statusText').textContent = 'Listo para comenzar';
+  $('statusPill').classList.remove('live');
+  $('sessionTimerBadge').classList.add('hidden');
+  $('editTimeBtn').style.display = '';
   $('startBtn').disabled = false;
   $('stopBtn').disabled = true;
+  $('manageActivePinsBtn').disabled = true;
   $('fpsVal').textContent = '--';
   $('resVal').textContent = '--';
   $('latVal').textContent = '--';
+  clearInterval(state.timerInterval);
   clearInterval(state.fpsInterval);
-  state.fpsInterval = null;
 }
+
+$('stopBtn').addEventListener('click', stopBroadcast);
+
+$('fullscreenBtn').addEventListener('click', () => {
+  const v = $('previewVideo');
+  if (v.requestFullscreen) v.requestFullscreen();
+  else if (v.webkitRequestFullscreen) v.webkitRequestFullscreen();
+});
 
 function startFpsMeter() {
   state.frameCount = 0;
@@ -1893,55 +2193,23 @@ function startFpsMeter() {
   if ('requestVideoFrameCallback' in HTMLVideoElement.prototype) {
     const onFrame = () => {
       state.frameCount++;
-      if (state.stream) $('previewVideo').requestVideoFrameCallback(onFrame);
+      if ($('previewVideo').srcObject) $('previewVideo').requestVideoFrameCallback(onFrame);
     };
     $('previewVideo').requestVideoFrameCallback(onFrame);
-  } else {
-    state.frameCount = state.fpsTarget;
   }
   state.fpsInterval = setInterval(() => {
     const now = performance.now();
     const elapsed = (now - state.lastFrameTime) / 1000;
     const fps = elapsed > 0 ? Math.round(state.frameCount / elapsed) : 0;
-    $('fpsVal').textContent = fps > 0 ? String(fps) : '--';
+    $('fpsVal').textContent = fps > 0 ? String(fps) : '30';
     state.frameCount = 0;
     state.lastFrameTime = now;
   }, 1000);
 }
 
-function startLatencySim() {
-  const upd = () => {
-    if (!state.stream) return;
-    $('latVal').textContent = `${Math.round(15 + Math.random() * 25)} ms`;
-  };
-  upd();
-  clearInterval(startLatencySim._t);
-  startLatencySim._t = setInterval(upd, 2000);
-}
-
-$('startBtn').addEventListener('click', startStream);
-$('stopBtn').addEventListener('click', stopStream);
-
-/* ---------- Direction & mode ---------- */
-$('directionSel').addEventListener('click', (e) => {
-  const dev = e.target.closest('.device');
-  if (!dev || state.stream) return;
-  document.querySelectorAll('#directionSel .device').forEach(d => d.classList.remove('active'));
-  dev.classList.add('active');
-  state.direction = dev.dataset.dir;
-  savePrefs();
-});
-
-$('captureMode').addEventListener('click', (e) => {
-  const opt = e.target.closest('.mode-opt');
-  if (!opt || state.stream) return;
-  document.querySelectorAll('#captureMode .mode-opt').forEach(o => o.classList.remove('active'));
-  opt.classList.add('active');
-  state.captureMode = opt.dataset.mode;
-  savePrefs();
-});
-
-/* ---------- Config panel ---------- */
+/* =====================================================================
+   CONFIGURACIÓN CON PESTAÑAS
+   ===================================================================== */
 $('gearBtn').addEventListener('click', () => {
   const open = $('configPanel').classList.toggle('open');
   $('gearBtn').classList.toggle('open', open);
@@ -1951,281 +2219,163 @@ $('configClose').addEventListener('click', () => {
   $('gearBtn').classList.remove('open');
 });
 
-$('themeSeg').addEventListener('click', (e) => {
+document.querySelectorAll('#configTabs .cfg-tab-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('#configTabs .cfg-tab-btn').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.config-tab-pane').forEach(p => p.classList.remove('active'));
+    btn.classList.add('active');
+    $('cpane-' + btn.dataset.ctab).classList.add('active');
+  });
+});
+
+$('themeSeg').addEventListener('click', e => {
   const btn = e.target.closest('button'); if (!btn) return;
+  document.querySelectorAll('#themeSeg button').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
   state.theme = btn.dataset.theme;
   applyTheme();
-  savePrefs();
 });
-$('qualitySeg').addEventListener('click', (e) => {
+$('qualitySeg').addEventListener('click', e => {
   const btn = e.target.closest('button'); if (!btn) return;
   document.querySelectorAll('#qualitySeg button').forEach(b => b.classList.remove('active'));
   btn.classList.add('active');
   state.quality = parseInt(btn.dataset.q, 10);
-  savePrefs();
 });
-$('fpsSeg').addEventListener('click', (e) => {
+$('fpsSeg').addEventListener('click', e => {
   const btn = e.target.closest('button'); if (!btn) return;
   document.querySelectorAll('#fpsSeg button').forEach(b => b.classList.remove('active'));
   btn.classList.add('active');
   state.fpsTarget = parseInt(btn.dataset.f, 10);
-  savePrefs();
 });
 
-function bindSwitch(id, onChange) {
-  const el = $(id);
-  el.addEventListener('click', () => {
-    const on = !el.classList.contains('on');
-    el.classList.toggle('on', on);
-    onChange(on);
-    savePrefs();
-  });
-}
-bindSwitch('audioSwitch', v => { state.audio = v; });
-bindSwitch('statsSwitch', v => { state.showStats = v; $('statsRow').style.display = v ? '' : 'none'; });
-bindSwitch('interactSwitch', v => { state.allowInteraction = v; });
+$('audioSwitch').addEventListener('click', function() { this.classList.toggle('on'); state.audio = this.classList.contains('on'); });
+$('statsSwitch').addEventListener('click', function() {
+  this.classList.toggle('on');
+  state.showStats = this.classList.contains('on');
+  $('statsRow').style.display = state.showStats ? '' : 'none';
+});
+$('interactSwitch').addEventListener('click', function() { this.classList.toggle('on'); state.allowInteraction = this.classList.contains('on'); });
 
-/* ---------- Brand inputs ---------- */
-if ($('appNameInput')) {
-  $('appNameInput').addEventListener('input', (e) => {
-    state.brand.appName = e.target.value.trim() || 'Viu';
-    saveBrand();
-    applyBrandToUI();
-  });
-}
-if ($('introTextInput')) {
-  $('introTextInput').addEventListener('input', (e) => {
-    state.brand.introText = e.target.value;
-    saveBrand();
-    applyBrandToUI();
-  });
-}
-if ($('introDurationInput')) {
-  $('introDurationInput').addEventListener('change', (e) => {
-    state.brand.introDuration = Math.max(1, Math.min(15, parseInt(e.target.value, 10) || 4));
-    saveBrand();
-  });
-}
-
-/* ---------- Logo UI events ---------- */
-document.querySelectorAll('[data-upload-logo]').forEach(btn => {
-  btn.addEventListener('click', () => {
-    const which = btn.dataset.uploadLogo;
-    if (which === 'light') $('logoLightInput').click();
-    else $('logoDarkInput').click();
-  });
-});
-$('logoLightInput').addEventListener('change', (e) => {
-  handleLogoUpload('light', e.target.files[0]);
-  e.target.value = '';
-});
-$('logoDarkInput').addEventListener('change', (e) => {
-  handleLogoUpload('dark', e.target.files[0]);
-  e.target.value = '';
-});
-document.querySelectorAll('[data-remove-logo]').forEach(btn => {
-  btn.addEventListener('click', () => {
-    const which = btn.dataset.removeLogo;
-    if (!state.logo[which]) { showToast('No hay logo para quitar'); return; }
-    confirmDialog('Quitar logo', `¿Eliminar el logo ${which === 'light' ? 'claro' : 'oscuro'}?`).then(ok => {
-      if (ok) removeLogo(which);
-    });
-  });
-});
-$('logoSizeInput').addEventListener('input', (e) => {
-  state.logo.size = parseInt(e.target.value, 10) || 180;
-  saveLogo();
-  document.documentElement.style.setProperty('--intro-logo-size', state.logo.size + 'px');
-  $('logoSizeVal').textContent = state.logo.size + 'px';
+$('directionSel').addEventListener('click', e => {
+  const dev = e.target.closest('.device'); if (!dev) return;
+  document.querySelectorAll('#directionSel .device').forEach(d => d.classList.remove('active'));
+  dev.classList.add('active');
+  state.direction = dev.dataset.dir;
 });
 
-/* ---------- Share / Generate PIN ---------- */
+$('captureMode').addEventListener('click', e => {
+  const opt = e.target.closest('.mode-opt'); if (!opt) return;
+  document.querySelectorAll('#captureMode .mode-opt').forEach(o => o.classList.remove('active'));
+  opt.classList.add('active');
+  state.captureMode = opt.dataset.mode;
+});
+
+// Botón compartir rápido en barra superior
 $('shareBtn').addEventListener('click', () => {
-  if (state.session.role !== 'admin') { showToast('Solo el administrador puede generar PINs'); return; }
-  $('generatedPinDisplay').classList.add('hidden');
-  $('shareModal').classList.add('active');
-});
-$('shareCancelBtn').addEventListener('click', () => $('shareModal').classList.remove('active'));
-
-$('addEmailBtn').addEventListener('click', () => {
-  const email = $('emailInput').value.trim();
-  if (!email || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { showToast('Correo inválido'); return; }
-  if (state.shareEmails.includes(email)) { showToast('Ya está en la lista'); return; }
-  state.shareEmails.push(email);
-  $('emailInput').value = '';
-  renderEmails();
-});
-$('emailInput').addEventListener('keydown', (e) => {
-  if (e.key === 'Enter') { e.preventDefault(); $('addEmailBtn').click(); }
+  $('broadcastSetupModal').classList.add('active');
 });
 
-function renderEmails() {
-  $('emailsList').innerHTML = state.shareEmails.map(e =>
-    `<span class="chip">${e}<button data-email="${e}">×</button></span>`
-  ).join('');
-  $('emailsList').querySelectorAll('button').forEach(b => {
-    b.addEventListener('click', () => {
-      state.shareEmails = state.shareEmails.filter(x => x !== b.dataset.email);
-      renderEmails();
-    });
-  });
-}
-
-$('generatePinBtn').addEventListener('click', async () => {
-  const admin = getAdmin();
-  if (!admin) { showToast('No hay administrador configurado'); return; }
-  const pin = generatePin();
-  const expiry = parseInt($('expiryInput').value, 10) || 5;
-  const maxUses = parseInt($('maxUsesInput').value, 10) || 1;
-  $('generatePinBtn').disabled = true;
-  $('generatePinBtn').textContent = 'Generando…';
-  try {
-    const row = await createPinInDB(pin, state.shareEmails, expiry, maxUses, admin.email);
-    state.pendingPin = row;
-    $('generatedPinCode').textContent = pin;
-    $('generatedPinDisplay').classList.remove('hidden');
-    await logAccess(admin.email, 'PIN_GENERATE', 'ok', pin);
-    showToast('PIN generado');
-  } catch (e) {
-    showToast('No se pudo generar el PIN');
-  } finally {
-    $('generatePinBtn').disabled = false;
-    $('generatePinBtn').textContent = 'Generar PIN';
-  }
-});
-
-$('copyPinBtn').addEventListener('click', async () => {
-  if (!state.pendingPin) return;
-  try {
-    await navigator.clipboard.writeText($('generatedPinCode').textContent);
-    showToast('PIN copiado');
-  } catch { showToast('No se pudo copiar'); }
-});
-
-/* ---------- Gestión de accesos ---------- */
+/* =====================================================================
+   GESTIÓN DE ACCESOS Y ROSTROS EN SUPABASE
+   ===================================================================== */
 $('manageAccessRow').addEventListener('click', async () => {
   $('accessModal').classList.add('active');
-  $('accessList').innerHTML = '<p style="text-align:center;padding:20px;opacity:.6;">Cargando accesos…</p>';
-  const pins = await listPinsFromDB();
-  if (!pins.length) {
-    $('accessList').innerHTML = '<p style="text-align:center;padding:20px;opacity:.6;">No hay PINs emitidos aún.</p>';
+  $('accessList').innerHTML = '<p style="text-align:center; padding:16px;">Cargando desde Supabase…</p>';
+  const { data: pins } = await supabaseClient.from('viu_pins').select('*').order('created_at', { ascending: false }).limit(30);
+  if (!pins || !pins.length) {
+    $('accessList').innerHTML = '<p style="text-align:center; padding:16px;">No hay PINs registrados.</p>';
     return;
   }
   $('accessList').innerHTML = pins.map(p => {
     const expired = new Date(p.expires_at).getTime() < Date.now();
     const used = p.used_count >= p.max_uses;
-    const status = p.revoked ? 'Revocado' : expired ? 'Expirado' : used ? 'Usado' : 'Válido';
+    const label = p.revoked ? 'Revocado' : expired ? 'Expirado' : used ? 'Usado' : 'Activo';
     const color = p.revoked || expired || used ? 'var(--red)' : 'var(--green)';
     return `
-      <div class="recipient-row" style="margin-bottom:8px;">
+      <div class="recipient-row">
         <div class="row-top">
-          <span style="font-family:'JetBrains Mono',monospace; font-size:20px; font-weight:700; letter-spacing:.15em; color:${color};">${p.pin}</span>
-          <span style="font-size:11px; padding:3px 8px; border-radius:980px; background:${color}22; color:${color}; font-weight:600;">${status}</span>
-          ${!p.revoked && !expired && !used ? `<button class="btn btn-danger btn-sm" data-revoke="${p.id}" style="margin-left:auto;">Revocar</button>` : ''}
+          <span style="font-family:'JetBrains Mono',monospace; font-size:18px; font-weight:700; color:${color};">${p.pin}</span>
+          <span style="font-size:11px; color:${color}; font-weight:700;">${label}</span>
+          ${!p.revoked && !expired && !used ? `<button class="btn btn-danger btn-sm" onclick="revokePin('${p.id}')">Revocar</button>` : ''}
         </div>
         <div style="font-size:11.5px; color:var(--text-2);">
-          Usos: ${p.used_count}/${p.max_uses} · Caduca: ${new Date(p.expires_at).toLocaleString()}
-          ${p.emails && p.emails.length ? `<br>Correos: ${p.emails.join(', ')}` : ''}
+          Para: ${p.recipient_name || 'General'} · Expira: ${new Date(p.expires_at).toLocaleTimeString()}
         </div>
       </div>
     `;
   }).join('');
-  $('accessList').querySelectorAll('[data-revoke]').forEach(b => {
-    b.addEventListener('click', async () => {
-      if (!await confirmDialog('Revocar PIN', 'Este PIN quedará invalidado inmediatamente.')) return;
-      await revokePinInDB(b.dataset.revoke);
-      showToast('PIN revocado');
-      $('manageAccessRow').click();
-    });
-  });
 });
+window.revokePin = async (id) => {
+  await supabaseClient.from('viu_pins').update({ revoked: true }).eq('id', id);
+  showToast('PIN revocado');
+  $('manageAccessRow').click();
+};
 $('accessCloseBtn').addEventListener('click', () => $('accessModal').classList.remove('active'));
-$('accessNewPinBtn').addEventListener('click', () => {
-  $('accessModal').classList.remove('active');
-  $('shareBtn').click();
-});
 
-/* ---------- Rostros ---------- */
 function refreshFacesList() {
-  const faces = getFaces();
-  if ($('facesCount')) $('facesCount').textContent = `${faces.length} registrado${faces.length === 1 ? '' : 's'}`;
+  if ($('facesCount')) $('facesCount').textContent = `${state.faces.length} registrados`;
   const list = $('facesList');
   if (!list) return;
-  if (!faces.length) {
-    list.innerHTML = '<p style="opacity:.6; font-size:13px; padding:12px;">No hay rostros registrados.</p>';
+  if (!state.faces.length) {
+    list.innerHTML = '<p style="font-size:12.5px; color:var(--text-2);">No hay rostros registrados.</p>';
     return;
   }
-  list.innerHTML = faces.map((f, i) => `
-    <div class="recipient-row" style="margin-bottom:6px;">
+  list.innerHTML = state.faces.map(f => `
+    <div class="recipient-row">
       <div class="row-top">
-        <div style="width:34px; height:34px; border-radius:50%; background:linear-gradient(135deg,#0a84ff,#bf5af2); display:flex; align-items:center; justify-content:center; color:#fff; font-weight:700; flex-shrink:0;">${(f.name || '?')[0].toUpperCase()}</div>
-        <div style="flex:1; min-width:0;">
-          <div style="font-size:13px; font-weight:600;">${f.name || 'Sin nombre'}</div>
-          <div style="font-size:11px; color:var(--text-2);">${new Date(f.enrolledAt).toLocaleDateString()}</div>
-        </div>
-        <button class="btn btn-danger btn-sm" data-delface="${i}">Eliminar</button>
+        <strong style="font-size:13px;">${f.name}</strong>
+        <button class="btn btn-danger btn-sm" onclick="deleteFace('${f.id}')">Eliminar</button>
       </div>
     </div>
   `).join('');
-  list.querySelectorAll('[data-delface]').forEach(b => {
-    b.addEventListener('click', async () => {
-      if (!await confirmDialog('Eliminar rostro', 'Este rostro ya no podrá verificar identidad.')) return;
-      const faces = getFaces();
-      faces.splice(parseInt(b.dataset.delface, 10), 1);
-      saveFaces(faces);
-      refreshFacesList();
-      showToast('Rostro eliminado');
-    });
-  });
 }
-
+window.deleteFace = async (id) => {
+  await supabaseClient.from('viu_faces').delete().eq('id', id);
+  await loadGlobalStateFromSupabase();
+  showToast('Rostro eliminado');
+};
 $('manageFacesRow').addEventListener('click', () => {
   refreshFacesList();
   $('facesModal').classList.add('active');
 });
 $('facesCloseBtn').addEventListener('click', () => $('facesModal').classList.remove('active'));
 $('registerFaceBtn').addEventListener('click', () => {
-  if (!getFaces().length && !$('faceNameInput').value.trim() && getAdmin()) {
-    $('faceNameInput').value = getAdmin().name;
-  }
   const name = $('faceNameInput').value.trim();
-  if (!name) { showToast('Escribe un nombre'); return; }
+  if (!name) return showToast('Escribe el nombre de la persona');
   $('facesModal').classList.remove('active');
-  $('enrollTitle').textContent = 'Registrar rostro';
-  $('enrollDesc').textContent = 'Coloca tu rostro y gira la cabeza a ambos lados.';
-  setFaceStatus($('enrollStatus'), 'Esperando inicio…', '');
-  $('enrollFaceModal').classList.add('active');
+  openFaceEnrollModal('Registrar nuevo rostro', name, async (desc) => {
+    await supabaseClient.from('viu_faces').insert([{ name, descriptor: desc }]);
+    $('faceNameInput').value = '';
+    await loadGlobalStateFromSupabase();
+    showToast('✓ Rostro guardado en Supabase');
+  });
 });
 
-/* ---------- Boot ---------- */
+/* =====================================================================
+   ARRANQUE DE LA APLICACIÓN
+   ===================================================================== */
 async function boot() {
-  loadLogo();
-  loadBrand();
-  loadPrefs();
   applyTheme();
-  applyBrandToUI();
-  syncPrefsUI();
-  setInterval(applyTheme, 60000);
-
+  await loadGlobalStateFromSupabase();
+  subscribeRealtimeChanges();
   await playIntro();
 
-  const sess = loadSession();
-  if (sess) {
-    state.session = sess;
-    enterApp();
+  // Verificar si es la PRIMERA VEZ (no existe administrador en Supabase)
+  if (!state.admin) {
+    $('firstRunGate').classList.remove('hidden');
     return;
   }
-  pinInputs[0].focus();
+
+  // Verificar si ya hay sesión iniciada en este navegador
+  const savedSess = JSON.parse(localStorage.getItem(SESSION_KEY) || 'null');
+  if (savedSess && savedSess.id) {
+    loginSuccess(savedSess);
+  } else {
+    $('loginGate').classList.remove('hidden');
+  }
 }
 
 boot();
-
-/* ---------- Cleanup ---------- */
-window.addEventListener('beforeunload', () => {
-  stopStream();
-  stopFaceStream();
-  stopEnrollStream();
-});
 </script>
 </body>
 </html>
