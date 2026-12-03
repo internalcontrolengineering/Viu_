@@ -643,6 +643,7 @@
 
     <div class="action-row" id="broadcasterActions">
       <button type="button" class="btn btn-primary full-col" id="startBtn"><i class="fas fa-play"></i> Crear sala y proyectar mi pantalla</button>
+      <button type="button" class="btn btn-secondary" id="changeWindowBtn" disabled><i class="fas fa-window-restore"></i> Cambiar ventana</button>
       <button type="button" class="btn btn-secondary" id="manageActivePinsBtn" disabled>Ver PINs de sala</button>
       <button type="button" class="btn btn-danger" id="stopBtn" disabled>Detener proyección</button>
       <button type="button" class="btn btn-danger full-col" id="deleteRoomBtn" disabled><i class="fas fa-trash"></i> Eliminar sala</button>
@@ -859,11 +860,11 @@
             <div class="settings-section hidden" data-panel="security">
               <h3><i class="fas fa-lock"></i> Seguridad</h3>
 
-              <!-- SOLO USUARIO: CAMBIAR MI CONTRASEÑA ACTUAL -->
-              <div class="settings-row" id="userChangePwdRow">
+              <!-- MI CONTRASEÑA (TODOS LOS USUARIOS Y ADMINISTRADORES PUEDEN CAMBIAR SU CONTRASEÑA) -->
+              <div class="settings-row">
                 <div class="label-group">
                   <strong>Cambiar mi contraseña actual</strong>
-                  <span>Configuración propia del usuario: actualiza tu contraseña</span>
+                  <span>Actualiza tu propia contraseña y sincronízala en Rostros Autorizados</span>
                 </div>
                 <div class="control" style="display:flex; gap:6px; flex-wrap:wrap;">
                   <input type="password" id="myNewPassInput" placeholder="Nueva contraseña">
@@ -871,7 +872,7 @@
                 </div>
               </div>
 
-              <!-- SOLO ADMINISTRADOR: CONTRASEÑA DEL ADMINISTRADOR PRINCIPAL -->
+              <!-- CONTRASEÑA DEL ADMINISTRADOR PRINCIPAL (PARA AUTORIZAR CONSULTA DE CLAVES Y REVOCACIONES) -->
               <div class="settings-row" id="primaryAdminPwdRow">
                 <div class="label-group">
                   <strong>Contraseña del Administrador Principal</strong>
@@ -2085,12 +2086,13 @@ async function lookupValidPinRow(rawPin) {
   );
 
   if (candidate) {
+    // Verificar si la sala está viva
     if (candidate.broadcast_id) {
       const { data: bRow } = await sb.from('viu_broadcasts')
         .select('id, status, expires_at')
         .eq('id', candidate.broadcast_id)
         .maybeSingle();
-      if (bRow && bRow.status === 'ended') {
+      if (!bRow || bRow.status === 'ended') {
         return { error: 'La sala asociada a este PIN ya fue cerrada o eliminada' };
       }
     }
@@ -2163,7 +2165,7 @@ $('confirmViewerEnterBtn').addEventListener('click', async () => {
 function enterApp(userObj) {
   stopInlineBiometricLoop();
   state.session = userObj;
-  // Sesión únicamente en memoria (sin localStorage)
+  // Sesión solo en memoria
 
   $('portalGate').classList.add('hidden');
   $('firstRunGate').classList.add('hidden');
@@ -2185,19 +2187,10 @@ function enterApp(userObj) {
   $('navFacesBtn').style.display = isAdmin ? '' : 'none';
   $('navLogsBtn').style.display = canBroadcast ? '' : 'none';
   $('primaryAdminPwdRow').style.display = isAdmin ? '' : 'none';
-  $('userChangePwdRow').style.display = (!isAdmin && userObj.role === 'user') ? '' : 'none';
-  // En configuración para usuario: solo mostrar Seguridad y Accesos
-  if (!isAdmin && userObj.role === 'user') {
-    document.querySelectorAll('#settingsNav button').forEach(b => b.classList.remove('active'));
-    $('navSecurityBtn').classList.add('active');
-    document.querySelectorAll('#settingsPanel [data-panel]').forEach(p => {
-      p.classList.toggle('hidden', p.dataset.panel !== 'security');
-    });
-  }
 
   $('adminRoomsPanel').classList.toggle('hidden', !isAdmin);
   $('userJoinPinPanel').classList.toggle('hidden', userObj.role !== 'user');
-  $('broadcasterControls').classList.toggle('hidden', !canBroadcast);
+  $('broadcasterActions').classList.toggle('hidden', !canBroadcast);
   $('broadcasterActions').classList.toggle('hidden', !canBroadcast);
   $('viewerActions').classList.toggle('hidden', canBroadcast);
 
@@ -2637,8 +2630,16 @@ const RTC_CONFIG = {
   iceServers: [
     { urls: 'stun:stun.l.google.com:19302' },
     { urls: 'stun:stun1.l.google.com:19302' },
-    { urls: 'stun:stun2.l.google.com:19302' },
-    { urls: 'stun:stun3.l.google.com:19302' }
+    {
+      urls: 'turn:openrelay.metered.ca:80',
+      username: 'openrelayproject',
+      credential: 'openrelayproject'
+    },
+    {
+      urls: 'turn:openrelay.metered.ca:443',
+      username: 'openrelayproject',
+      credential: 'openrelayproject'
+    }
   ]
 };
 
@@ -2726,7 +2727,7 @@ $('confirmAndStartBroadcastBtn').addEventListener('click', async () => {
     $('deviceOriginVal').textContent = LOCAL_DEVICE.label;
     track.addEventListener('ended', stopBroadcast);
 
-    const { data: broadcast, error: bErr } = await sb.from('viu_broadcasts').insert([{
+    const { data: broadcast } = await sb.from('viu_broadcasts').insert([{
       room_name: roomName,
       host_user_id: state.session.id,
       host_name: state.session.name,
@@ -2736,13 +2737,9 @@ $('confirmAndStartBroadcastBtn').addEventListener('click', async () => {
       status: 'live'
     }]).select().single();
 
-    if (bErr || !broadcast) {
-      throw new Error('No se pudo crear la sala en Supabase: ' + (bErr ? bErr.message : 'sin respuesta'));
-    }
-
     state.activeBroadcast = broadcast;
     const pinRows = state.recipients.map(r => ({
-      pin: String(r.pin).trim(),
+      pin: r.pin,
       broadcast_id: broadcast.id,
       recipient_name: r.label,
       host_name: state.session.name,
@@ -2751,10 +2748,7 @@ $('confirmAndStartBroadcastBtn').addEventListener('click', async () => {
       used_count: 0,
       revoked: false
     }));
-    const { error: pErr } = await sb.from('viu_pins').insert(pinRows);
-    if (pErr) {
-      throw new Error('No se pudo guardar el PIN en Supabase: ' + pErr.message);
-    }
+    await sb.from('viu_pins').insert(pinRows);
     state.generatedTickets = pinRows;
 
     $('ticketsList').innerHTML = pinRows.map(t => `
@@ -2774,6 +2768,7 @@ $('confirmAndStartBroadcastBtn').addEventListener('click', async () => {
     $('startBtn').disabled = true;
     $('stopBtn').disabled = false;
     $('deleteRoomBtn').disabled = false;
+    $('changeWindowBtn').disabled = false;
     $('manageActivePinsBtn').disabled = false;
     $('latVal').textContent = 'En vivo';
     startCountdownTimer(expiresAt);
@@ -2820,41 +2815,20 @@ function setupBroadcasterSignaling(broadcastId) {
   const ch = sb.channel(`webrtc-room-${broadcastId}`);
   state.signalingChannel = ch;
   ch.on('broadcast', { event: 'signal' }, async ({ payload }) => {
-    if (payload.to !== DEVICE_ID) return;
+    if (!payload) return;
+    const isViewerJoinForHost = (payload.type === 'viewer-join' && (payload.to === 'host' || payload.to === DEVICE_ID));
+    if (payload.to !== DEVICE_ID && !isViewerJoinForHost) return;
     if (payload.type === 'viewer-join') {
-      if (!state.localStream) return;
       if (!payload.silent && payload.viewerName) {
         showToast(`👁 ${payload.viewerName} (${payload.viewerDevice || 'Dispositivo'}) conectado`);
-      }
-      if (state.peerConnections[payload.from]) {
-        try { state.peerConnections[payload.from].close(); } catch {}
       }
       const pc = new RTCPeerConnection(RTC_CONFIG);
       state.peerConnections[payload.from] = pc;
       state.localStream.getTracks().forEach(t => pc.addTrack(t, state.localStream));
-
-      pc.onconnectionstatechange = () => {
-        if (pc.connectionState === 'connected') {
-          $('latVal').textContent = 'Conectado (' + Object.keys(state.peerConnections).length + ')';
-        }
-      };
-
-      pc.onicecandidate = e => {
-        if (e.candidate) {
-          ch.send({
-            type: 'broadcast',
-            event: 'signal',
-            payload: { from: DEVICE_ID, to: payload.from, type: 'ice', candidate: e.candidate }
-          });
-        }
-      };
+      pc.onicecandidate = e => { if (e.candidate) ch.send({ type: 'broadcast', event: 'signal', payload: { from: DEVICE_ID, to: payload.from, type: 'ice', candidate: e.candidate } }); };
       const offer = await pc.createOffer();
       await pc.setLocalDescription(offer);
-      ch.send({
-        type: 'broadcast',
-        event: 'signal',
-        payload: { from: DEVICE_ID, to: payload.from, type: 'offer', sdp: offer }
-      });
+      ch.send({ type: 'broadcast', event: 'signal', payload: { from: DEVICE_ID, to: payload.from, type: 'offer', sdp: offer } });
     } else if (payload.type === 'answer') {
       const pc = state.peerConnections[payload.from];
       if (pc) await pc.setRemoteDescription(new RTCSessionDescription(payload.sdp));
@@ -2880,36 +2854,20 @@ async function connectToBroadcast(broadcastId, isSilent) {
 
   const pc = new RTCPeerConnection(RTC_CONFIG);
   state.viewerPeer = pc;
-  pc.oniceconnectionstatechange = () => {
-    const st = pc.iceConnectionState;
-    if (st === 'checking') $('latVal').textContent = 'Buscando ruta…';
-    else if (st === 'connected' || st === 'completed') $('latVal').textContent = 'En vivo';
-    else if (st === 'failed' || st === 'disconnected') $('latVal').textContent = 'Red restringida';
-  };
-
   pc.ontrack = e => {
     const vid = $('previewVideo');
     const stream = (e.streams && e.streams[0]) || new MediaStream([e.track]);
     vid.srcObject = stream;
-    vid.muted = true;
-    const tryPlay = () => vid.play().catch(() => {});
-    tryPlay();
-    vid.onloadedmetadata = tryPlay;
+    vid.muted = true; // requerido en algunos móviles para autoplay inmediato; el usuario puede activar audio
+    vid.play().catch(() => {});
     $('preview').classList.add('active');
     $('statusText').textContent = `Viendo proyección desde ${bInfo.direction || bInfo.host_name}`;
     $('statusPill').classList.add('live');
     $('sessionTimerBadge').classList.remove('hidden');
     $('editTimeBtn').classList.add('hidden');
     $('deviceOriginVal').textContent = bInfo.direction || bInfo.host_name;
-    const vTrack = stream.getVideoTracks()[0];
-    if (vTrack && vTrack.getSettings) {
-      const stg = vTrack.getSettings();
-      if (stg.width && stg.height) $('resVal').textContent = `${stg.width}×${stg.height}`;
-      else $('resVal').textContent = 'En vivo';
-    } else {
-      $('resVal').textContent = 'En vivo';
-    }
-    $('latVal').textContent = 'En vivo';
+    $('resVal').textContent = 'En vivo';
+    $('latVal').textContent = LOCAL_DEVICE.label;
     startCountdownTimer(bInfo.expires_at);
   };
 
@@ -2948,8 +2906,14 @@ async function connectToBroadcast(broadcastId, isSilent) {
 }
 
 function disconnectViewer() {
-  if (state.viewerPeer) { state.viewerPeer.close(); state.viewerPeer = null; }
-  if (state.viewingBroadcastId && state.signalingChannel) { sb.removeChannel(state.signalingChannel); state.signalingChannel = null; }
+  if (state.viewerPeer) {
+    try { state.viewerPeer.close(); } catch {}
+    state.viewerPeer = null;
+  }
+  if (state.viewingBroadcastId && state.signalingChannel && !state.activeBroadcast) {
+    try { sb.removeChannel(state.signalingChannel); } catch {}
+    state.signalingChannel = null;
+  }
   state.viewingBroadcastId = null;
   $('previewVideo').srcObject = null;
   $('preview').classList.remove('active');
@@ -2983,6 +2947,7 @@ async function stopBroadcast() {
   $('startBtn').disabled = false;
   $('stopBtn').disabled = true;
   $('deleteRoomBtn').disabled = true;
+  $('changeWindowBtn').disabled = true;
   $('manageActivePinsBtn').disabled = true;
 }
 
@@ -3011,10 +2976,57 @@ window.deleteRoomById = async function(broadcastId) {
 };
 
 $('stopBtn').addEventListener('click', stopBroadcast);
+
+$('changeWindowBtn').addEventListener('click', async () => {
+  if (!state.localStream) return showToast('No hay una proyección activa', 'fa-exclamation-circle');
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getDisplayMedia) {
+    return showToast('Tu navegador no permite cambiar de ventana de pantalla', 'fa-exclamation-circle');
+  }
+  try {
+    const newStream = await navigator.mediaDevices.getDisplayMedia({ video: true, audio: false });
+    const newVideoTrack = newStream.getVideoTracks()[0];
+    if (!newVideoTrack) return;
+
+    const oldVideoTrack = state.localStream.getVideoTracks()[0];
+    if (oldVideoTrack) {
+      oldVideoTrack.stop();
+      state.localStream.removeTrack(oldVideoTrack);
+    }
+    state.localStream.addTrack(newVideoTrack);
+
+    for (const pc of Object.values(state.peerConnections)) {
+      const senders = pc.getSenders();
+      const videoSender = senders.find(s => s.track && s.track.kind === 'video');
+      if (videoSender) {
+        await videoSender.replaceTrack(newVideoTrack);
+      } else {
+        pc.addTrack(newVideoTrack, state.localStream);
+      }
+    }
+
+    $('previewVideo').srcObject = state.localStream;
+    $('previewVideo').play().catch(() => {});
+    const stg = newVideoTrack.getSettings ? newVideoTrack.getSettings() : {};
+    if (stg.width && stg.height) $('resVal').textContent = `${stg.width}×${stg.height}`;
+
+    newVideoTrack.addEventListener('ended', stopBroadcast);
+    showToast('Ventana / pantalla actualizada en tiempo real');
+  } catch (e) {
+    showToast('Cambio de ventana cancelado', 'fa-info-circle');
+  }
+});
 $('deleteRoomBtn').addEventListener('click', async () => {
   const id = state.activeBroadcast && state.activeBroadcast.id;
   if (!id) return;
   await window.deleteRoomById(id);
+});
+$('previewVideo').addEventListener('click', () => {
+  const v = $('previewVideo');
+  if (v && v.srcObject) {
+    v.muted = !v.muted;
+    v.play().catch(() => {});
+    showToast(v.muted ? 'Audio silenciado' : 'Audio activado');
+  }
 });
 $('fullscreenBtn').addEventListener('click', () => { const v = $('previewVideo'); if (v.requestFullscreen) v.requestFullscreen(); });
 
