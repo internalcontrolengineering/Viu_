@@ -1111,22 +1111,14 @@ async function hashPassword(pwd) {
 }
 
 // Almacenamiento local cifrado/ofuscado de respaldo por correo (evita depender de columna plain_password en Supabase)
-const PW_CACHE_KEY = 'viu_pw_map_v1';
-function getLocalPwMap() {
-  try { return JSON.parse(localStorage.getItem(PW_CACHE_KEY) || '{}'); } catch { return {}; }
-}
+const _memoryPwMap = {};
 function saveLocalPw(email, plain) {
   if (!email) return;
-  const map = getLocalPwMap();
-  map[String(email).toLowerCase()] = btoa(unescape(encodeURIComponent(String(plain ?? ''))));
-  try { localStorage.setItem(PW_CACHE_KEY, JSON.stringify(map)); } catch {}
+  _memoryPwMap[String(email).toLowerCase()] = String(plain ?? '');
 }
 function getLocalPw(email) {
   if (!email) return '';
-  const map = getLocalPwMap();
-  const enc = map[String(email).toLowerCase()];
-  if (!enc) return '';
-  try { return decodeURIComponent(escape(atob(enc))); } catch { return ''; }
+  return _memoryPwMap[String(email).toLowerCase()] || '';
 }
 
 async function dbInsertUser(userObj) {
@@ -1177,12 +1169,12 @@ async function dbUpdateUserByIdOrEmail(id, email, updates) {
   return res;
 }
 
-const FACES_BACKUP_KEY = 'viu_faces_backup_v1';
+let _memoryFacesBackup = [];
 function saveLocalFacesBackup() {
-  try { localStorage.setItem(FACES_BACKUP_KEY, JSON.stringify(config.faces || [])); } catch {}
+  _memoryFacesBackup = Array.isArray(config.faces) ? [...config.faces] : [];
 }
 function loadLocalFacesBackup() {
-  try { return JSON.parse(localStorage.getItem(FACES_BACKUP_KEY) || '[]'); } catch { return []; }
+  return Array.isArray(_memoryFacesBackup) ? [..._memoryFacesBackup] : [];
 }
 
 async function dbInsertFace(faceRow) {
@@ -1338,7 +1330,7 @@ function checkIfPrimaryAdminDeleted() {
     stopBroadcast();
     disconnectViewer();
     state.session = null;
-    localStorage.removeItem(SESSION_KEY);
+    // Sin localStorage
     $('appStage').classList.add('hidden');
     $('portalGate').classList.add('hidden');
     $('settingsModal').classList.remove('active');
@@ -2172,7 +2164,7 @@ $('confirmViewerEnterBtn').addEventListener('click', async () => {
 function enterApp(userObj) {
   stopInlineBiometricLoop();
   state.session = userObj;
-  localStorage.setItem(SESSION_KEY, JSON.stringify(userObj));
+  // Sesión únicamente en memoria (sin localStorage)
 
   $('portalGate').classList.add('hidden');
   $('firstRunGate').classList.add('hidden');
@@ -2214,7 +2206,7 @@ $('logoutBtn').addEventListener('click', () => {
   disconnectViewer();
   state.session = null;
   revealedUserPasswords.clear();
-  localStorage.removeItem(SESSION_KEY);
+  // Sin localStorage
   $('alwaysOnCamPip').classList.add('hidden');
   $('appStage').classList.add('hidden');
   $('userBadge').classList.add('hidden');
@@ -2633,7 +2625,14 @@ window.removeIntroLogo = m => { config[m === 'light' ? 'introLogoLight' : 'intro
 /* =====================================================================
    PROYECCIÓN WEBRTC UNIVERSAL (SIN SELECTOR DE DIRECCIÓN MANUAL)
    ===================================================================== */
-const RTC_CONFIG = { iceServers: [{ urls: 'stun:stun.l.google.com:19302' }] };
+const RTC_CONFIG = {
+  iceServers: [
+    { urls: 'stun:stun.l.google.com:19302' },
+    { urls: 'stun:stun1.l.google.com:19302' },
+    { urls: 'stun:stun2.l.google.com:19302' },
+    { urls: 'stun:stun3.l.google.com:19302' }
+  ]
+};
 
 async function refreshAdminRoomsList() {
   const listEl = $('adminRoomsList');
@@ -2808,16 +2807,39 @@ function setupBroadcasterSignaling(broadcastId) {
   ch.on('broadcast', { event: 'signal' }, async ({ payload }) => {
     if (payload.to !== DEVICE_ID) return;
     if (payload.type === 'viewer-join') {
+      if (!state.localStream) return;
       if (!payload.silent && payload.viewerName) {
         showToast(`👁 ${payload.viewerName} (${payload.viewerDevice || 'Dispositivo'}) conectado`);
+      }
+      if (state.peerConnections[payload.from]) {
+        try { state.peerConnections[payload.from].close(); } catch {}
       }
       const pc = new RTCPeerConnection(RTC_CONFIG);
       state.peerConnections[payload.from] = pc;
       state.localStream.getTracks().forEach(t => pc.addTrack(t, state.localStream));
-      pc.onicecandidate = e => { if (e.candidate) ch.send({ type: 'broadcast', event: 'signal', payload: { from: DEVICE_ID, to: payload.from, type: 'ice', candidate: e.candidate } }); };
+
+      pc.onconnectionstatechange = () => {
+        if (pc.connectionState === 'connected') {
+          $('latVal').textContent = 'Conectado (' + Object.keys(state.peerConnections).length + ')';
+        }
+      };
+
+      pc.onicecandidate = e => {
+        if (e.candidate) {
+          ch.send({
+            type: 'broadcast',
+            event: 'signal',
+            payload: { from: DEVICE_ID, to: payload.from, type: 'ice', candidate: e.candidate }
+          });
+        }
+      };
       const offer = await pc.createOffer();
       await pc.setLocalDescription(offer);
-      ch.send({ type: 'broadcast', event: 'signal', payload: { from: DEVICE_ID, to: payload.from, type: 'offer', sdp: offer } });
+      ch.send({
+        type: 'broadcast',
+        event: 'signal',
+        payload: { from: DEVICE_ID, to: payload.from, type: 'offer', sdp: offer }
+      });
     } else if (payload.type === 'answer') {
       const pc = state.peerConnections[payload.from];
       if (pc) await pc.setRemoteDescription(new RTCSessionDescription(payload.sdp));
@@ -2843,20 +2865,36 @@ async function connectToBroadcast(broadcastId, isSilent) {
 
   const pc = new RTCPeerConnection(RTC_CONFIG);
   state.viewerPeer = pc;
+  pc.oniceconnectionstatechange = () => {
+    const st = pc.iceConnectionState;
+    if (st === 'checking') $('latVal').textContent = 'Buscando ruta…';
+    else if (st === 'connected' || st === 'completed') $('latVal').textContent = 'En vivo';
+    else if (st === 'failed' || st === 'disconnected') $('latVal').textContent = 'Red restringida';
+  };
+
   pc.ontrack = e => {
     const vid = $('previewVideo');
     const stream = (e.streams && e.streams[0]) || new MediaStream([e.track]);
     vid.srcObject = stream;
-    vid.muted = true; // requerido en algunos móviles para autoplay inmediato; el usuario puede activar audio
-    vid.play().catch(() => {});
+    vid.muted = true;
+    const tryPlay = () => vid.play().catch(() => {});
+    tryPlay();
+    vid.onloadedmetadata = tryPlay;
     $('preview').classList.add('active');
     $('statusText').textContent = `Viendo proyección desde ${bInfo.direction || bInfo.host_name}`;
     $('statusPill').classList.add('live');
     $('sessionTimerBadge').classList.remove('hidden');
     $('editTimeBtn').classList.add('hidden');
     $('deviceOriginVal').textContent = bInfo.direction || bInfo.host_name;
-    $('resVal').textContent = 'En vivo';
-    $('latVal').textContent = LOCAL_DEVICE.label;
+    const vTrack = stream.getVideoTracks()[0];
+    if (vTrack && vTrack.getSettings) {
+      const stg = vTrack.getSettings();
+      if (stg.width && stg.height) $('resVal').textContent = `${stg.width}×${stg.height}`;
+      else $('resVal').textContent = 'En vivo';
+    } else {
+      $('resVal').textContent = 'En vivo';
+    }
+    $('latVal').textContent = 'En vivo';
     startCountdownTimer(bInfo.expires_at);
   };
 
@@ -2986,12 +3024,7 @@ async function boot() {
     return;
   }
 
-  const savedSess = JSON.parse(localStorage.getItem(SESSION_KEY) || 'null');
-  if (savedSess && savedSess.id && savedSess.role !== 'viewer') {
-    enterApp(savedSess);
-  } else {
-    $('portalGate').classList.remove('hidden');
-  }
+  $('portalGate').classList.remove('hidden');
 }
 
 
