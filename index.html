@@ -645,6 +645,7 @@
       <button type="button" class="btn btn-primary full-col" id="startBtn"><i class="fas fa-play"></i> Crear sala y proyectar mi pantalla</button>
       <button type="button" class="btn btn-secondary" id="manageActivePinsBtn" disabled>Ver PINs de sala</button>
       <button type="button" class="btn btn-danger" id="stopBtn" disabled>Detener proyección</button>
+      <button type="button" class="btn btn-danger full-col" id="deleteRoomBtn" disabled><i class="fas fa-trash"></i> Eliminar sala</button>
     </div>
 
     <div class="action-row hidden" id="viewerActions">
@@ -2066,20 +2067,77 @@ pinInputs.forEach((inp, i) => {
   });
 });
 
+async function lookupValidPinRow(rawPin) {
+  const cleanPin = String(rawPin || '').replace(/\D/g, '').trim();
+  if (cleanPin.length !== 6) return { error: 'Introduce el PIN de 6 dígitos' };
+
+  const { data: rows, error } = await sb.from('viu_pins')
+    .select('*')
+    .eq('pin', cleanPin)
+    .order('created_at', { ascending: false })
+    .limit(5);
+
+  if (error) {
+    console.warn('Error consultando PIN en Supabase:', error);
+    return { error: 'Error al consultar PIN en Supabase: ' + error.message };
+  }
+  if (!rows || !rows.length) {
+    return { error: 'PIN inválido o no encontrado en la sala' };
+  }
+
+  // Buscar un PIN no revocado, no usado y no expirado
+  const candidate = rows.find(r =>
+    !r.revoked &&
+    Number(r.used_count || 0) < Number(r.max_uses || 1) &&
+    new Date(r.expires_at).getTime() > Date.now()
+  );
+
+  if (candidate) {
+    // Verificar si la sala está viva
+    if (candidate.broadcast_id) {
+      const { data: bRow } = await sb.from('viu_broadcasts')
+        .select('id, status, expires_at')
+        .eq('id', candidate.broadcast_id)
+        .maybeSingle();
+      if (!bRow || bRow.status === 'ended') {
+        return { error: 'La sala asociada a este PIN ya fue cerrada o eliminada' };
+      }
+    }
+    return { pinRow: candidate };
+  }
+
+  const latest = rows[0];
+  if (latest.revoked) return { error: 'Este PIN fue revocado' };
+  if (Number(latest.used_count || 0) >= Number(latest.max_uses || 1)) return { error: 'Este PIN de un solo uso ya fue utilizado' };
+  if (new Date(latest.expires_at).getTime() <= Date.now()) return { error: 'Este PIN ya expiró' };
+  return { error: 'PIN inválido' };
+}
+
+// Permitir pegar el PIN de 6 dígitos en cualquiera de las casillas
+pinInputs.forEach((inp, idx) => {
+  inp.addEventListener('paste', e => {
+    e.preventDefault();
+    const pasted = (e.clipboardData || window.clipboardData).getData('text').replace(/\D/g, '').slice(0, 6);
+    if (!pasted) return;
+    pasted.split('').forEach((ch, i) => {
+      if (pinInputs[i]) {
+        pinInputs[i].value = ch;
+        pinInputs[i].classList.add('filled');
+      }
+    });
+    if (pinInputs[Math.min(pasted.length - 1, 5)]) pinInputs[Math.min(pasted.length - 1, 5)].focus();
+  });
+});
+
 $('validatePinBtn').addEventListener('click', async () => {
   const pin = Array.from(pinInputs).map(i => i.value).join('');
-  if (pin.length !== 6) return showToast('Introduce el PIN de 6 dígitos', 'fa-exclamation-circle');
+  const res = await lookupValidPinRow(pin);
+  if (res.error) return showToast(res.error, 'fa-times-circle');
 
-  const { data: pinRow } = await sb.from('viu_pins')
-    .select('*').eq('pin', pin).eq('revoked', false).order('created_at', { ascending: false }).limit(1).maybeSingle();
-
-  if (!pinRow) return showToast('PIN inválido', 'fa-times-circle');
-  if (new Date(pinRow.expires_at).getTime() < Date.now()) return showToast('PIN expirado', 'fa-clock');
-  if (pinRow.used_count >= pinRow.max_uses) return showToast('PIN ya utilizado', 'fa-lock');
-
-  state.pendingValidatedPin = pinRow;
-  $('viewerNameInput').value = pinRow.recipient_name || '';
+  state.pendingValidatedPin = res.pinRow;
+  $('viewerNameInput').value = res.pinRow.recipient_name || '';
   $('viewerIdentifyModal').classList.add('active');
+  setTimeout(() => $('viewerNameInput').focus(), 80);
 });
 
 $('confirmViewerEnterBtn').addEventListener('click', async () => {
@@ -2588,7 +2646,10 @@ async function refreshAdminRoomsList() {
   listEl.innerHTML = rooms.map(r => `
     <div class="stream-item">
       <div><strong>${esc(r.room_name || r.host_name)}</strong><div style="font-size:11.5px; color:var(--text-2);">Emisor: ${esc(r.host_name)} (${esc(r.direction || 'Automático')})</div></div>
-      <button type="button" class="btn btn-primary btn-sm" onclick="adminJoinRoom('${r.id}')">Entrar sin PIN</button>
+      <div style="display:flex; gap:6px; flex-wrap:wrap;">
+        <button type="button" class="btn btn-primary btn-sm" onclick="adminJoinRoom('${r.id}')">Entrar sin PIN</button>
+        <button type="button" class="btn btn-danger btn-sm" onclick="deleteRoomById('${r.id}')"><i class="fas fa-trash"></i> Eliminar sala</button>
+      </div>
     </div>
   `).join('');
 }
@@ -2603,12 +2664,10 @@ window.adminJoinRoom = id => {
 
 $('userJoinRoomWithPinBtn').addEventListener('click', async () => {
   const pin = $('userRoomPinInput').value.trim();
-  if (pin.length !== 6) return showToast('Ingresa el PIN de 6 dígitos', 'fa-exclamation-circle');
-  const { data: pinRow } = await sb.from('viu_pins').select('*').eq('pin', pin).eq('revoked', false).maybeSingle();
-  if (!pinRow || new Date(pinRow.expires_at).getTime() < Date.now() || pinRow.used_count >= pinRow.max_uses) {
-    return showToast('PIN inválido o expirado', 'fa-times-circle');
-  }
-  await sb.from('viu_pins').update({ used_count: pinRow.used_count + 1 }).eq('id', pinRow.id);
+  const res = await lookupValidPinRow(pin);
+  if (res.error) return showToast(res.error, 'fa-times-circle');
+  const pinRow = res.pinRow;
+  await sb.from('viu_pins').update({ used_count: Number(pinRow.used_count || 0) + 1 }).eq('id', pinRow.id);
   $('broadcasterActions').classList.add('hidden');
   $('viewerActions').classList.remove('hidden');
   connectToBroadcast(pinRow.broadcast_id, false);
@@ -2700,6 +2759,7 @@ $('confirmAndStartBroadcastBtn').addEventListener('click', async () => {
     $('editTimeBtn').classList.remove('hidden');
     $('startBtn').disabled = true;
     $('stopBtn').disabled = false;
+    $('deleteRoomBtn').disabled = false;
     $('manageActivePinsBtn').disabled = false;
     $('latVal').textContent = 'En vivo';
     startCountdownTimer(expiresAt);
@@ -2784,7 +2844,11 @@ async function connectToBroadcast(broadcastId, isSilent) {
   const pc = new RTCPeerConnection(RTC_CONFIG);
   state.viewerPeer = pc;
   pc.ontrack = e => {
-    $('previewVideo').srcObject = e.streams[0];
+    const vid = $('previewVideo');
+    const stream = (e.streams && e.streams[0]) || new MediaStream([e.track]);
+    vid.srcObject = stream;
+    vid.muted = true; // requerido en algunos móviles para autoplay inmediato; el usuario puede activar audio
+    vid.play().catch(() => {});
     $('preview').classList.add('active');
     $('statusText').textContent = `Viendo proyección desde ${bInfo.direction || bInfo.host_name}`;
     $('statusPill').classList.add('live');
@@ -2851,6 +2915,9 @@ $('disconnectViewBtn').addEventListener('click', () => {
 
 async function stopBroadcast() {
   if (state.localStream) { state.localStream.getTracks().forEach(t => t.stop()); state.localStream = null; }
+  Object.values(state.peerConnections).forEach(pc => { try { pc.close(); } catch {} });
+  state.peerConnections = {};
+  if (state.signalingChannel) { try { sb.removeChannel(state.signalingChannel); } catch {} state.signalingChannel = null; }
   if (state.activeBroadcast) {
     await sb.from('viu_broadcasts').update({ status: 'ended' }).eq('id', state.activeBroadcast.id);
     state.activeBroadcast = null;
@@ -2862,8 +2929,40 @@ async function stopBroadcast() {
   $('sessionTimerBadge').classList.add('hidden');
   $('startBtn').disabled = false;
   $('stopBtn').disabled = true;
+  $('deleteRoomBtn').disabled = true;
+  $('manageActivePinsBtn').disabled = true;
 }
+
+window.deleteRoomById = async function(broadcastId) {
+  if (!broadcastId) return;
+  const confirmDel = confirm('¿Eliminar esta sala de proyección? Se cerrará para todos y se revocarán sus PINs.');
+  if (!confirmDel) return;
+
+  try {
+    await sb.from('viu_pins').update({ revoked: true }).eq('broadcast_id', broadcastId);
+    await sb.from('viu_broadcasts').update({ status: 'ended' }).eq('id', broadcastId);
+    await sb.from('viu_broadcasts').delete().eq('id', broadcastId);
+  } catch (e) {
+    console.warn('Error eliminando sala:', e);
+  }
+
+  if (state.activeBroadcast && state.activeBroadcast.id === broadcastId) {
+    state.activeBroadcast = null;
+    await stopBroadcast();
+  }
+  if (state.viewingBroadcastId === broadcastId) {
+    disconnectViewer();
+  }
+  refreshAdminRoomsList();
+  showToast('Sala eliminada correctamente', 'fa-trash');
+};
+
 $('stopBtn').addEventListener('click', stopBroadcast);
+$('deleteRoomBtn').addEventListener('click', async () => {
+  const id = state.activeBroadcast && state.activeBroadcast.id;
+  if (!id) return;
+  await window.deleteRoomById(id);
+});
 $('fullscreenBtn').addEventListener('click', () => { const v = $('previewVideo'); if (v.requestFullscreen) v.requestFullscreen(); });
 
 /* =====================================================================
