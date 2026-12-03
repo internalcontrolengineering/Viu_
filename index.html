@@ -80,9 +80,9 @@
   .hidden { display: none !important; }
 
   .btn {
-    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
-    height: 38px; padding: 0 18px; border-radius: 980px;
-    font-size: 14px; font-weight: 500; white-space: nowrap;
+    display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+    height: 38px; padding: 0 16px; border-radius: 980px;
+    font-size: 13.5px; font-weight: 600; white-space: nowrap;
     transition: transform .2s var(--ease), background .2s, opacity .2s;
   }
   .btn:active:not(:disabled) { transform: scale(.97); }
@@ -92,7 +92,7 @@
   .btn-secondary:hover:not(:disabled) { background: var(--line-2); }
   .btn-danger { background: var(--danger-soft); color: var(--danger); }
   .btn-danger:hover:not(:disabled) { background: var(--danger); color: #fff; }
-  .btn-sm { height: 30px; padding: 0 12px; font-size: 12.5px; }
+  .btn-sm { height: 29px; padding: 0 11px; font-size: 12px; }
   .btn:disabled { opacity: .45; pointer-events: none; }
 
   .icon-btn {
@@ -143,7 +143,7 @@
   }
   .nav-inner {
     max-width: 1200px; margin: 0 auto; min-height: var(--nav-h);
-    display: flex; align-items: center; gap: 14px; padding: 10px 20px;
+    display: flex; align-items: center; gap: 12px; padding: 10px 20px; flex-wrap: wrap;
   }
   .brand { display: flex; align-items: center; gap: 12px; color: var(--text); text-align: left; }
   .brand .logo-img { width: var(--header-logo-size) !important; height: var(--header-logo-size) !important; object-fit: contain; border-radius: 8px; }
@@ -151,6 +151,10 @@
   .brand .brand-title { font-weight: 700; font-size: var(--header-title-size) !important; color: var(--header-title-color, var(--text)); letter-spacing: -0.02em; }
   .brand .brand-subtitle { font-weight: 500; font-size: var(--header-subtitle-size) !important; color: var(--header-subtitle-color, var(--text-2)); }
   .nav-spacer { flex: 1; }
+  .device-chip {
+    display: inline-flex; align-items: center; gap: 6px; padding: 5px 11px; border-radius: 980px;
+    background: var(--bg-sunk); border: 1px solid var(--line); font-size: 12px; font-weight: 600; color: var(--text-2);
+  }
   .user-badge { display: inline-flex; align-items: center; gap: 8px; padding: 5px 12px; border-radius: 30px; background: var(--bg-sunk); font-size: 13px; font-weight: 600; }
   .user-badge.admin { background: var(--accent-soft); color: var(--accent); }
   .user-badge .avatar { width: 26px; height: 26px; border-radius: 50%; background: var(--accent); color: #fff; display: grid; place-items: center; font-size: 12px; font-weight: 700; }
@@ -214,10 +218,8 @@
   .pin-digit:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
   .pin-digit.filled { border-color: var(--ok); background: var(--ok-soft); }
 
-  /* ============ ESCÁNER BIOMÉTRICO AUTOMÁTICO (RÉPLICA DE MESSENGER) ============ */
-  .biometric-inline-box {
-    display: flex; flex-direction: column; align-items: center;
-  }
+  /* ============ ESCÁNER BIOMÉTRICO AUTOMÁTICO ============ */
+  .biometric-inline-box { display: flex; flex-direction: column; align-items: center; }
   .face-scan-viewport-inline {
     position: relative; width: 100%; aspect-ratio: 4/3; max-height: 270px;
     background: #05080e; border-radius: 18px; overflow: hidden;
@@ -236,14 +238,8 @@
     box-shadow: 0 0 0 9999px rgba(0,0,0,.48), 0 0 32px rgba(0,113,227,.45);
     pointer-events: none; transition: border-color .3s, box-shadow .3s;
   }
-  .face-scan-frame.ok {
-    border-color: var(--ok);
-    box-shadow: 0 0 0 9999px rgba(0,0,0,.48), 0 0 36px rgba(48,209,88,.5);
-  }
-  .face-scan-frame.deny {
-    border-color: var(--danger);
-    box-shadow: 0 0 0 9999px rgba(0,0,0,.48), 0 0 36px rgba(255,69,58,.5);
-  }
+  .face-scan-frame.ok { border-color: var(--ok); box-shadow: 0 0 0 9999px rgba(0,0,0,.48), 0 0 36px rgba(48,209,88,.5); }
+  .face-scan-frame.deny { border-color: var(--danger); box-shadow: 0 0 0 9999px rgba(0,0,0,.48), 0 0 36px rgba(255,69,58,.5); }
   .face-scan-status {
     padding: 12px 10px 4px; font-size: 13.5px; font-weight: 600; color: var(--text);
     text-align: center; min-height: 44px; line-height: 1.35;
@@ -252,7 +248,6 @@
   .face-scan-status.deny { color: var(--danger); }
   .face-scan-status.warn { color: var(--warn); }
 
-  /* Overlay modal de escaneo facial (para registro inicial o añadir rostros) */
   .face-scan-overlay {
     display: none; position: fixed; inset: 0; z-index: 100050;
     background: rgba(4,8,14,.9); backdrop-filter: blur(16px);
@@ -270,7 +265,7 @@
   .face-scan-viewport video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transform: scaleX(-1); }
   .face-scan-actions { display: flex; gap: 10px; justify-content: center; padding: 10px 16px 18px; }
 
-  /* ============ APP PRINCIPAL (PROYECCIÓN) ============ */
+  /* ============ APP PRINCIPAL (PROYECCIÓN AUTOMÁTICA MULTI-DISPOSITIVO) ============ */
   .stage { max-width: 1100px; width: 100%; margin: 0 auto; padding: 20px 16px 60px; }
   .content-card {
     background: var(--bg-elev); border: 1px solid var(--line);
@@ -290,11 +285,6 @@
     display: inline-flex; align-items: center; gap: 8px; padding: 7px 14px; border-radius: 980px;
     background: var(--warn-soft); color: var(--warn); font-family: 'JetBrains Mono', monospace; font-size: 13px; font-weight: 700;
   }
-
-  .direction-selector { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 14px; padding: 8px; background: var(--bg-sunk); border-radius: 16px; }
-  .device { display: flex; flex-direction: column; align-items: center; gap: 5px; padding: 10px 6px; border-radius: 12px; cursor: pointer; border: 1.5px solid transparent; transition: .2s; text-align: center; }
-  .device.active { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
-  .device span { font-size: 11.5px; font-weight: 700; }
 
   .preview {
     width: 100%; aspect-ratio: 16/9; background: #000; border-radius: 18px;
@@ -327,13 +317,12 @@
   .action-row .full-col { grid-column: 1 / -1; }
   .stats-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
   .stat-box { background: var(--bg-sunk); border-radius: 14px; padding: 12px; text-align: center; }
-  .stat-box .v { font-size: 18px; font-weight: 700; }
+  .stat-box .v { font-size: 17px; font-weight: 700; }
   .stat-box .l { font-size: 10.5px; color: var(--text-2); text-transform: uppercase; letter-spacing: .05em; }
 
   .active-streams-box { background: var(--bg-sunk); border: 1px solid var(--line); border-radius: 16px; padding: 14px; margin-bottom: 16px; }
   .stream-item { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 12px; border-radius: 12px; background: var(--bg-elev); border: 1px solid var(--line); margin-top: 8px; }
 
-  /* Cámara siempre prendida PiP */
   .always-on-cam-pip {
     position: fixed; bottom: 18px; right: 18px; z-index: 55;
     width: 108px; height: 138px; border-radius: 16px; overflow: hidden; background: #000;
@@ -346,7 +335,7 @@
     padding: 2px 7px; border-radius: 980px; white-space: nowrap;
   }
 
-  /* ============ MODAL DE CONFIGURACIÓN IDÉNTICO A MESSENGER ============ */
+  /* ============ MODAL DE CONFIGURACIÓN ============ */
   .modal-overlay {
     position: fixed; inset: 0; background: rgba(0,0,0,.55);
     backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
@@ -356,7 +345,7 @@
   .modal-overlay.active { opacity: 1; pointer-events: auto; }
   .modal-content {
     background: var(--bg-elev); border-radius: var(--r-xl); padding: 24px;
-    width: 100%; max-width: 820px; max-height: 90vh; overflow: hidden;
+    width: 100%; max-width: 860px; max-height: 92vh; overflow: hidden;
     box-shadow: var(--shadow-lg); display: flex; flex-direction: column; border: 1px solid var(--line);
     animation: modalIn .35s var(--spring); text-align: left;
   }
@@ -365,7 +354,7 @@
   .modal-body-scroll { flex: 1; min-height: 0; overflow-y: auto; padding-right: 4px; }
   .modal-actions { display: flex; gap: 10px; justify-content: flex-end; padding-top: 14px; margin-top: 12px; border-top: 1px solid var(--line); flex-wrap: wrap; }
 
-  .settings-layout { display: grid; grid-template-columns: 200px 1fr; gap: 20px; height: min(64vh, 560px); }
+  .settings-layout { display: grid; grid-template-columns: 205px 1fr; gap: 20px; height: min(68vh, 590px); }
   .settings-nav { display: flex; flex-direction: column; gap: 4px; }
   .settings-nav button {
     display: flex; align-items: center; gap: 10px; padding: 10px 14px; border-radius: 12px;
@@ -374,7 +363,8 @@
   .settings-nav button:hover { background: var(--bg-sunk); color: var(--text); }
   .settings-nav button.active { background: var(--bg-sunk); color: var(--text); font-weight: 700; }
   .settings-panel-scroll { height: 100%; overflow-y: auto; padding-right: 6px; }
-  .settings-section { background: var(--bg-sunk); border-radius: var(--r-lg); padding: 18px 20px; }
+  .settings-section { background: var(--bg-sunk); border-radius: var(--r-lg); padding: 18px 20px; margin-bottom: 16px; }
+  .settings-section:last-child { margin-bottom: 0; }
   .settings-section h3 { font-size: 16px; font-weight: 700; margin-bottom: 12px; display: flex; align-items: center; gap: 8px; }
   .settings-row { display: flex; align-items: center; justify-content: space-between; padding: 10px 0; border-top: 1px solid var(--line); gap: 14px; }
   .settings-row:first-of-type { border-top: none; padding-top: 0; }
@@ -400,13 +390,33 @@
   .logo-controls .btn-row { display: flex; gap: 4px; }
   .logo-controls .btn-row button { height: 26px; padding: 0 8px; font-size: 11px; }
 
-  .face-profiles-list { display: flex; flex-direction: column; gap: 8px; margin: 10px 0; }
-  .face-profile-row { display: flex; align-items: center; gap: 10px; padding: 9px 12px; background: var(--bg-elev); border-radius: 12px; border: 1px solid var(--line); }
-  .face-profile-row img { width: 38px; height: 38px; border-radius: 50%; object-fit: cover; flex-shrink: 0; }
-  .face-profile-name { font-size: 13.5px; font-weight: 600; flex: 1; }
-  .badge-primary-admin { font-size: 10.5px; padding: 2px 8px; border-radius: 980px; background: var(--accent-soft); color: var(--accent); font-weight: 700; margin-left: 6px; }
-  .face-reg-name-row { display: flex; gap: 8px; margin-top: 10px; }
-  .face-reg-name-row input { flex: 1; padding: 9px 12px; border-radius: 10px; border: 1px solid var(--line-2); background: var(--bg-elev); font-size: 13.5px; outline: 0; }
+  /* Tarjetas de Rostros Autorizados (Administradores vs Usuarios) */
+  .auth-person-card {
+    background: var(--bg-elev); border: 1px solid var(--line);
+    border-radius: 16px; padding: 14px; margin-bottom: 10px;
+    display: flex; flex-direction: column; gap: 10px;
+  }
+  .auth-person-top { display: flex; align-items: center; gap: 12px; }
+  .auth-person-thumb {
+    width: 50px; height: 50px; border-radius: 50%; object-fit: cover;
+    border: 2px solid var(--accent); cursor: zoom-in; flex-shrink: 0; background: #000;
+  }
+  .auth-person-info { flex: 1; min-width: 0; }
+  .auth-person-name { font-size: 14px; font-weight: 700; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .auth-person-email { font-size: 12px; color: var(--text-2); word-break: break-all; }
+  .badge-primary-admin {
+    font-size: 10px; padding: 2px 8px; border-radius: 980px;
+    background: var(--accent-soft); color: var(--accent); font-weight: 700;
+  }
+  .pwd-secret-box {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    background: var(--bg-sunk); padding: 8px 12px; border-radius: 10px;
+    font-family: 'JetBrains Mono', monospace; font-size: 12.5px;
+  }
+  .auth-person-actions {
+    display: flex; gap: 8px; flex-wrap: wrap;
+    border-top: 1px solid var(--line); padding-top: 10px;
+  }
 
   .switch { position: relative; display: inline-block; width: 44px; height: 26px; }
   .switch input { opacity: 0; width: 0; height: 0; }
@@ -426,20 +436,19 @@
     backdrop-filter: blur(10px); display: none; align-items: center; justify-content: center; padding: 20px;
   }
   .thumb-zoom-overlay.active { display: flex; }
-  .thumb-zoom-box { background: var(--bg-elev); border-radius: var(--r-xl); padding: 18px; text-align: center; max-width: 360px; box-shadow: var(--shadow-lg); }
-  .thumb-zoom-box img { width: 270px; height: 270px; max-width: 100%; object-fit: cover; border-radius: 16px; display: block; margin: 0 auto 12px; }
+  .thumb-zoom-box { background: var(--bg-elev); border-radius: var(--r-xl); padding: 18px; text-align: center; max-width: 380px; box-shadow: var(--shadow-lg); }
+  .thumb-zoom-box img { width: 290px; height: 290px; max-width: 100%; object-fit: cover; border-radius: 16px; display: block; margin: 0 auto 12px; }
 
   .toast-container { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); z-index: 100080; display: flex; flex-direction: column; gap: 8px; align-items: center; pointer-events: none; }
   .toast { background: rgba(29,29,31,.95); color: #f5f5f7; padding: 11px 20px; border-radius: 999px; font-size: 13.5px; font-weight: 500; box-shadow: var(--shadow-lg); display: flex; align-items: center; gap: 8px; }
   [data-theme="dark"] .toast { background: rgba(245,245,247,.95); color: #1d1d1f; }
 
   @media (max-width: 760px) {
-    .settings-layout { grid-template-columns: 1fr; height: min(72vh, 620px); }
+    .settings-layout { grid-template-columns: 1fr; height: min(74vh, 640px); }
     .settings-nav { flex-direction: row; flex-wrap: wrap; }
     .settings-row { flex-direction: column; align-items: stretch; gap: 8px; }
     .settings-row .control input, .settings-row .control select { width: 100%; min-width: 0; }
     .logo-split-row { grid-template-columns: 1fr; }
-    .direction-selector { grid-template-columns: repeat(2, 1fr); }
     .action-row { grid-template-columns: 1fr; }
   }
 </style>
@@ -468,6 +477,7 @@
       </span>
     </div>
     <div class="nav-spacer"></div>
+    <span class="device-chip" id="detectedDeviceChip"><i class="fas fa-laptop"></i> Detectando equipo…</span>
     <div id="userBadge" class="user-badge hidden">
       <span class="avatar" id="userAvatar">A</span>
       <span id="userName">Administrador</span>
@@ -481,7 +491,7 @@
 <div class="gate hidden" id="firstRunGate">
   <div class="gate-card">
     <h2><i class="fas fa-user-shield" style="color:var(--accent);"></i> Registro del Administrador Principal</h2>
-    <p>Primera vez usando la aplicación. Registra tus datos y completa el escaneo biométrico facial automático.</p>
+    <p>Primera vez usando la aplicación (o el administrador principal anterior fue eliminado). Registra tus datos y completa el escaneo biométrico facial automático.</p>
     <div class="form-field">
       <label>Nombre completo</label>
       <input type="text" id="firstAdminName" placeholder="Tu nombre completo" maxlength="50">
@@ -491,20 +501,20 @@
       <input type="email" id="firstAdminEmail" placeholder="admin@empresa.com">
     </div>
     <div class="form-field">
-      <label>Contraseña del Administrador (mín. 8 caracteres, mayús, minús y símbolo)</label>
+      <label>Contraseña del Administrador Principal (mín. 8 caracteres, mayús, minús y símbolo)</label>
       <input type="password" id="firstAdminPass" placeholder="••••••••">
     </div>
-    <button class="btn btn-primary" id="firstAdminRegisterBtn" style="width:100%;">Continuar al escaneo facial</button>
+    <button type="button" class="btn btn-primary" id="firstAdminRegisterBtn" style="width:100%;">Continuar al escaneo facial</button>
   </div>
 </div>
 
 <!-- ============ PORTAL PRINCIPAL (2 PESTAÑAS: VER PROYECCIÓN / PROYECTAR PANTALLA) ============ -->
 <div class="gate hidden" id="portalGate">
   <div class="main-portal-tabs" id="mainPortalTabs">
-    <button class="portal-tab-btn active" data-ptab="watch">
+    <button type="button" class="portal-tab-btn active" data-ptab="watch">
       <i class="fas fa-eye"></i> Ver proyección
     </button>
-    <button class="portal-tab-btn" data-ptab="project">
+    <button type="button" class="portal-tab-btn" data-ptab="project">
       <i class="fas fa-desktop"></i> Proyectar pantalla
     </button>
   </div>
@@ -521,20 +531,19 @@
       <input class="pin-digit" type="tel" maxlength="1" inputmode="numeric" data-idx="4">
       <input class="pin-digit" type="tel" maxlength="1" inputmode="numeric" data-idx="5">
     </div>
-    <button class="btn btn-primary" id="validatePinBtn" style="width:100%;">Verificar PIN</button>
+    <button type="button" class="btn btn-primary" id="validatePinBtn" style="width:100%;">Verificar PIN</button>
   </div>
 
-  <!-- PESTAÑA 2: PROYECTAR PANTALLA (SOLO UNA OPCIÓN A LA VEZ: USUARIO O ADMINISTRADOR + ESCANEO AUTOMÁTICO) -->
+  <!-- PESTAÑA 2: PROYECTAR PANTALLA (USUARIO O ADMINISTRADOR + ESCANEO AUTOMÁTICO) -->
   <div class="gate-card hidden" id="paneProject">
     <h2>Proyectar pantalla</h2>
     <p>El escaneo facial inicia automáticamente al elegir tu perfil.</p>
 
     <div class="role-exclusive-switch" id="exclusiveRoleSwitch">
-      <button class="role-opt-btn active" data-erole="user">Usuario</button>
-      <button class="role-opt-btn" data-erole="admin">Administrador</button>
+      <button type="button" class="role-opt-btn active" data-erole="user">Usuario</button>
+      <button type="button" class="role-opt-btn" data-erole="admin">Administrador</button>
     </div>
 
-    <!-- ESCÁNER BIOMÉTRICO AUTOMÁTICO (SIN BOTÓN PARA INICIAR ESCANEO) -->
     <div class="biometric-inline-box" id="biometricInlineBox">
       <div class="face-scan-viewport-inline">
         <video id="inlineFaceVideo" autoplay playsinline muted></video>
@@ -543,7 +552,7 @@
       <div class="face-scan-status" id="inlineFaceStatus">Inicializando escáner automático…</div>
     </div>
 
-    <!-- SEGUNDA OPCIÓN (SE HABILITA AUTOMÁTICAMENTE SI NO RECONOCE EL ROSTRO) -->
+    <!-- SEGUNDA OPCIÓN SI NO RECONOCE EL ROSTRO -->
     <div id="fallbackCredentialsBox" class="hidden" style="margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--line);">
       <p id="fallbackReasonText" style="color:var(--warn); font-weight:600; margin-bottom:10px;">Rostro no reconocido. Ingresa con correo y contraseña.</p>
 
@@ -556,8 +565,8 @@
           <label>Contraseña</label>
           <input type="password" id="fbPassInput" placeholder="••••••••">
         </div>
-        <button class="btn btn-primary" id="fbLoginSubmitBtn" style="width:100%;">Entrar con contraseña</button>
-        <button class="btn btn-secondary" id="switchToRegisterBtn" style="width:100%; margin-top:8px;">No estoy registrado — Registrarme</button>
+        <button type="button" class="btn btn-primary" id="fbLoginSubmitBtn" style="width:100%;">Entrar con contraseña</button>
+        <button type="button" class="btn btn-secondary" id="switchToRegisterBtn" style="width:100%; margin-top:8px;">No estoy registrado — Registrarme</button>
       </div>
 
       <div id="fallbackRegisterForm" class="hidden">
@@ -573,24 +582,24 @@
           <label>Contraseña (mín. 6 caracteres)</label>
           <input type="password" id="fbRegPass" placeholder="••••••••">
         </div>
-        <button class="btn btn-primary" id="fbRegisterSubmitBtn" style="width:100%;">Registrar y escanear rostro</button>
-        <button class="btn btn-secondary" id="backToLoginFormBtn" style="width:100%; margin-top:8px;">Volver a iniciar sesión</button>
+        <button type="button" class="btn btn-primary" id="fbRegisterSubmitBtn" style="width:100%;">Registrar y escanear rostro</button>
+        <button type="button" class="btn btn-secondary" id="backToLoginFormBtn" style="width:100%; margin-top:8px;">Volver a iniciar sesión</button>
       </div>
     </div>
   </div>
 </div>
 
-<!-- ============ APLICACIÓN PRINCIPAL (PROYECCIÓN Y VISUALIZACIÓN) ============ -->
+<!-- ============ APLICACIÓN PRINCIPAL (PROYECCIÓN MULTI-DISPOSITIVO AUTOMÁTICA) ============ -->
 <main class="stage hidden" id="appStage">
   <div class="content-card">
     <div class="status-bar-top">
       <div class="status-pill" id="statusPill">
         <div class="status-dot"></div>
-        <span id="statusText">Listo</span>
+        <span id="statusText">Listo para proyectar en cualquier dispositivo</span>
       </div>
       <div class="timer-badge hidden" id="sessionTimerBadge">
         <span>⏱ <span id="timerCountdown">00:00</span></span>
-        <button class="btn btn-secondary btn-sm hidden" id="editTimeBtn" style="height:24px; padding:0 8px; font-size:11px;">Editar tiempo</button>
+        <button type="button" class="btn btn-secondary btn-sm hidden" id="editTimeBtn" style="height:24px; padding:0 8px; font-size:11px;">Editar tiempo</button>
       </div>
     </div>
 
@@ -601,7 +610,7 @@
         <div style="display:flex; align-items:center; gap:8px;">
           <span style="font-size:12px; color:var(--text-2);">Entrar silencioso:</span>
           <label class="switch"><input type="checkbox" id="adminSilentCheck" checked><span class="slider"></span></label>
-          <button class="btn btn-secondary btn-sm" id="adminRefreshRoomsBtn">Actualizar</button>
+          <button type="button" class="btn btn-secondary btn-sm" id="adminRefreshRoomsBtn">Actualizar</button>
         </div>
       </div>
       <div id="adminRoomsList"></div>
@@ -613,48 +622,38 @@
         <strong style="font-size:13.5px;">¿Te invitaron a una sala? Ingresa tu PIN asignado:</strong>
         <div style="display:flex; gap:6px;">
           <input type="text" id="userRoomPinInput" maxlength="6" placeholder="PIN 6 dígitos" style="width:130px; padding:7px 10px; border-radius:10px; background:var(--bg-elev); border:1px solid var(--line-2); font-family:'JetBrains Mono',monospace;">
-          <button class="btn btn-primary btn-sm" id="userJoinRoomWithPinBtn">Entrar a sala</button>
+          <button type="button" class="btn btn-primary btn-sm" id="userJoinRoomWithPinBtn">Entrar a sala</button>
         </div>
       </div>
     </div>
 
-    <!-- CONTROLES DE PROYECCIÓN -->
-    <div id="broadcasterControls">
-      <div class="direction-selector" id="directionSel">
-        <div class="device active" data-dir="pc-to-phone"><i class="fas fa-laptop"></i><span>PC → Celular</span></div>
-        <div class="device" data-dir="pc-to-pc"><i class="fas fa-desktop"></i><span>PC → PC</span></div>
-        <div class="device" data-dir="phone-to-phone"><i class="fas fa-mobile-alt"></i><span>Celular → Celular</span></div>
-        <div class="device" data-dir="phone-to-pc"><i class="fas fa-mobile-screen"></i><span>Celular → PC</span></div>
-      </div>
-    </div>
-
-    <!-- VISOR DE VIDEO -->
+    <!-- VISOR DE VIDEO UNIVERSAL (SE ADAPTA AUTOMÁTICAMENTE AL DISPOSITIVO QUE PROYECTA Y A LOS QUE VEN) -->
     <div class="preview" id="preview">
       <div class="placeholder">
         <i class="fas fa-tv" style="font-size:38px; opacity:.5;"></i>
-        <p style="font-size:13px;">La proyección en tiempo real aparecerá aquí.</p>
+        <p style="font-size:13px;" id="previewHintText">Dispositivo detectado automáticamente. Inicia la proyección para compartir tu pantalla con todos los demás dispositivos conectados.</p>
       </div>
       <video id="previewVideo" autoplay playsinline></video>
       <div id="remoteCursorOverlay" class="remote-cursor-dot hidden">
         <span class="remote-cursor-tag" id="remoteCursorLabel">Invitado</span>
       </div>
-      <button class="fullscreen-btn" id="fullscreenBtn"><i class="fas fa-expand"></i> Pantalla completa</button>
+      <button type="button" class="fullscreen-btn" id="fullscreenBtn"><i class="fas fa-expand"></i> Pantalla completa</button>
     </div>
 
     <div class="action-row" id="broadcasterActions">
-      <button class="btn btn-primary full-col" id="startBtn"><i class="fas fa-play"></i> Crear sala de proyección y generar PINs</button>
-      <button class="btn btn-secondary" id="manageActivePinsBtn" disabled>Ver PINs de sala</button>
-      <button class="btn btn-danger" id="stopBtn" disabled>Detener proyección</button>
+      <button type="button" class="btn btn-primary full-col" id="startBtn"><i class="fas fa-play"></i> Crear sala y proyectar mi pantalla</button>
+      <button type="button" class="btn btn-secondary" id="manageActivePinsBtn" disabled>Ver PINs de sala</button>
+      <button type="button" class="btn btn-danger" id="stopBtn" disabled>Detener proyección</button>
     </div>
 
     <div class="action-row hidden" id="viewerActions">
-      <button class="btn btn-danger full-col" id="disconnectViewBtn">Salir de la proyección</button>
+      <button type="button" class="btn btn-danger full-col" id="disconnectViewBtn">Salir de la proyección</button>
     </div>
 
     <div class="stats-row" id="statsRow">
-      <div class="stat-box"><div class="v" id="fpsVal">--</div><div class="l">FPS</div></div>
+      <div class="stat-box"><div class="v" id="deviceOriginVal">--</div><div class="l">Dispositivo Emisor</div></div>
       <div class="stat-box"><div class="v" id="resVal">--</div><div class="l">Resolución</div></div>
-      <div class="stat-box"><div class="v" id="latVal">--</div><div class="l">Estado P2P</div></div>
+      <div class="stat-box"><div class="v" id="latVal">--</div><div class="l">Transmisión</div></div>
     </div>
   </div>
 </main>
@@ -665,18 +664,18 @@
   <div class="always-on-cam-badge">Cámara activa</div>
 </div>
 
-<!-- ============ MODAL DE CONFIGURACIÓN (RÉPLICA EXACTA DE MESSENGER) ============ -->
+<!-- ============ MODAL DE CONFIGURACIÓN ============ -->
 <div class="modal-overlay" id="settingsModal">
   <div class="modal-content">
     <h2><i class="fas fa-cog"></i> Configuración</h2>
     <div class="modal-body-scroll">
       <div class="settings-layout">
         <nav class="settings-nav" id="settingsNav">
-          <button data-section="general" class="active"><i class="fas fa-palette"></i> Apariencia</button>
-          <button data-section="branding" id="navBrandingBtn"><i class="fas fa-image"></i> Marca e intro</button>
-          <button data-section="faces" id="navFacesBtn"><i class="fas fa-user-shield"></i> Rostros autorizados</button>
-          <button data-section="security" id="navSecurityBtn"><i class="fas fa-lock"></i> Seguridad</button>
-          <button data-section="logs" id="navLogsBtn"><i class="fas fa-history"></i> Accesos</button>
+          <button type="button" data-section="general" class="active"><i class="fas fa-palette"></i> Apariencia</button>
+          <button type="button" data-section="branding" id="navBrandingBtn"><i class="fas fa-image"></i> Marca e intro</button>
+          <button type="button" data-section="faces" id="navFacesBtn"><i class="fas fa-user-shield"></i> Rostros autorizados</button>
+          <button type="button" data-section="security" id="navSecurityBtn"><i class="fas fa-lock"></i> Seguridad</button>
+          <button type="button" data-section="logs" id="navLogsBtn"><i class="fas fa-history"></i> Accesos</button>
         </nav>
 
         <div class="settings-panel-scroll">
@@ -816,24 +815,72 @@
               </div>
             </div>
 
-            <!-- 3. ROSTROS AUTORIZADOS (VER ADMIN PRINCIPAL Y REVOCAR PERMISOS CON CONTRASEÑA DEL ADMIN) -->
+            <!-- 3. ROSTROS AUTORIZADOS: DOS SECCIONES (ADMINISTRADORES Y USUARIOS) -->
             <div class="settings-section hidden" data-panel="faces">
-              <h3><i class="fas fa-user-shield"></i> Rostros autorizados</h3>
-              <div style="font-size:13px; color:var(--text-2); margin-bottom:10px;" id="faceRegStatus">Sin rostros registrados</div>
-              <div class="face-profiles-list" id="faceProfilesList"></div>
-              <div class="face-reg-name-row">
-                <input type="text" id="faceNameInput" placeholder="Nombre del nuevo rostro" maxlength="40">
-                <select id="faceRoleSelect" style="padding:8px 10px; border-radius:10px; border:1px solid var(--line-2); background:var(--bg-elev); font-size:13px;">
-                  <option value="user">Usuario</option>
-                  <option value="admin">Admin</option>
-                </select>
-                <button type="button" class="btn btn-primary btn-sm" id="registerFaceBtn"><i class="fas fa-user-plus"></i> Añadir</button>
+              <!-- SECCIÓN A: SOLO ADMINISTRADORES -->
+              <div style="margin-bottom: 22px;">
+                <h3><i class="fas fa-user-shield" style="color:var(--accent);"></i> Administradores Autorizados</h3>
+                <p style="font-size:12px; color:var(--text-3); margin-bottom:10px;">
+                  El primer administrador registrado es el Administrador Principal. Haz doble clic en cualquier foto para ampliarla.
+                </p>
+                <div id="adminFacesList"></div>
+              </div>
+
+              <!-- SECCIÓN B: SOLO USUARIOS -->
+              <div style="border-top: 1px solid var(--line); padding-top: 18px;">
+                <h3><i class="fas fa-users" style="color:var(--ok);"></i> Usuarios Autorizados</h3>
+                <p style="font-size:12px; color:var(--text-3); margin-bottom:10px;">
+                  Solo el Administrador puede revelar la contraseña oculta de un usuario ingresando la contraseña del Administrador Principal.
+                </p>
+                <div id="userFacesList"></div>
+              </div>
+
+              <!-- AÑADIR NUEVO ROSTRO AUTORIZADO -->
+              <div style="border-top: 1px solid var(--line); padding-top: 16px; margin-top: 14px;">
+                <strong style="font-size:13px; display:block; margin-bottom:8px;">Registrar nuevo rostro autorizado</strong>
+                <div style="display:grid; grid-template-columns: 1fr 1fr; gap:8px; margin-bottom:8px;">
+                  <input type="text" id="newFaceNameInput" placeholder="Nombre completo" style="padding:9px 12px; border-radius:10px; border:1px solid var(--line-2); background:var(--bg-elev); font-size:13px;">
+                  <input type="email" id="newFaceEmailInput" placeholder="correo@ejemplo.com" style="padding:9px 12px; border-radius:10px; border:1px solid var(--line-2); background:var(--bg-elev); font-size:13px;">
+                </div>
+                <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                  <input type="password" id="newFacePassInput" placeholder="Contraseña (mín. 6 caracteres)" style="flex:1; min-width:150px; padding:9px 12px; border-radius:10px; border:1px solid var(--line-2); background:var(--bg-elev); font-size:13px;">
+                  <select id="newFaceRoleSelect" style="padding:9px 12px; border-radius:10px; border:1px solid var(--line-2); background:var(--bg-elev); font-size:13px;">
+                    <option value="user">Usuario</option>
+                    <option value="admin">Administrador</option>
+                  </select>
+                  <button type="button" class="btn btn-primary btn-sm" id="registerFaceBtn"><i class="fas fa-camera"></i> Registrar rostro</button>
+                </div>
               </div>
             </div>
 
             <!-- 4. SEGURIDAD -->
             <div class="settings-section hidden" data-panel="security">
               <h3><i class="fas fa-lock"></i> Seguridad</h3>
+
+              <!-- MI CONTRASEÑA (TODOS LOS USUARIOS Y ADMINISTRADORES PUEDEN CAMBIAR SU CONTRASEÑA) -->
+              <div class="settings-row">
+                <div class="label-group">
+                  <strong>Cambiar mi contraseña actual</strong>
+                  <span>Actualiza tu propia contraseña y sincronízala en Rostros Autorizados</span>
+                </div>
+                <div class="control" style="display:flex; gap:6px; flex-wrap:wrap;">
+                  <input type="password" id="myNewPassInput" placeholder="Nueva contraseña">
+                  <button type="button" class="btn btn-primary btn-sm" id="changeMyPassBtn">Actualizar</button>
+                </div>
+              </div>
+
+              <!-- CONTRASEÑA DEL ADMINISTRADOR PRINCIPAL (PARA AUTORIZAR CONSULTA DE CLAVES Y REVOCACIONES) -->
+              <div class="settings-row" id="primaryAdminPwdRow">
+                <div class="label-group">
+                  <strong>Contraseña del Administrador Principal</strong>
+                  <span>Autoriza ver contraseñas de usuarios y realizar cambios críticos</span>
+                </div>
+                <div class="control" style="display:flex; gap:6px; flex-wrap:wrap;">
+                  <input type="password" id="primaryAdminPassInput" placeholder="Nueva clave Admin Principal">
+                  <button type="button" class="btn btn-secondary btn-sm" id="savePrimaryAdminPassBtn">Guardar</button>
+                </div>
+              </div>
+
               <div class="settings-row">
                 <div class="label-group"><strong>Cámara siempre prendida</strong><span>Habilitada por defecto para verificación facial continua</span></div>
                 <div class="control"><label class="switch"><input type="checkbox" id="alwaysCamToggle" checked><span class="slider"></span></label></div>
@@ -846,20 +893,9 @@
                 <div class="label-group"><strong>Permitir interacción en proyección</strong><span>Habilita toques/clics remotos de espectadores</span></div>
                 <div class="control"><label class="switch"><input type="checkbox" id="interactToggle"><span class="slider"></span></label></div>
               </div>
-              <div class="settings-row">
-                <div class="label-group"><strong>Contraseña del Administrador Principal</strong><span>Necesaria para respaldo y para revocar permisos</span></div>
-                <div class="control" style="display:flex; gap:8px;">
-                  <input type="password" id="backupPasswordInput" placeholder="Nueva contraseña">
-                  <button type="button" class="btn btn-secondary btn-sm" id="savePasswordBtn">Guardar</button>
-                </div>
-              </div>
-              <div class="settings-row">
-                <div class="label-group"><strong>Cierre por inactividad (minutos)</strong><span>0 = desactivado</span></div>
-                <div class="control"><input type="number" id="sessionTimeoutInput" min="0" max="480" value="0" style="width:100px;"></div>
-              </div>
             </div>
 
-            <!-- 5. ACCESOS (CON FOTOS SILENCIOSAS AMPLIABLES Y ACCESOS DENEGADOS) -->
+            <!-- 5. ACCESOS -->
             <div class="settings-section hidden" data-panel="logs">
               <h3><i class="fas fa-user-check"></i> Accesos con PIN (Foto silenciosa)</h3>
               <p style="font-size:12px; color:var(--text-3); margin-bottom:10px;">Haz doble clic en cualquier fotografía para ampliarla.</p>
@@ -961,12 +997,12 @@
   </div>
 </div>
 
-<!-- ============ ZOOM DE FOTO ============ -->
+<!-- ============ ZOOM DE FOTO (DOBLE CLIC) ============ -->
 <div class="thumb-zoom-overlay" id="thumbZoomOverlay" onclick="this.classList.remove('active')">
   <div class="thumb-zoom-box" onclick="event.stopPropagation()">
     <img id="thumbZoomImg" src="" alt="">
-    <div id="thumbZoomCaption" style="font-weight:700; font-size:14px; margin-bottom:4px;"></div>
-    <div id="thumbZoomSub" style="font-size:12px; color:var(--text-3);"></div>
+    <div id="thumbZoomCaption" style="font-weight:700; font-size:15px; margin-bottom:4px;"></div>
+    <div id="thumbZoomSub" style="font-size:12.5px; color:var(--text-3);"></div>
   </div>
 </div>
 
@@ -979,7 +1015,31 @@ const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBh
 const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
 const DEVICE_ID = 'dev_' + Math.random().toString(36).slice(2, 10);
-const SESSION_KEY = 'viu_session_v6';
+const SESSION_KEY = 'viu_session_v7';
+
+/* =====================================================================
+   DETECCIÓN AUTOMÁTICA DE DISPOSITIVO (SIN SELECTORES MANUALES)
+   ===================================================================== */
+function detectCurrentDeviceLabel() {
+  const ua = navigator.userAgent || '';
+  const isMobile = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(ua);
+  const isTablet = /iPad|Tablet/i.test(ua);
+  let os = 'Equipo';
+  if (/Windows/i.test(ua)) os = 'PC Windows';
+  else if (/Macintosh|Mac OS/i.test(ua)) os = 'Mac';
+  else if (/Android/i.test(ua)) os = 'Android';
+  else if (/iPhone/i.test(ua)) os = 'iPhone';
+  else if (/iPad/i.test(ua)) os = 'iPad';
+  else if (/Linux/i.test(ua)) os = 'PC Linux';
+
+  return {
+    type: isTablet ? 'Tablet' : isMobile ? 'Celular' : 'PC',
+    label: `${isTablet ? 'Tablet' : isMobile ? 'Celular' : 'PC'} (${os})`,
+    icon: isMobile ? 'fa-mobile-alt' : 'fa-laptop'
+  };
+}
+
+const LOCAL_DEVICE = detectCurrentDeviceLabel();
 
 const DEFAULT_CONFIG = {
   appName: 'Viu',
@@ -1005,19 +1065,18 @@ const DEFAULT_CONFIG = {
   alwaysCamEnabled: true,
   wakeLockEnabled: true,
   allowInteraction: false,
-  sessionTimeoutMinutes: 0,
-  faces: [] // [{ id, name, email, role: 'admin'|'user', isPrimary: bool, descriptor: float[128], thumb: dataUrl }]
+  faces: []
 };
 
 let config = { ...DEFAULT_CONFIG };
 let usersList = [];
 let intruderLogs = [];
 let viewerLogs = [];
+let revealedUserPasswords = new Set(); // IDs de usuarios cuya contraseña fue desbloqueada en esta vista
 
 const state = {
   session: null,
   selectedProjectRole: 'user',
-  direction: 'pc-to-phone',
   globalCamStream: null,
   wakeLockSentinel: null,
   localStream: null,
@@ -1029,9 +1088,6 @@ const state = {
   viewingBroadcastId: null,
   signalingChannel: null,
   timerInterval: null,
-  fpsInterval: null,
-  frameCount: 0,
-  lastFrameTime: 0,
   pendingValidatedPin: null
 };
 
@@ -1078,16 +1134,20 @@ async function loadAllFromSupabase() {
 
     const { data: fRows } = await sb.from('viu_faces').select('*').order('created_at', { ascending: true });
     if (fRows) {
-      config.faces = fRows.map(r => ({
-        id: r.id,
-        userId: r.user_id,
-        name: r.name,
-        email: r.email || '',
-        role: r.role || 'user',
-        isPrimary: !!r.is_primary,
-        descriptor: r.descriptor_json,
-        thumb: r.thumb_data || null
-      }));
+      config.faces = fRows.map(r => {
+        const linkedUser = usersList.find(u => u.id === r.user_id || (u.email && r.email && u.email.toLowerCase() === r.email.toLowerCase()));
+        return {
+          id: r.id,
+          userId: r.user_id || (linkedUser && linkedUser.id) || null,
+          name: r.name,
+          email: r.email || (linkedUser && linkedUser.email) || '',
+          role: r.role || 'user',
+          isPrimary: !!r.is_primary,
+          plainPassword: (linkedUser && linkedUser.plain_password) || '',
+          descriptor: r.descriptor_json,
+          thumb: r.thumb_data || null
+        };
+      });
     }
 
     const { data: vLogs } = await sb.from('viu_viewer_logs').select('*').order('created_at', { ascending: false }).limit(40);
@@ -1105,7 +1165,7 @@ async function loadAllFromSupabase() {
 async function saveConfigToSupabase() {
   try {
     const payload = { ...config };
-    delete payload.faces; // los rostros viven en viu_faces
+    delete payload.faces;
     await sb.from('viu_settings').upsert({
       id: 1,
       app_name: config.appName,
@@ -1118,10 +1178,20 @@ async function saveConfigToSupabase() {
 }
 
 function subscribeRealtime() {
-  sb.channel('viu-full-realtime')
+  sb.channel('viu-realtime-v7')
     .on('postgres_changes', { event: '*', schema: 'public', table: 'viu_settings' }, () => loadAllFromSupabase())
-    .on('postgres_changes', { event: '*', schema: 'public', table: 'viu_faces' }, () => { loadAllFromSupabase().then(renderFaceList); })
-    .on('postgres_changes', { event: '*', schema: 'public', table: 'viu_users' }, () => loadAllFromSupabase())
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'viu_faces' }, () => {
+      loadAllFromSupabase().then(() => {
+        renderFaceList();
+        checkIfPrimaryAdminDeleted();
+      });
+    })
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'viu_users' }, () => {
+      loadAllFromSupabase().then(() => {
+        renderFaceList();
+        checkIfPrimaryAdminDeleted();
+      });
+    })
     .on('postgres_changes', { event: '*', schema: 'public', table: 'viu_viewer_logs' }, () => { loadAllFromSupabase().then(renderLogsTab); })
     .on('postgres_changes', { event: '*', schema: 'public', table: 'viu_intruder_logs' }, () => { loadAllFromSupabase().then(renderLogsTab); })
     .on('postgres_changes', { event: '*', schema: 'public', table: 'viu_broadcasts' }, payload => {
@@ -1144,8 +1214,25 @@ function subscribeRealtime() {
     .subscribe();
 }
 
+// Verificar si el Administrador Principal fue eliminado para pedir registrar uno nuevo
+function checkIfPrimaryAdminDeleted() {
+  const hasPrimary = usersList.some(u => u.role === 'admin' && u.is_primary) ||
+                     (config.faces || []).some(f => f.role === 'admin' && f.isPrimary) ||
+                     usersList.some(u => u.role === 'admin');
+  if (!hasPrimary) {
+    stopBroadcast();
+    disconnectViewer();
+    state.session = null;
+    localStorage.removeItem(SESSION_KEY);
+    $('appStage').classList.add('hidden');
+    $('portalGate').classList.add('hidden');
+    $('settingsModal').classList.remove('active');
+    $('firstRunGate').classList.remove('hidden');
+  }
+}
+
 /* =====================================================================
-   APARIENCIA, TEMA, MARCA E INTRO (RÉPLICA DE MESSENGER)
+   APARIENCIA, TEMA, MARCA E INTRO
    ===================================================================== */
 function applyConfig() {
   document.documentElement.style.setProperty('--accent', config.accentColor || '#0071e3');
@@ -1178,7 +1265,6 @@ function applyConfig() {
   if (sub) { $('headerSubtitle').textContent = sub; $('headerSubtitle').classList.remove('hidden'); }
   else $('headerSubtitle').classList.add('hidden');
 
-  // Sincronizar controles del modal de configuración
   $('appNameInput').value = config.appName || 'Viu';
   $('headerTitleSizeInput').value = config.headerTitleSize || 18;
   $('headerTitleSizeVal').textContent = (config.headerTitleSize || 18) + 'px';
@@ -1203,7 +1289,6 @@ function applyConfig() {
   $('alwaysCamToggle').checked = config.alwaysCamEnabled !== false;
   $('wakeLockToggle').checked = config.wakeLockEnabled !== false;
   $('interactToggle').checked = !!config.allowInteraction;
-  $('sessionTimeoutInput').value = config.sessionTimeoutMinutes || 0;
 
   $('headerLogoLightPrev').innerHTML = config.headerLogoLight ? `<img src="${config.headerLogoLight}">` : '<i class="fas fa-image"></i>';
   $('headerLogoDarkPrev').innerHTML = config.headerLogoDark ? `<img src="${config.headerLogoDark}">` : '<i class="fas fa-image"></i>';
@@ -1282,7 +1367,6 @@ async function setWakeLock(enabled) {
 
 /* =====================================================================
    BIOMETRÍA FACIAL ROBUSTA CON FACE-API.JS (YAW / PERFIL IZQ Y DER)
-   RÉPLICA EXACTA DE MESSENGER.HTML
    ===================================================================== */
 const FACE_API_MODEL_URL = 'https://raw.githubusercontent.com/justadudewhohacks/face-api.js/master/weights';
 const FACE_MATCH_THRESHOLD = 0.52;
@@ -1332,18 +1416,17 @@ function faceDescriptorDistance(a, b) {
 function captureVideoThumb(video) {
   try {
     const c = document.createElement('canvas');
-    c.width = 120; c.height = 120;
+    c.width = 160; c.height = 160;
     const ctx = c.getContext('2d');
     const vw = video.videoWidth, vh = video.videoHeight;
     if (!vw || !vh) return null;
     const side = Math.min(vw, vh);
-    ctx.translate(120, 0); ctx.scale(-1, 1);
-    ctx.drawImage(video, (vw - side) / 2, (vh - side) / 2, side, side, 0, 0, 120, 120);
-    return c.toDataURL('image/jpeg', 0.78);
+    ctx.translate(160, 0); ctx.scale(-1, 1);
+    ctx.drawImage(video, (vw - side) / 2, (vh - side) / 2, side, side, 0, 0, 160, 160);
+    return c.toDataURL('image/jpeg', 0.82);
   } catch { return null; }
 }
 
-// 1. REGISTRO FACIAL EN OVERLAY (5 muestras + captura de miniatura)
 function openFaceRegisterOverlay(titleText, personName) {
   return new Promise(async (resolve) => {
     const ov = $('faceScanOverlay');
@@ -1416,7 +1499,6 @@ function openFaceRegisterOverlay(titleText, personName) {
   });
 }
 
-// 2. ESCANEO FACIAL AUTOMÁTICO EN PESTAÑA "PROYECTAR PANTALLA" (SIN BOTÓN, CON DETECCIÓN DE GIRO IZQ/DER)
 function stopInlineBiometricLoop() {
   if (inlineScanLoopId) {
     clearTimeout(inlineScanLoopId);
@@ -1459,7 +1541,6 @@ async function startAutomaticInlineBiometricScan(targetRole) {
     videoEl.srcObject = cam;
     await videoEl.play();
 
-    // Filtrar rostros registrados según el perfil seleccionado ('admin' o 'user')
     const candidates = (config.faces || []).filter(f => f.role === targetRole && Array.isArray(f.descriptor) && f.descriptor.length === 128);
 
     if (!candidates.length) {
@@ -1491,7 +1572,6 @@ async function startAutomaticInlineBiometricScan(targetRole) {
         return;
       }
 
-      // Buscar mejor coincidencia
       let best = null;
       for (const cand of candidates) {
         const dist = faceDescriptorDistance(det.descriptor, cand.descriptor);
@@ -1532,7 +1612,7 @@ async function startAutomaticInlineBiometricScan(targetRole) {
               name: best.profile.name,
               email: best.profile.email || '',
               role: best.profile.role,
-              isPrimary: best.profile.isPrimary
+              is_primary: best.profile.isPrimary
             };
             enterApp(userRecord);
           }, 700);
@@ -1558,7 +1638,6 @@ async function startAutomaticInlineBiometricScan(targetRole) {
               sb.from('viu_intruder_logs').insert([{ photo_data: thumb, method: 'biometric_' + targetRole }]).then(() => {});
             }
           }
-          // Detener escaneo automático para dejar al usuario escribir su contraseña
           active = false;
           return;
         } else {
@@ -1596,7 +1675,12 @@ $('firstAdminRegisterBtn').addEventListener('click', async () => {
   if (!scanRes) return showToast('Es obligatorio completar el escaneo facial', 'fa-times-circle');
 
   const { data: newAdmin, error } = await sb.from('viu_users').insert([{
-    name, email, password_hash: passHash, role: 'admin', is_primary: true
+    name,
+    email,
+    password_hash: passHash,
+    plain_password: pass,
+    role: 'admin',
+    is_primary: true
   }]).select().single();
 
   if (error) return showToast('Error en Supabase: ' + error.message, 'fa-times-circle');
@@ -1621,7 +1705,7 @@ $('firstAdminRegisterBtn').addEventListener('click', async () => {
 });
 
 /* =====================================================================
-   NAVEGACIÓN PORTAL (2 PESTAÑAS + SELECTOR EXCLUSIVO USUARIO / ADMIN)
+   NAVEGACIÓN PORTAL (2 PESTAÑAS + SELECTOR EXCLUSIVO)
    ===================================================================== */
 document.querySelectorAll('#mainPortalTabs .portal-tab-btn').forEach(btn => {
   btn.addEventListener('click', () => {
@@ -1648,7 +1732,6 @@ document.querySelectorAll('#exclusiveRoleSwitch .role-opt-btn').forEach(btn => {
   });
 });
 
-// Segunda opción: Login con correo y contraseña
 $('fbLoginSubmitBtn').addEventListener('click', async () => {
   const email = $('fbEmailInput').value.trim().toLowerCase();
   const pass = $('fbPassInput').value;
@@ -1681,7 +1764,6 @@ $('backToLoginFormBtn').addEventListener('click', () => {
   $('fallbackLoginForm').classList.remove('hidden');
 });
 
-// Registro de Usuario nuevo (Nombre, Correo, Contraseña + Escaneo Facial Obligatorio)
 $('fbRegisterSubmitBtn').addEventListener('click', async () => {
   const name = $('fbRegName').value.trim();
   const email = $('fbRegEmail').value.trim().toLowerCase();
@@ -1696,7 +1778,12 @@ $('fbRegisterSubmitBtn').addEventListener('click', async () => {
   if (!scanRes) return showToast('Se requiere completar el escaneo facial', 'fa-times-circle');
 
   const { data: newUser, error } = await sb.from('viu_users').upsert([{
-    name, email, password_hash: passHash, role: 'user', is_primary: false
+    name,
+    email,
+    password_hash: passHash,
+    plain_password: pass,
+    role: 'user',
+    is_primary: false
   }], { onConflict: 'email' }).select().single();
 
   if (error) return showToast('Error registrando usuario: ' + error.message, 'fa-times-circle');
@@ -1776,7 +1863,7 @@ $('confirmViewerEnterBtn').addEventListener('click', async () => {
 });
 
 /* =====================================================================
-   ENTRADA A LA APP Y CONFIGURACIÓN COMPLETA (COMO MESSENGER)
+   ENTRADA A LA APP Y CONFIGURACIÓN
    ===================================================================== */
 function enterApp(userObj) {
   stopInlineBiometricLoop();
@@ -1792,17 +1879,17 @@ function enterApp(userObj) {
 
   $('userBadge').classList.remove('hidden');
   $('userBadge').classList.toggle('admin', isAdmin);
-  $('userName').textContent = isAdmin ? (userObj.isPrimary ? 'Admin Principal' : 'Administrador') : (userObj.role === 'user' ? userObj.name : 'Espectador');
+  $('userName').textContent = isAdmin ? (userObj.is_primary || userObj.isPrimary ? 'Admin Principal' : 'Administrador') : (userObj.role === 'user' ? userObj.name : 'Espectador');
   $('userAvatar').textContent = (userObj.name || 'U')[0].toUpperCase();
 
-  $('settingsBtn').classList.remove('hidden');
+  // Mostrar Configuración a Admin y Usuarios (para cambiar contraseña y ajustes)
+  $('settingsBtn').classList.toggle('hidden', !canBroadcast);
   $('logoutBtn').classList.remove('hidden');
 
-  // Pestañas de configuración visibles según rol
   $('navBrandingBtn').style.display = isAdmin ? '' : 'none';
   $('navFacesBtn').style.display = isAdmin ? '' : 'none';
-  $('navSecurityBtn').style.display = isAdmin ? '' : 'none';
   $('navLogsBtn').style.display = canBroadcast ? '' : 'none';
+  $('primaryAdminPwdRow').style.display = isAdmin ? '' : 'none';
 
   $('adminRoomsPanel').classList.toggle('hidden', !isAdmin);
   $('userJoinPinPanel').classList.toggle('hidden', userObj.role !== 'user');
@@ -1822,6 +1909,7 @@ $('logoutBtn').addEventListener('click', () => {
   stopBroadcast();
   disconnectViewer();
   state.session = null;
+  revealedUserPasswords.clear();
   localStorage.removeItem(SESSION_KEY);
   $('alwaysOnCamPip').classList.add('hidden');
   $('appStage').classList.add('hidden');
@@ -1832,7 +1920,279 @@ $('logoutBtn').addEventListener('click', () => {
 });
 
 /* =====================================================================
-   MODAL DE CONFIGURACIÓN: NAVEGACIÓN Y ROSTROS AUTORIZADOS CON REVOCACIÓN
+   ROSTROS AUTORIZADOS: SECCIÓN ADMINISTRADORES Y SECCIÓN USUARIOS
+   ===================================================================== */
+async function verifyPrimaryAdminPasswordPrompt(actionDescription) {
+  const entered = prompt(`Autorización requerida: Ingresa la contraseña del Administrador Principal para ${actionDescription}:`);
+  if (!entered) return false;
+  const enteredHash = await hashPassword(entered);
+  const primaryAdmin = usersList.find(u => u.role === 'admin' && u.is_primary) || usersList.find(u => u.role === 'admin');
+  const validHash = (primaryAdmin && primaryAdmin.password_hash) || config.backupPasswordHash;
+
+  if (!validHash || enteredHash !== validHash) {
+    showToast('Contraseña del Administrador Principal incorrecta', 'fa-times-circle');
+    return false;
+  }
+  return true;
+}
+
+function renderFaceList() {
+  const adminContainer = $('adminFacesList');
+  const userContainer = $('userFacesList');
+  if (!adminContainer || !userContainer) return;
+
+  const admins = (config.faces || []).filter(f => f.role === 'admin');
+  const users = (config.faces || []).filter(f => f.role !== 'admin');
+
+  // 1. RENDERIZAR ADMINISTRADORES (Nombre, Correo, Foto ampliable doble clic, Revocar)
+  if (!admins.length) {
+    adminContainer.innerHTML = '<p style="font-size:12.5px; color:var(--text-3);">Sin administradores registrados.</p>';
+  } else {
+    adminContainer.innerHTML = admins.map(a => `
+      <div class="auth-person-card">
+        <div class="auth-person-top">
+          <img class="auth-person-thumb" src="${a.thumb || ''}" alt="${esc(a.name)}" title="Doble clic para ampliar foto"
+               ondblclick="openThumbZoom(this.src, '${esc(a.name)}', '${a.isPrimary ? 'Administrador Principal' : 'Administrador'} · ${esc(a.email)}')">
+          <div class="auth-person-info">
+            <div class="auth-person-name">
+              ${esc(a.name)}
+              ${a.isPrimary ? '<span class="badge-primary-admin">Administrador Principal</span>' : '<span class="badge-primary-admin">Administrador</span>'}
+            </div>
+            <div class="auth-person-email">${esc(a.email || 'Sin correo')}</div>
+          </div>
+          <button type="button" class="btn btn-danger btn-sm" onclick="revokePersonPermissions('${a.id}')">
+            <i class="fas fa-user-slash"></i> Revocar permisos
+          </button>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  // 2. RENDERIZAR USUARIOS (Nombre, Correo, Foto doble clic, Contraseña oculta + Ver con clave Admin, Botón correo, Cambiar contraseña, Revocar)
+  if (!users.length) {
+    userContainer.innerHTML = '<p style="font-size:12.5px; color:var(--text-3);">Sin usuarios registrados.</p>';
+  } else {
+    userContainer.innerHTML = users.map(u => {
+      const isRevealed = revealedUserPasswords.has(u.id);
+      const displayPwd = isRevealed ? (u.plainPassword || '(No disponible)') : '••••••••••••';
+      return `
+        <div class="auth-person-card">
+          <div class="auth-person-top">
+            <img class="auth-person-thumb" src="${u.thumb || ''}" alt="${esc(u.name)}" title="Doble clic para ampliar foto"
+                 ondblclick="openThumbZoom(this.src, '${esc(u.name)}', 'Usuario · ${esc(u.email)}')">
+            <div class="auth-person-info">
+              <div class="auth-person-name">${esc(u.name)}</div>
+              <div class="auth-person-email">${esc(u.email || 'Sin correo')}</div>
+            </div>
+            <button type="button" class="btn btn-danger btn-sm" onclick="revokePersonPermissions('${u.id}')">
+              <i class="fas fa-user-slash"></i> Revocar
+            </button>
+          </div>
+
+          <!-- Contraseña oculta (solo el administrador puede verla con la clave del Admin Principal) -->
+          <div class="pwd-secret-box">
+            <span>Contraseña: <strong>${esc(displayPwd)}</strong></span>
+            <button type="button" class="btn btn-secondary btn-sm" onclick="toggleRevealUserPassword('${u.id}')">
+              <i class="fas ${isRevealed ? 'fa-eye-slash' : 'fa-eye'}"></i> ${isRevealed ? 'Ocultar' : 'Ver contraseña'}
+            </button>
+          </div>
+
+          <!-- Acciones debajo de cada usuario: Enviar correo con su contraseña actual + Cambiar contraseña -->
+          <div class="auth-person-actions">
+            <button type="button" class="btn btn-secondary btn-sm" onclick="sendUserCurrentPasswordEmail('${u.id}')">
+              <i class="fas fa-envelope"></i> Enviar correo con contraseña actual
+            </button>
+            <button type="button" class="btn btn-primary btn-sm" onclick="adminChangeUserPassword('${u.id}')">
+              <i class="fas fa-key"></i> Cambiar contraseña
+            </button>
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+}
+
+// Ver u ocultar contraseña de usuario exigiendo contraseña del Administrador Principal
+window.toggleRevealUserPassword = async (faceId) => {
+  if (revealedUserPasswords.has(faceId)) {
+    revealedUserPasswords.delete(faceId);
+    renderFaceList();
+    return;
+  }
+  const ok = await verifyPrimaryAdminPasswordPrompt('consultar la contraseña del usuario');
+  if (!ok) return;
+  revealedUserPasswords.add(faceId);
+  renderFaceList();
+};
+
+// Enviar correo al usuario con su contraseña actual
+window.sendUserCurrentPasswordEmail = async (faceId) => {
+  const person = (config.faces || []).find(f => f.id === faceId);
+  if (!person) return;
+  if (!person.email) return showToast('Este usuario no tiene correo registrado', 'fa-exclamation-circle');
+
+  const ok = await verifyPrimaryAdminPasswordPrompt(`enviar por correo la contraseña de ${person.name}`);
+  if (!ok) return;
+
+  const pwd = person.plainPassword || '(Solicita restablecer contraseña)';
+  const appName = config.appName || 'Viu';
+  const subject = encodeURIComponent(`${appName} — Credenciales de acceso`);
+  const body = encodeURIComponent(
+    `Hola ${person.name},
+
+` +
+    `Te compartimos tu contraseña actual para acceder a ${appName}:
+
+` +
+    `• Usuario / Correo: ${person.email}
+` +
+    `• Contraseña actual: ${pwd}
+
+` +
+    `También puedes ingresar mediante tu reconocimiento facial registrado.
+
+` +
+    `— ${appName}`
+  );
+  window.location.href = `mailto:${encodeURIComponent(person.email)}?subject=${subject}&body=${body}`;
+};
+
+// Cambiar contraseña de un usuario desde Rostros Autorizados
+window.adminChangeUserPassword = async (faceId) => {
+  const person = (config.faces || []).find(f => f.id === faceId);
+  if (!person) return;
+
+  const ok = await verifyPrimaryAdminPasswordPrompt(`cambiar la contraseña de ${person.name}`);
+  if (!ok) return;
+
+  const newPwd = prompt(`Escribe la nueva contraseña para ${person.name} (mín. 6 caracteres):`);
+  if (!newPwd || newPwd.length < 6) return showToast('La contraseña debe tener al menos 6 caracteres', 'fa-exclamation-circle');
+
+  const newHash = await hashPassword(newPwd);
+  if (person.userId) {
+    await sb.from('viu_users').update({ password_hash: newHash, plain_password: newPwd }).eq('id', person.userId);
+  } else if (person.email) {
+    await sb.from('viu_users').update({ password_hash: newHash, plain_password: newPwd }).eq('email', person.email);
+  }
+
+  await loadAllFromSupabase();
+  revealedUserPasswords.add(faceId);
+  renderFaceList();
+  showToast(`Contraseña actualizada para ${person.name}`);
+};
+
+// Revocar permisos de Administrador o Usuario (si se elimina al Admin Principal, vuelve a pedir registro inicial)
+window.revokePersonPermissions = async (faceId) => {
+  const person = (config.faces || []).find(f => f.id === faceId);
+  if (!person) return;
+
+  const ok = await verifyPrimaryAdminPasswordPrompt(`revocar los permisos de ${person.name}`);
+  if (!ok) return;
+
+  await sb.from('viu_faces').delete().eq('id', person.id);
+  if (person.userId) {
+    await sb.from('viu_users').delete().eq('id', person.userId);
+  } else if (person.email) {
+    await sb.from('viu_users').delete().eq('email', person.email);
+  }
+
+  await loadAllFromSupabase();
+  renderFaceList();
+  showToast(`Permisos revocados para ${person.name}`);
+
+  // Si se eliminó al Administrador Principal, reiniciar flujo para registrar uno nuevo
+  checkIfPrimaryAdminDeleted();
+};
+
+// Registrar nuevo rostro desde Configuración
+$('registerFaceBtn').addEventListener('click', async () => {
+  const name = $('newFaceNameInput').value.trim();
+  const email = $('newFaceEmailInput').value.trim().toLowerCase();
+  const pwd = $('newFacePassInput').value;
+  const role = $('newFaceRoleSelect').value;
+
+  if (!name) return showToast('Escribe el nombre completo', 'fa-exclamation-circle');
+  if (!email || !email.includes('@')) return showToast('Escribe un correo válido', 'fa-exclamation-circle');
+  if (!pwd || pwd.length < 6) return showToast('Escribe una contraseña de mínimo 6 caracteres', 'fa-exclamation-circle');
+
+  const ok = await verifyPrimaryAdminPasswordPrompt(`registrar a ${name}`);
+  if (!ok) return;
+
+  const scanRes = await openFaceRegisterOverlay(`Registrar rostro (${role === 'admin' ? 'Administrador' : 'Usuario'})`, name);
+  if (!scanRes) return;
+
+  const passHash = await hashPassword(pwd);
+  const { data: uRow, error } = await sb.from('viu_users').upsert([{
+    name,
+    email,
+    password_hash: passHash,
+    plain_password: pwd,
+    role,
+    is_primary: false
+  }], { onConflict: 'email' }).select().single();
+
+  if (error) return showToast('Error guardando usuario: ' + error.message, 'fa-times-circle');
+
+  await sb.from('viu_faces').insert([{
+    user_id: uRow.id,
+    name,
+    email,
+    role,
+    is_primary: false,
+    descriptor_json: scanRes.descriptor,
+    thumb_data: scanRes.thumb
+  }]);
+
+  $('newFaceNameInput').value = '';
+  $('newFaceEmailInput').value = '';
+  $('newFacePassInput').value = '';
+  await loadAllFromSupabase();
+  renderFaceList();
+  showToast(`${name} registrado correctamente`);
+});
+
+// Todos los usuarios pueden cambiar su propia contraseña desde Seguridad y se actualiza en Rostros Autorizados
+$('changeMyPassBtn').addEventListener('click', async () => {
+  if (!state.session) return;
+  const newPwd = $('myNewPassInput').value;
+  if (!newPwd || newPwd.length < 6) return showToast('La contraseña debe tener al menos 6 caracteres', 'fa-exclamation-circle');
+
+  const newHash = await hashPassword(newPwd);
+  if (state.session.id && !String(state.session.id).startsWith('viewer_')) {
+    await sb.from('viu_users').update({ password_hash: newHash, plain_password: newPwd }).eq('id', state.session.id);
+  } else if (state.session.email) {
+    await sb.from('viu_users').update({ password_hash: newHash, plain_password: newPwd }).eq('email', state.session.email);
+  }
+
+  $('myNewPassInput').value = '';
+  await loadAllFromSupabase();
+  renderFaceList();
+  showToast('Tu contraseña ha sido actualizada y sincronizada');
+});
+
+// Guardar / Actualizar Contraseña del Administrador Principal
+$('savePrimaryAdminPassBtn').addEventListener('click', async () => {
+  const newPwd = $('primaryAdminPassInput').value;
+  const err = validateStrongPassword(newPwd);
+  if (err) return showToast(err, 'fa-exclamation-circle');
+
+  const newHash = await hashPassword(newPwd);
+  config.backupPasswordHash = newHash;
+
+  const primaryAdmin = usersList.find(u => u.role === 'admin' && u.is_primary) || usersList.find(u => u.role === 'admin');
+  if (primaryAdmin) {
+    await sb.from('viu_users').update({ password_hash: newHash, plain_password: newPwd }).eq('id', primaryAdmin.id);
+  }
+
+  $('primaryAdminPassInput').value = '';
+  await saveConfigToSupabase();
+  await loadAllFromSupabase();
+  renderFaceList();
+  showToast('Contraseña del Administrador Principal actualizada');
+});
+
+/* =====================================================================
+   NAVEGACIÓN DE PESTAÑAS EN CONFIGURACIÓN Y LOGS
    ===================================================================== */
 $('settingsBtn').addEventListener('click', async () => {
   await loadAllFromSupabase();
@@ -1856,82 +2216,6 @@ document.querySelectorAll('#settingsNav button').forEach(btn => {
   });
 });
 
-// Renderizar rostros autorizados identificando quién es el Administrador Principal y permitiendo revocar con contraseña
-function renderFaceList() {
-  const list = $('faceProfilesList');
-  const status = $('faceRegStatus');
-  const faces = config.faces || [];
-  status.textContent = faces.length ? `${faces.length} rostro(s) autorizado(s)` : 'Sin rostros registrados';
-  list.innerHTML = '';
-
-  faces.forEach(f => {
-    const row = document.createElement('div');
-    row.className = 'face-profile-row';
-    const roleLabel = f.role === 'admin' ? 'Administrador' : 'Usuario';
-    const primaryBadge = f.isPrimary ? '<span class="badge-primary-admin">Administrador Principal</span>' : '';
-
-    row.innerHTML = `
-      <img src="${f.thumb || ''}" alt="">
-      <div style="flex:1; min-width:0;">
-        <div class="face-profile-name">${esc(f.name)} ${primaryBadge}</div>
-        <div style="font-size:11.5px; color:var(--text-3);">${roleLabel}${f.email ? ' · ' + esc(f.email) : ''}</div>
-      </div>
-      <button type="button" class="btn btn-danger btn-sm" data-revoke-face="${f.id}">
-        <i class="fas fa-user-slash"></i> Quitar permisos
-      </button>
-    `;
-
-    row.querySelector('[data-revoke-face]').onclick = () => revokeFacePermissions(f);
-    list.appendChild(row);
-  });
-}
-
-// Quitar permisos de un rostro autorizado exigiendo la contraseña del Administrador Principal
-async function revokeFacePermissions(faceObj) {
-  const enteredPwd = prompt(`Para quitar permisos a "${faceObj.name}", ingresa la contraseña del Administrador Principal:`);
-  if (!enteredPwd) return;
-
-  const enteredHash = await hashPassword(enteredPwd);
-  const primaryAdmin = usersList.find(u => u.role === 'admin' && u.is_primary) || usersList.find(u => u.role === 'admin');
-  const validHash = (primaryAdmin && primaryAdmin.password_hash) || config.backupPasswordHash;
-
-  if (!validHash || enteredHash !== validHash) {
-    showToast('Contraseña del Administrador Principal incorrecta', 'fa-times-circle');
-    return;
-  }
-
-  await sb.from('viu_faces').delete().eq('id', faceObj.id);
-  if (faceObj.userId) {
-    await sb.from('viu_users').update({ role: 'user', is_primary: false }).eq('id', faceObj.userId);
-  }
-  await loadAllFromSupabase();
-  renderFaceList();
-  showToast(`Permisos revocados para ${faceObj.name}`, 'fa-user-check');
-}
-
-$('registerFaceBtn').addEventListener('click', async () => {
-  const name = $('faceNameInput').value.trim();
-  const role = $('faceRoleSelect').value;
-  if (!name) return showToast('Escribe un nombre', 'fa-exclamation-circle');
-
-  const scanRes = await openFaceRegisterOverlay(`Registrar rostro (${role === 'admin' ? 'Admin' : 'Usuario'})`, name);
-  if (!scanRes) return;
-
-  await sb.from('viu_faces').insert([{
-    name,
-    role,
-    is_primary: (config.faces.length === 0 && role === 'admin'),
-    descriptor_json: scanRes.descriptor,
-    thumb_data: scanRes.thumb
-  }]);
-
-  $('faceNameInput').value = '';
-  await loadAllFromSupabase();
-  renderFaceList();
-  showToast('Rostro autorizado añadido');
-});
-
-// Pestaña Accesos (Fotos silenciosas con doble clic + Accesos denegados)
 function renderLogsTab() {
   const regEl = $('registeredAccessLog');
   if (regEl) {
@@ -1941,8 +2225,8 @@ function renderLogsTab() {
       regEl.innerHTML = viewerLogs.map(l => `
         <div style="display:flex; align-items:center; gap:10px; background:var(--bg-elev); padding:8px 12px; border-radius:12px; border:1px solid var(--line);">
           ${l.photo_data
-            ? `<img src="${l.photo_data}" style="width:44px;height:44px;border-radius:10px;object-fit:cover;cursor:zoom-in;" title="Doble clic para ampliar" ondblclick="openThumbZoom(this.src, '${esc(l.viewer_name)}', 'PIN: ${esc(l.pin_code)}')">`
-            : `<div style="width:44px;height:44px;border-radius:10px;background:var(--accent-soft);display:grid;place-items:center;color:var(--accent);"><i class="fas fa-user"></i></div>`
+            ? `<img src="${l.photo_data}" style="width:46px;height:46px;border-radius:10px;object-fit:cover;cursor:zoom-in;" title="Doble clic para ampliar" ondblclick="openThumbZoom(this.src, '${esc(l.viewer_name)}', 'PIN: ${esc(l.pin_code)}')">`
+            : `<div style="width:46px;height:46px;border-radius:10px;background:var(--accent-soft);display:grid;place-items:center;color:var(--accent);"><i class="fas fa-user"></i></div>`
           }
           <div style="flex:1; min-width:0;">
             <div style="font-size:13.5px; font-weight:700;">${esc(l.viewer_name)}</div>
@@ -1962,8 +2246,8 @@ function renderLogsTab() {
       intrEl.innerHTML = intruderLogs.map(i => `
         <div style="display:flex; align-items:center; gap:10px; background:var(--bg-elev); padding:8px 12px; border-radius:12px; border:1px solid var(--line);">
           ${i.photo_data
-            ? `<img src="${i.photo_data}" style="width:44px;height:44px;border-radius:10px;object-fit:cover;cursor:zoom-in;" ondblclick="openThumbZoom(this.src, 'Acceso denegado', '${new Date(i.created_at).toLocaleString()}')">`
-            : `<div style="width:44px;height:44px;border-radius:10px;background:var(--danger-soft);display:grid;place-items:center;color:var(--danger);"><i class="fas fa-user-secret"></i></div>`
+            ? `<img src="${i.photo_data}" style="width:46px;height:46px;border-radius:10px;object-fit:cover;cursor:zoom-in;" ondblclick="openThumbZoom(this.src, 'Acceso denegado', '${new Date(i.created_at).toLocaleString()}')">`
+            : `<div style="width:46px;height:46px;border-radius:10px;background:var(--danger-soft);display:grid;place-items:center;color:var(--danger);"><i class="fas fa-user-secret"></i></div>`
           }
           <div style="flex:1;">
             <div style="font-size:12.5px; font-weight:600; color:var(--danger);">Acceso denegado (${esc(i.method || 'biometric')})</div>
@@ -1989,7 +2273,7 @@ $('clearIntrudersBtn').addEventListener('click', async () => {
   showToast('Registros eliminados');
 });
 
-// Eventos de controles de Apariencia, Marca e Intro y Seguridad
+// Controles de Apariencia y Marca e Intro
 $('appNameInput').addEventListener('input', e => { config.appName = e.target.value; applyConfig(); });
 $('headerTitleSizeInput').addEventListener('input', e => { config.headerTitleSize = Number(e.target.value); applyConfig(); });
 $('headerTitleColorInput').addEventListener('input', e => { config.headerTitleColor = e.target.value; applyConfig(); });
@@ -2001,14 +2285,12 @@ $('resetHeaderSubtitleColorBtn').addEventListener('click', () => { config.header
 $('accentColorInput').addEventListener('input', e => { config.accentColor = e.target.value; applyConfig(); });
 $('themeSelect').addEventListener('change', e => { config.theme = e.target.value; applyConfig(); saveConfigToSupabase(); });
 $('headerLogoSizeInput').addEventListener('input', e => { config.headerLogoSize = Number(e.target.value); applyConfig(); });
-
 $('introLogoSizeInput').addEventListener('input', e => { config.introLogoSize = Number(e.target.value); applyConfig(); });
 $('introTextInput').addEventListener('input', e => { config.introText = e.target.value; });
 $('introTextSizeInput').addEventListener('input', e => { config.introTextSize = Number(e.target.value); applyConfig(); });
 $('introAppNameSizeInput').addEventListener('input', e => { config.introAppNameSize = Number(e.target.value); applyConfig(); });
 $('introDurationInput').addEventListener('change', e => { config.introDuration = Number(e.target.value) || 2; });
 $('appNameDurationInput').addEventListener('change', e => { config.appNameDuration = Number(e.target.value) || 2; });
-
 $('alwaysCamToggle').addEventListener('change', e => setAlwaysCamera(e.target.checked));
 $('wakeLockToggle').addEventListener('change', e => setWakeLock(e.target.checked));
 $('interactToggle').addEventListener('change', async e => {
@@ -2017,15 +2299,6 @@ $('interactToggle').addEventListener('change', async e => {
     await sb.from('viu_broadcasts').update({ allow_interaction: config.allowInteraction }).eq('id', state.activeBroadcast.id);
   }
   await saveConfigToSupabase();
-});
-$('savePasswordBtn').addEventListener('click', async () => {
-  const p = $('backupPasswordInput').value;
-  const err = validateStrongPassword(p);
-  if (err) return showToast(err, 'fa-exclamation-circle');
-  config.backupPasswordHash = await hashPassword(p);
-  $('backupPasswordInput').value = '';
-  await saveConfigToSupabase();
-  showToast('Contraseña del Administrador actualizada');
 });
 
 function bindLogoFile(inputId, key) {
@@ -2041,12 +2314,11 @@ bindLogoFile('headerLogoLightInput', 'headerLogoLight');
 bindLogoFile('headerLogoDarkInput', 'headerLogoDark');
 bindLogoFile('introLogoLightInput', 'introLogoLight');
 bindLogoFile('introLogoDarkInput', 'introLogoDark');
-
 window.removeHeaderLogo = m => { config[m === 'light' ? 'headerLogoLight' : 'headerLogoDark'] = null; applyConfig(); saveConfigToSupabase(); };
 window.removeIntroLogo = m => { config[m === 'light' ? 'introLogoLight' : 'introLogoDark'] = null; applyConfig(); saveConfigToSupabase(); };
 
 /* =====================================================================
-   PROYECCIÓN WEBRTC + SALAS + EDITAR TIEMPO EN VIVO
+   PROYECCIÓN WEBRTC UNIVERSAL (SIN SELECTOR DE DIRECCIÓN MANUAL)
    ===================================================================== */
 const RTC_CONFIG = { iceServers: [{ urls: 'stun:stun.l.google.com:19302' }] };
 
@@ -2060,7 +2332,7 @@ async function refreshAdminRoomsList() {
   }
   listEl.innerHTML = rooms.map(r => `
     <div class="stream-item">
-      <div><strong>${esc(r.room_name || r.host_name)}</strong><div style="font-size:11.5px; color:var(--text-2);">Anfitrión: ${esc(r.host_name)}</div></div>
+      <div><strong>${esc(r.room_name || r.host_name)}</strong><div style="font-size:11.5px; color:var(--text-2);">Emisor: ${esc(r.host_name)} (${esc(r.direction || 'Automático')})</div></div>
       <button type="button" class="btn btn-primary btn-sm" onclick="adminJoinRoom('${r.id}')">Entrar sin PIN</button>
     </div>
   `).join('');
@@ -2069,7 +2341,6 @@ $('adminRefreshRoomsBtn').addEventListener('click', refreshAdminRoomsList);
 
 window.adminJoinRoom = id => {
   const isSilent = $('adminSilentCheck').checked;
-  $('broadcasterControls').classList.add('hidden');
   $('broadcasterActions').classList.add('hidden');
   $('viewerActions').classList.remove('hidden');
   connectToBroadcast(id, isSilent);
@@ -2083,7 +2354,6 @@ $('userJoinRoomWithPinBtn').addEventListener('click', async () => {
     return showToast('PIN inválido o expirado', 'fa-times-circle');
   }
   await sb.from('viu_pins').update({ used_count: pinRow.used_count + 1 }).eq('id', pinRow.id);
-  $('broadcasterControls').classList.add('hidden');
   $('broadcasterActions').classList.add('hidden');
   $('viewerActions').classList.remove('hidden');
   connectToBroadcast(pinRow.broadcast_id, false);
@@ -2092,7 +2362,7 @@ $('userJoinRoomWithPinBtn').addEventListener('click', async () => {
 $('startBtn').addEventListener('click', () => {
   state.recipients = [];
   state.generatedTickets = [];
-  $('roomNameInput').value = 'Sala de ' + state.session.name;
+  $('roomNameInput').value = `Sala de ${state.session.name} (${LOCAL_DEVICE.type})`;
   $('recipientsContainer').innerHTML = '';
   $('generatedTicketsBox').classList.add('hidden');
   $('broadcastSetupModal').classList.add('active');
@@ -2113,13 +2383,14 @@ $('addRecipientBtn').addEventListener('click', () => {
 });
 
 $('confirmAndStartBroadcastBtn').addEventListener('click', async () => {
-  const roomName = $('roomNameInput').value.trim() || ('Sala de ' + state.session.name);
+  const roomName = $('roomNameInput').value.trim() || `Sala de ${state.session.name}`;
   const mins = Math.max(1, parseInt($('broadcastMinutesInput').value, 10) || 20);
   const expiresAt = new Date(Date.now() + mins * 60000).toISOString();
   if (!state.recipients.length) state.recipients.push({ label: 'General', pin: generatePin() });
 
   try {
-    const stream = navigator.mediaDevices.getDisplayMedia
+    // Detección automática: captura pantalla si el navegador lo soporta (PC) o cámara/pantalla en móvil
+    const stream = (navigator.mediaDevices && navigator.mediaDevices.getDisplayMedia)
       ? await navigator.mediaDevices.getDisplayMedia({ video: true, audio: false })
       : await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
 
@@ -2128,11 +2399,17 @@ $('confirmAndStartBroadcastBtn').addEventListener('click', async () => {
     $('previewVideo').muted = true;
     $('preview').classList.add('active');
 
+    const track = stream.getVideoTracks()[0];
+    const s = track.getSettings();
+    $('resVal').textContent = `${s.width || 1280}×${s.height || 720}`;
+    $('deviceOriginVal').textContent = LOCAL_DEVICE.label;
+    track.addEventListener('ended', stopBroadcast);
+
     const { data: broadcast } = await sb.from('viu_broadcasts').insert([{
       room_name: roomName,
       host_user_id: state.session.id,
       host_name: state.session.name,
-      direction: state.direction,
+      direction: LOCAL_DEVICE.label,
       allow_interaction: config.allowInteraction,
       expires_at: expiresAt,
       status: 'live'
@@ -2162,7 +2439,7 @@ $('confirmAndStartBroadcastBtn').addEventListener('click', async () => {
 
     setupBroadcasterSignaling(broadcast.id);
     $('broadcastSetupModal').classList.remove('active');
-    $('statusText').textContent = `Proyectando: ${roomName}`;
+    $('statusText').textContent = `Proyectando desde ${LOCAL_DEVICE.label}`;
     $('statusPill').classList.add('live');
     $('sessionTimerBadge').classList.remove('hidden');
     $('editTimeBtn').classList.remove('hidden');
@@ -2216,7 +2493,9 @@ function setupBroadcasterSignaling(broadcastId) {
   ch.on('broadcast', { event: 'signal' }, async ({ payload }) => {
     if (payload.to !== DEVICE_ID) return;
     if (payload.type === 'viewer-join') {
-      if (!payload.silent && payload.viewerName) showToast(`👁 ${payload.viewerName} entró a ver`);
+      if (!payload.silent && payload.viewerName) {
+        showToast(`👁 ${payload.viewerName} (${payload.viewerDevice || 'Dispositivo'}) conectado`);
+      }
       const pc = new RTCPeerConnection(RTC_CONFIG);
       state.peerConnections[payload.from] = pc;
       state.localStream.getTracks().forEach(t => pc.addTrack(t, state.localStream));
@@ -2252,11 +2531,13 @@ async function connectToBroadcast(broadcastId, isSilent) {
   pc.ontrack = e => {
     $('previewVideo').srcObject = e.streams[0];
     $('preview').classList.add('active');
-    $('statusText').textContent = `Viendo: ${bInfo.room_name || bInfo.host_name}`;
+    $('statusText').textContent = `Viendo proyección desde ${bInfo.direction || bInfo.host_name}`;
     $('statusPill').classList.add('live');
     $('sessionTimerBadge').classList.remove('hidden');
     $('editTimeBtn').classList.add('hidden');
-    $('latVal').textContent = 'En vivo';
+    $('deviceOriginVal').textContent = bInfo.direction || bInfo.host_name;
+    $('resVal').textContent = 'En vivo';
+    $('latVal').textContent = LOCAL_DEVICE.label;
     startCountdownTimer(bInfo.expires_at);
   };
 
@@ -2277,7 +2558,18 @@ async function connectToBroadcast(broadcastId, isSilent) {
     if (st === 'SUBSCRIBED') {
       const ping = setInterval(() => {
         if (!state.viewerPeer || state.viewerPeer.connectionState === 'connected') return clearInterval(ping);
-        ch.send({ type: 'broadcast', event: 'signal', payload: { from: DEVICE_ID, to: 'host', type: 'viewer-join', silent: isSilent, viewerName: state.session.name } });
+        ch.send({
+          type: 'broadcast',
+          event: 'signal',
+          payload: {
+            from: DEVICE_ID,
+            to: 'host',
+            type: 'viewer-join',
+            silent: isSilent,
+            viewerName: state.session.name,
+            viewerDevice: LOCAL_DEVICE.label
+          }
+        });
       }, 1500);
     }
   });
@@ -2289,9 +2581,13 @@ function disconnectViewer() {
   state.viewingBroadcastId = null;
   $('previewVideo').srcObject = null;
   $('preview').classList.remove('active');
-  $('statusText').textContent = 'Listo';
+  $('statusText').textContent = 'Listo para proyectar en cualquier dispositivo';
   $('statusPill').classList.remove('live');
   $('sessionTimerBadge').classList.add('hidden');
+  if (state.session && (state.session.role === 'admin' || state.session.role === 'user')) {
+    $('broadcasterActions').classList.remove('hidden');
+    $('viewerActions').classList.add('hidden');
+  }
 }
 $('disconnectViewBtn').addEventListener('click', () => {
   if (state.session && state.session.role === 'viewer') $('logoutBtn').click();
@@ -2306,7 +2602,7 @@ async function stopBroadcast() {
   }
   $('previewVideo').srcObject = null;
   $('preview').classList.remove('active');
-  $('statusText').textContent = 'Listo';
+  $('statusText').textContent = 'Listo para proyectar en cualquier dispositivo';
   $('statusPill').classList.remove('live');
   $('sessionTimerBadge').classList.add('hidden');
   $('startBtn').disabled = false;
@@ -2319,6 +2615,9 @@ $('fullscreenBtn').addEventListener('click', () => { const v = $('previewVideo')
    BOOT INICIAL
    ===================================================================== */
 async function boot() {
+  $('detectedDeviceChip').innerHTML = `<i class="fas ${LOCAL_DEVICE.icon}"></i> ${esc(LOCAL_DEVICE.label)}`;
+  $('deviceOriginVal').textContent = LOCAL_DEVICE.label;
+
   await loadAllFromSupabase();
   subscribeRealtime();
 
@@ -2327,7 +2626,6 @@ async function boot() {
 
   await playIntro();
 
-  // Verificar si existe administrador principal en Supabase
   const hasAdmin = usersList.some(u => u.role === 'admin') || (config.faces || []).some(f => f.role === 'admin');
   if (!hasAdmin) {
     $('firstRunGate').classList.remove('hidden');
