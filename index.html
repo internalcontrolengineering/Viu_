@@ -859,11 +859,11 @@
             <div class="settings-section hidden" data-panel="security">
               <h3><i class="fas fa-lock"></i> Seguridad</h3>
 
-              <!-- MI CONTRASEÑA (TODOS LOS USUARIOS Y ADMINISTRADORES PUEDEN CAMBIAR SU CONTRASEÑA) -->
-              <div class="settings-row">
+              <!-- SOLO USUARIO: CAMBIAR MI CONTRASEÑA ACTUAL -->
+              <div class="settings-row" id="userChangePwdRow">
                 <div class="label-group">
                   <strong>Cambiar mi contraseña actual</strong>
-                  <span>Actualiza tu propia contraseña y sincronízala en Rostros Autorizados</span>
+                  <span>Configuración propia del usuario: actualiza tu contraseña</span>
                 </div>
                 <div class="control" style="display:flex; gap:6px; flex-wrap:wrap;">
                   <input type="password" id="myNewPassInput" placeholder="Nueva contraseña">
@@ -871,7 +871,7 @@
                 </div>
               </div>
 
-              <!-- CONTRASEÑA DEL ADMINISTRADOR PRINCIPAL (PARA AUTORIZAR CONSULTA DE CLAVES Y REVOCACIONES) -->
+              <!-- SOLO ADMINISTRADOR: CONTRASEÑA DEL ADMINISTRADOR PRINCIPAL -->
               <div class="settings-row" id="primaryAdminPwdRow">
                 <div class="label-group">
                   <strong>Contraseña del Administrador Principal</strong>
@@ -2085,13 +2085,12 @@ async function lookupValidPinRow(rawPin) {
   );
 
   if (candidate) {
-    // Verificar si la sala está viva
     if (candidate.broadcast_id) {
       const { data: bRow } = await sb.from('viu_broadcasts')
         .select('id, status, expires_at')
         .eq('id', candidate.broadcast_id)
         .maybeSingle();
-      if (!bRow || bRow.status === 'ended') {
+      if (bRow && bRow.status === 'ended') {
         return { error: 'La sala asociada a este PIN ya fue cerrada o eliminada' };
       }
     }
@@ -2186,6 +2185,15 @@ function enterApp(userObj) {
   $('navFacesBtn').style.display = isAdmin ? '' : 'none';
   $('navLogsBtn').style.display = canBroadcast ? '' : 'none';
   $('primaryAdminPwdRow').style.display = isAdmin ? '' : 'none';
+  $('userChangePwdRow').style.display = (!isAdmin && userObj.role === 'user') ? '' : 'none';
+  // En configuración para usuario: solo mostrar Seguridad y Accesos
+  if (!isAdmin && userObj.role === 'user') {
+    document.querySelectorAll('#settingsNav button').forEach(b => b.classList.remove('active'));
+    $('navSecurityBtn').classList.add('active');
+    document.querySelectorAll('#settingsPanel [data-panel]').forEach(p => {
+      p.classList.toggle('hidden', p.dataset.panel !== 'security');
+    });
+  }
 
   $('adminRoomsPanel').classList.toggle('hidden', !isAdmin);
   $('userJoinPinPanel').classList.toggle('hidden', userObj.role !== 'user');
@@ -2718,7 +2726,7 @@ $('confirmAndStartBroadcastBtn').addEventListener('click', async () => {
     $('deviceOriginVal').textContent = LOCAL_DEVICE.label;
     track.addEventListener('ended', stopBroadcast);
 
-    const { data: broadcast } = await sb.from('viu_broadcasts').insert([{
+    const { data: broadcast, error: bErr } = await sb.from('viu_broadcasts').insert([{
       room_name: roomName,
       host_user_id: state.session.id,
       host_name: state.session.name,
@@ -2728,9 +2736,13 @@ $('confirmAndStartBroadcastBtn').addEventListener('click', async () => {
       status: 'live'
     }]).select().single();
 
+    if (bErr || !broadcast) {
+      throw new Error('No se pudo crear la sala en Supabase: ' + (bErr ? bErr.message : 'sin respuesta'));
+    }
+
     state.activeBroadcast = broadcast;
     const pinRows = state.recipients.map(r => ({
-      pin: r.pin,
+      pin: String(r.pin).trim(),
       broadcast_id: broadcast.id,
       recipient_name: r.label,
       host_name: state.session.name,
@@ -2739,7 +2751,10 @@ $('confirmAndStartBroadcastBtn').addEventListener('click', async () => {
       used_count: 0,
       revoked: false
     }));
-    await sb.from('viu_pins').insert(pinRows);
+    const { error: pErr } = await sb.from('viu_pins').insert(pinRows);
+    if (pErr) {
+      throw new Error('No se pudo guardar el PIN en Supabase: ' + pErr.message);
+    }
     state.generatedTickets = pinRows;
 
     $('ticketsList').innerHTML = pinRows.map(t => `
