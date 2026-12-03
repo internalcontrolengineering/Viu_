@@ -1176,6 +1176,45 @@ async function dbUpdateUserByIdOrEmail(id, email, updates) {
   return res;
 }
 
+const FACES_BACKUP_KEY = 'viu_faces_backup_v1';
+function saveLocalFacesBackup() {
+  try { localStorage.setItem(FACES_BACKUP_KEY, JSON.stringify(config.faces || [])); } catch {}
+}
+function loadLocalFacesBackup() {
+  try { return JSON.parse(localStorage.getItem(FACES_BACKUP_KEY) || '[]'); } catch { return []; }
+}
+
+async function dbInsertFace(faceRow) {
+  const payload = { ...faceRow };
+  let { data, error } = await sb.from('viu_faces').insert([payload]).select().single();
+  if (error) {
+    // Reintentar con columnas base en caso de esquema parcial
+    const fallback = {
+      user_id: payload.user_id || null,
+      name: payload.name,
+      descriptor_json: payload.descriptor_json
+    };
+    if (payload.email !== undefined) fallback.email = payload.email;
+    if (payload.role !== undefined) fallback.role = payload.role;
+    if (payload.is_primary !== undefined) fallback.is_primary = payload.is_primary;
+    if (payload.thumb_data !== undefined) fallback.thumb_data = payload.thumb_data;
+
+    // Si sigue fallando por columna desconocida, quitar la columna mencionada en el error
+    for (let attempt = 0; attempt < 4 && error; attempt++) {
+      const m = (error.message || '').match(/'([^']+)' column/);
+      if (m && m[1] in fallback) {
+        delete fallback[m[1]];
+        const retry = await sb.from('viu_faces').insert([fallback]).select().single();
+        data = retry.data;
+        error = retry.error;
+      } else {
+        break;
+      }
+    }
+  }
+  return { data, error };
+}
+
 function generatePin() {
   return String(Math.floor(100000 + Math.random() * 900000));
 }
@@ -1201,21 +1240,28 @@ async function loadAllFromSupabase() {
     if (uRows) usersList = uRows;
 
     const { data: fRows } = await sb.from('viu_faces').select('*').order('created_at', { ascending: true });
-    if (fRows) {
-      config.faces = fRows.map(r => {
+    const backupFaces = loadLocalFacesBackup();
+    if (fRows && fRows.length > 0) {
+      config.faces = fRows.map((r, idx) => {
         const linkedUser = usersList.find(u => u.id === r.user_id || (u.email && r.email && u.email.toLowerCase() === r.email.toLowerCase()));
+        const bkp = backupFaces.find(b => (b.email && r.email && b.email.toLowerCase() === r.email.toLowerCase()) || b.name === r.name);
+        const resolvedRole = r.role || (linkedUser && linkedUser.role) || (bkp && bkp.role) || (idx === 0 ? 'admin' : 'user');
+        const resolvedPrimary = typeof r.is_primary === 'boolean' ? r.is_primary : ((linkedUser && linkedUser.is_primary) || (bkp && bkp.isPrimary) || (idx === 0 && resolvedRole === 'admin'));
         return {
           id: r.id,
           userId: r.user_id || (linkedUser && linkedUser.id) || null,
           name: r.name,
-          email: r.email || (linkedUser && linkedUser.email) || '',
-          role: r.role || 'user',
-          isPrimary: !!r.is_primary,
+          email: r.email || (linkedUser && linkedUser.email) || (bkp && bkp.email) || '',
+          role: resolvedRole,
+          isPrimary: !!resolvedPrimary,
           plainPassword: (linkedUser && linkedUser.plain_password) || getLocalPw(r.email || (linkedUser && linkedUser.email) || ''),
-          descriptor: r.descriptor_json,
-          thumb: r.thumb_data || null
+          descriptor: r.descriptor_json || (bkp && bkp.descriptor) || null,
+          thumb: r.thumb_data || (bkp && bkp.thumb) || null
         };
       });
+      saveLocalFacesBackup();
+    } else if (backupFaces.length > 0) {
+      config.faces = backupFaces;
     }
 
     const { data: vLogs } = await sb.from('viu_viewer_logs').select('*').order('created_at', { ascending: false }).limit(40);
@@ -1633,7 +1679,17 @@ function showCredentialsWithoutScanner(reasonText, targetRole) {
   $('fallbackCredentialsBox').classList.remove('hidden');
   $('fallbackLoginForm').classList.remove('hidden');
   $('fallbackRegisterForm').classList.add('hidden');
-  $('switchToRegisterBtn').classList.toggle('hidden', targetRole === 'admin');
+  // Solo los usuarios pueden registrarse aquí; en Administrador queda estrictamente oculto
+  const regBtn = $('switchToRegisterBtn');
+  if (regBtn) {
+    if (targetRole === 'admin') {
+      regBtn.classList.add('hidden');
+      regBtn.style.display = 'none';
+    } else {
+      regBtn.classList.remove('hidden');
+      regBtn.style.display = '';
+    }
+  }
 }
 
 async function startAutomaticInlineBiometricScan(targetRole) {
@@ -1649,37 +1705,45 @@ async function startAutomaticInlineBiometricScan(targetRole) {
   $('fallbackCredentialsBox').classList.add('hidden');
   $('fallbackLoginForm').classList.remove('hidden');
   $('fallbackRegisterForm').classList.add('hidden');
-
-  if (!config.alwaysCamEnabled) {
-    showCredentialsWithoutScanner('Cámara deshabilitada. Ingresa con correo y contraseña.', targetRole);
-    return;
-  }
+  $('switchToRegisterBtn').style.display = targetRole === 'admin' ? 'none' : '';
 
   statusEl.className = 'face-scan-status';
-  statusEl.textContent = 'Iniciando escáner automático…';
+  statusEl.textContent = 'Abriendo cámara y escáner facial…';
 
   try {
     await ensureFaceApi();
-    const cam = await ensureGlobalCamera();
+
+    // Asegurar cámara activa incluso si estaba apagada en preferencias, para el escaneo obligatorio
+    let cam = state.globalCamStream && state.globalCamStream.active ? state.globalCamStream : null;
     if (!cam) {
-      showCredentialsWithoutScanner('No se pudo acceder a la cámara. Ingresa con correo y contraseña.', targetRole);
-      return;
+      try {
+        cam = await navigator.mediaDevices.getUserMedia({
+          video: { width: { ideal: 640 }, height: { ideal: 480 }, facingMode: 'user' },
+          audio: false
+        });
+        if (config.alwaysCamEnabled) {
+          state.globalCamStream = cam;
+          if ($('alwaysOnCamVideo')) $('alwaysOnCamVideo').srcObject = cam;
+        }
+      } catch (camErr) {
+        showCredentialsWithoutScanner('No se pudo acceder a la cámara. Ingresa con correo y contraseña.', targetRole);
+        return;
+      }
     }
 
     videoEl.srcObject = cam;
+    await new Promise(res => {
+      if (videoEl.readyState >= 2) return res();
+      videoEl.onloadedmetadata = () => res();
+    });
     await videoEl.play();
 
-    const candidates = (config.faces || []).filter(f => f.role === targetRole && Array.isArray(f.descriptor) && f.descriptor.length === 128);
-
-    if (!candidates.length) {
-      showCredentialsWithoutScanner(
-        targetRole === 'admin'
-          ? 'No hay rostro de Administrador registrado. Ingresa con correo y contraseña.'
-          : 'No hay rostro de Usuario registrado. Inicia sesión con contraseña o regístrate.',
-        targetRole
-      );
-      return;
+    // Recargar rostros actualizados antes de evaluar
+    if (!(config.faces || []).length) {
+      await loadAllFromSupabase();
     }
+
+    const candidates = (config.faces || []).filter(f => f.role === targetRole && Array.isArray(f.descriptor) && f.descriptor.length === 128);
 
     let seenLeftProfile = false;
     let seenRightProfile = false;
@@ -1690,7 +1754,7 @@ async function startAutomaticInlineBiometricScan(targetRole) {
     let active = true;
 
     statusEl.className = 'face-scan-status warn';
-    statusEl.textContent = 'Gira levemente a izquierda y derecha (o viceversa)…';
+    statusEl.textContent = 'Coloca tu rostro y gira levemente a izquierda y derecha…';
 
     const scanStep = async () => {
       if (!active || $('paneProject').classList.contains('hidden') || state.selectedProjectRole !== targetRole) return;
@@ -1703,16 +1767,17 @@ async function startAutomaticInlineBiometricScan(targetRole) {
         statusEl.className = 'face-scan-status';
         statusEl.textContent = 'Buscando rostro en cámara…';
 
-        if (noFaceStreak >= 24) {
+        // Esperar ~7 segundos (55 ciclos * 130ms) antes de cambiar a usuario/contraseña si no hay rostro
+        if (noFaceStreak >= 55) {
           showCredentialsWithoutScanner(
             targetRole === 'admin'
               ? 'No se detectó un rostro. Ingresa con correo y contraseña de Administrador.'
-              : 'No se detectó un rostro. Ingresa con usuario y contraseña o regístrate.',
+              : 'No se detectó un rostro. Inicia sesión con usuario y contraseña o regístrate.',
             targetRole
           );
           return;
         }
-        inlineScanLoopId = setTimeout(scanStep, 120);
+        inlineScanLoopId = setTimeout(scanStep, 130);
         return;
       }
 
@@ -1735,13 +1800,13 @@ async function startAutomaticInlineBiometricScan(targetRole) {
           frameEl.classList.remove('ok', 'deny');
           statusEl.className = 'face-scan-status warn';
           if (seenLeftProfile && !seenRightProfile) {
-            statusEl.textContent = `Perfil izquierdo listo (${best.profile.name}) · gira hacia la derecha`;
+            statusEl.textContent = `Perfil izquierdo listo (${best.profile.name}) · ahora gira hacia la derecha`;
           } else if (!seenLeftProfile && seenRightProfile) {
-            statusEl.textContent = `Perfil derecho listo (${best.profile.name}) · gira hacia la izquierda`;
+            statusEl.textContent = `Perfil derecho listo (${best.profile.name}) · ahora gira hacia la izquierda`;
           } else {
-            statusEl.textContent = `Rostro detectado (${best.profile.name}) · gira izq. y der.`;
+            statusEl.textContent = `Rostro detectado (${best.profile.name}) · gira izq. y der. (cualquier orden)`;
           }
-          inlineScanLoopId = setTimeout(scanStep, 110);
+          inlineScanLoopId = setTimeout(scanStep, 120);
           return;
         }
 
@@ -1770,7 +1835,8 @@ async function startAutomaticInlineBiometricScan(targetRole) {
         failStreak++;
         drawFaceBoxOnCanvas(canvasEl, videoEl, det.box, '#ff9f0a', 'Rostro detectado');
 
-        if (failStreak >= 7) {
+        // Dar margen suficiente (~22 detecciones) mientras el usuario acomoda el ángulo antes de denegar
+        if (failStreak >= 22) {
           frameEl.classList.add('deny');
           frameEl.classList.remove('ok');
           if (!intruderCaptured) {
@@ -1782,7 +1848,7 @@ async function startAutomaticInlineBiometricScan(targetRole) {
           }
           showCredentialsWithoutScanner(
             targetRole === 'admin'
-              ? 'Rostro no reconocido como Administrador. Ingresa correo y contraseña.'
+              ? 'Rostro de Administrador no reconocido. Ingresa correo y contraseña.'
               : 'Rostro no reconocido. Ingresa con usuario y contraseña o regístrate.',
             targetRole
           );
@@ -1790,11 +1856,11 @@ async function startAutomaticInlineBiometricScan(targetRole) {
           return;
         } else {
           statusEl.className = 'face-scan-status warn';
-          statusEl.textContent = 'Analizando rostro… gira izq. y der.';
+          statusEl.textContent = 'Analizando rostro… gira levemente a izq. y der.';
         }
       }
 
-      inlineScanLoopId = setTimeout(scanStep, 120);
+      inlineScanLoopId = setTimeout(scanStep, 130);
     };
 
     scanStep();
@@ -1831,7 +1897,7 @@ $('firstAdminRegisterBtn').addEventListener('click', async () => {
 
   if (error) return showToast('Error en Supabase: ' + error.message, 'fa-times-circle');
 
-  await sb.from('viu_faces').insert([{
+  const faceInsertRes = await dbInsertFace({
     user_id: newAdmin.id,
     name,
     email,
@@ -1839,15 +1905,33 @@ $('firstAdminRegisterBtn').addEventListener('click', async () => {
     is_primary: true,
     descriptor_json: scanRes.descriptor,
     thumb_data: scanRes.thumb
-  }]);
+  });
+  if (faceInsertRes && faceInsertRes.error) {
+    console.warn('Error insertando rostro admin en Supabase:', faceInsertRes.error);
+  }
 
+  // Asegurar presencia inmediata en memoria y respaldo local
+  const localFaceObj = {
+    id: (faceInsertRes && faceInsertRes.data && faceInsertRes.data.id) || ('local_admin_' + Date.now()),
+    userId: newAdmin.id,
+    name,
+    email,
+    role: 'admin',
+    isPrimary: true,
+    plainPassword: pass,
+    descriptor: scanRes.descriptor,
+    thumb: scanRes.thumb
+  };
+  config.faces = [localFaceObj, ...(config.faces || []).filter(f => f.email !== email)];
   config.backupPasswordHash = passHash;
+  saveLocalFacesBackup();
   await saveConfigToSupabase();
   await loadAllFromSupabase();
+  renderFaceList();
 
   $('firstRunGate').classList.add('hidden');
   enterApp(newAdmin);
-  showToast('Administrador Principal registrado con éxito');
+  showToast('Administrador Principal registrado en Rostros Autorizados');
 });
 
 /* =====================================================================
@@ -1934,7 +2018,7 @@ $('fbRegisterSubmitBtn').addEventListener('click', async () => {
 
   if (error) return showToast('Error registrando usuario: ' + error.message, 'fa-times-circle');
 
-  await sb.from('viu_faces').insert([{
+  const fRes = await dbInsertFace({
     user_id: newUser.id,
     name,
     email,
@@ -1942,11 +2026,27 @@ $('fbRegisterSubmitBtn').addEventListener('click', async () => {
     is_primary: false,
     descriptor_json: scanRes.descriptor,
     thumb_data: scanRes.thumb
-  }]);
+  });
 
+  config.faces = [
+    ...(config.faces || []).filter(f => f.email !== email),
+    {
+      id: (fRes && fRes.data && fRes.data.id) || ('local_user_' + Date.now()),
+      userId: newUser.id,
+      name,
+      email,
+      role: 'user',
+      isPrimary: false,
+      plainPassword: pass,
+      descriptor: scanRes.descriptor,
+      thumb: scanRes.thumb
+    }
+  ];
+  saveLocalFacesBackup();
   await loadAllFromSupabase();
+  renderFaceList();
   enterApp(newUser);
-  showToast('Usuario registrado con rostro y contraseña');
+  showToast('Usuario registrado en Rostros Autorizados');
 });
 
 /* =====================================================================
@@ -2232,6 +2332,8 @@ window.revokePersonPermissions = async (faceId) => {
   if (!ok) return;
 
   await sb.from('viu_faces').delete().eq('id', person.id);
+  config.faces = (config.faces || []).filter(f => f.id !== person.id);
+  saveLocalFacesBackup();
   if (person.userId) {
     await sb.from('viu_users').delete().eq('id', person.userId);
   } else if (person.email) {
@@ -2275,7 +2377,7 @@ $('registerFaceBtn').addEventListener('click', async () => {
 
   if (error) return showToast('Error guardando usuario: ' + error.message, 'fa-times-circle');
 
-  await sb.from('viu_faces').insert([{
+  const fIns = await dbInsertFace({
     user_id: uRow.id,
     name,
     email,
@@ -2283,7 +2385,22 @@ $('registerFaceBtn').addEventListener('click', async () => {
     is_primary: false,
     descriptor_json: scanRes.descriptor,
     thumb_data: scanRes.thumb
-  }]);
+  });
+  config.faces = [
+    ...(config.faces || []).filter(f => f.email !== email),
+    {
+      id: (fIns && fIns.data && fIns.data.id) || ('local_face_' + Date.now()),
+      userId: uRow.id,
+      name,
+      email,
+      role,
+      isPrimary: false,
+      plainPassword: pwd,
+      descriptor: scanRes.descriptor,
+      thumb: scanRes.thumb
+    }
+  ];
+  saveLocalFacesBackup();
 
   $('newFaceNameInput').value = '';
   $('newFaceEmailInput').value = '';
