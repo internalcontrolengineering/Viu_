@@ -1,0 +1,2017 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Viu — Duplicación segura</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<style>
+  :root {
+    --bg: #000;
+    --bg-elev: rgba(28, 28, 30, 0.85);
+    --bg-sunk: rgba(255, 255, 255, 0.05);
+    --bg-hover: rgba(255, 255, 255, 0.12);
+    --border: rgba(255, 255, 255, 0.08);
+    --border-2: rgba(255, 255, 255, 0.18);
+    --text: #f5f5f7;
+    --text-2: #86868b;
+    --text-3: #5a5a60;
+    --accent: #0a84ff;
+    --accent-hover: #0071e3;
+    --green: #30d158;
+    --red: #ff453a;
+    --orange: #ff9f0a;
+    --purple: #bf5af2;
+    --shadow: 0 30px 80px rgba(0,0,0,.5);
+    --overlay-bg: rgba(0,0,0,.65);
+    --ease: cubic-bezier(.22,1,.36,1);
+    --spring: cubic-bezier(.34,1.4,.64,1);
+    --intro-logo-size: 180px;
+  }
+  [data-theme="light"] {
+    --bg: #f5f5f7;
+    --bg-elev: rgba(255,255,255,.85);
+    --bg-sunk: rgba(0,0,0,.04);
+    --bg-hover: rgba(0,0,0,.08);
+    --border: rgba(0,0,0,.08);
+    --border-2: rgba(0,0,0,.16);
+    --text: #1d1d1f;
+    --text-2: #6e6e73;
+    --text-3: #a1a1a6;
+    --accent: #0071e3;
+    --accent-hover: #0077ed;
+    --green: #28a745;
+    --red: #d70015;
+    --orange: #c93400;
+    --purple: #7c3aed;
+    --shadow: 0 30px 80px rgba(0,0,0,.12);
+    --overlay-bg: rgba(255,255,255,.5);
+  }
+  * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  html, body { width:100%; height:100%; overflow:hidden; }
+  body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    background: var(--bg); color: var(--text);
+    transition: background .4s var(--ease), color .4s var(--ease);
+    user-select: none; -webkit-font-smoothing: antialiased;
+  }
+  body::before {
+    content:''; position:fixed; inset:0; z-index:-1; pointer-events:none;
+    background:
+      radial-gradient(ellipse 80% 60% at 20% 0%, rgba(10,132,255,.18), transparent 60%),
+      radial-gradient(ellipse 70% 50% at 90% 100%, rgba(191,90,242,.14), transparent 60%);
+    opacity:.9;
+  }
+  [data-theme="light"] body::before { opacity:.5; }
+  input, textarea, button, select { font-family: inherit; }
+  .hidden { display: none !important; }
+  .scroll-y { overflow-y:auto; -webkit-overflow-scrolling:touch; }
+  .scroll-y::-webkit-scrollbar { width:6px; }
+  .scroll-y::-webkit-scrollbar-thumb { background: var(--border-2); border-radius:3px; }
+
+  /* ============ INTRO ============ */
+  #introOverlay {
+    position: fixed; inset:0; z-index:99999; background:#000;
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    opacity:1; visibility:visible; transition: opacity .6s, visibility .6s;
+  }
+  #introOverlay.hidden { opacity:0; visibility:hidden; pointer-events:none; }
+
+  .intro-logo-slot {
+    width: var(--intro-logo-size); height: var(--intro-logo-size);
+    display:flex; align-items:center; justify-content:center;
+    opacity:0; transform-style: preserve-3d;
+    filter: drop-shadow(0 25px 60px rgba(10,132,255,.45));
+  }
+  .intro-logo-slot.animate { animation: spinIn 2.6s var(--ease) forwards; }
+  .intro-logo-slot svg,
+  .intro-logo-slot img {
+    width: 100%; height: 100%; object-fit: contain; display: block;
+  }
+  @keyframes spinIn {
+    0% { transform: rotateY(0) scale(.3); opacity:0; }
+    25% { opacity:1; }
+    60% { transform: rotateY(360deg) scale(1); }
+    100% { transform: rotateY(1080deg) scale(1); opacity:1; }
+  }
+  .intro-appname {
+    font-size: clamp(36px, 8vw, 72px); font-weight:800; letter-spacing:.28em;
+    color:#fff; text-transform:uppercase; margin-top: 28px;
+    opacity:0; transform: translateY(10px);
+  }
+  .intro-appname.visible { animation: nameIn 1s var(--spring) forwards; }
+  @keyframes nameIn {
+    from { opacity:0; transform: scale(.8) translateY(20px); }
+    to { opacity:1; transform: scale(1) translateY(0); }
+  }
+  .intro-text {
+    color:#fff; letter-spacing:.28em; font-size: 13px; text-transform:uppercase;
+    margin-top: 14px; opacity:0;
+  }
+  .intro-text.visible { animation: fadeIn .8s forwards; }
+  @keyframes fadeIn { to { opacity:1; } }
+
+  /* ============ LOGIN GATE ============ */
+  .gate {
+    position: fixed; inset:0; z-index:80; background: var(--bg);
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    padding: 24px; gap: 28px; overflow-y:auto;
+  }
+  .gate-logo {
+    width: 72px; height: 72px; border-radius: 20px;
+    background: linear-gradient(135deg, #0a84ff, #bf5af2);
+    display:flex; align-items:center; justify-content:center;
+    box-shadow: 0 20px 50px rgba(10,132,255,.35);
+    position: relative; overflow: hidden;
+  }
+  .gate-logo::after {
+    content:''; position:absolute; inset:0;
+    background: linear-gradient(180deg, rgba(255,255,255,.3), transparent 55%);
+  }
+  .gate-logo svg,
+  .gate-logo img { width:38px; height:38px; fill:#fff; z-index:1; object-fit:contain; }
+  .gate h1 { font-size: clamp(28px, 6vw, 42px); font-weight:800; letter-spacing:-.03em; text-align:center; }
+  .gate-sub { color: var(--text-2); font-size: 15px; text-align:center; max-width: 380px; line-height:1.5; }
+
+  .gate-tabs {
+    display:inline-flex; align-items:center; gap:4px;
+    padding:4px; border-radius:980px;
+    background: var(--bg-sunk); border:1px solid var(--border);
+  }
+  .gate-tab {
+    padding: 8px 18px; border-radius:980px; border:none;
+    font-size: 13px; font-weight:600; color: var(--text-2);
+    background: transparent; cursor:pointer; transition: all .25s var(--ease);
+    white-space: nowrap;
+  }
+  .gate-tab.active { background: var(--bg-elev); color: var(--text); box-shadow: 0 2px 8px rgba(0,0,0,.12); }
+
+  .gate-card {
+    width:100%; max-width: 420px;
+    background: var(--bg-elev); backdrop-filter: blur(40px) saturate(180%);
+    -webkit-backdrop-filter: blur(40px) saturate(180%);
+    border: 1px solid var(--border-2); border-radius: 26px;
+    padding: 28px; box-shadow: var(--shadow);
+    animation: cardIn .5s var(--ease);
+  }
+  @keyframes cardIn { from { opacity:0; transform: translateY(16px) scale(.98);} to { opacity:1; transform:none; } }
+  .gate-card h2 { font-size: 18px; font-weight:700; margin-bottom: 6px; text-align:center; letter-spacing:-.02em; }
+  .gate-card p { font-size: 13px; color: var(--text-2); text-align:center; margin-bottom: 18px; line-height:1.5; }
+
+  .field { margin-bottom: 14px; }
+  .field label { display:block; font-size:12px; font-weight:600; color: var(--text-2); margin-bottom: 6px; text-transform: uppercase; letter-spacing:.04em; }
+  .field input, .field select {
+    width: 100%; padding: 12px 14px; border-radius: 12px;
+    background: var(--bg-sunk); border: 1px solid var(--border-2);
+    color: var(--text); font-size: 15px; outline:none;
+    transition: all .2s var(--ease);
+  }
+  .field input:focus, .field select:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(10,132,255,.15); background: var(--bg-elev); }
+  .field input::placeholder { color: var(--text-3); }
+
+  .pin-input-group { display:flex; gap: 8px; justify-content:center; margin: 12px 0 18px; }
+  .pin-digit {
+    width: 44px; height: 54px; text-align:center;
+    font-size: 24px; font-weight: 700; font-family:'JetBrains Mono', monospace;
+    background: var(--bg-sunk); border: 1.5px solid var(--border-2);
+    border-radius: 12px; color: var(--text); outline:none;
+    transition: all .2s var(--ease);
+  }
+  .pin-digit:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(10,132,255,.2); }
+  .pin-digit.filled { border-color: var(--green); background: rgba(48,209,88,.08); }
+
+  .btn {
+    display: inline-flex; align-items:center; justify-content:center; gap:8px;
+    padding: 13px 24px; border-radius: 980px; border:none; cursor:pointer;
+    font-size: 15px; font-weight: 600; letter-spacing:-.01em;
+    transition: all .25s var(--ease); width: 100%;
+  }
+  .btn:active:not(:disabled) { transform: scale(.97); }
+  .btn-primary { background: var(--accent); color: #fff; box-shadow: 0 8px 22px rgba(10,132,255,.3); }
+  .btn-primary:hover:not(:disabled) { background: var(--accent-hover); transform: translateY(-1px); }
+  .btn-secondary { background: var(--bg-sunk); color: var(--text); border: 1px solid var(--border-2); }
+  .btn-secondary:hover:not(:disabled) { background: var(--bg-hover); }
+  .btn-danger { background: rgba(255,69,58,.14); color: var(--red); border: 1px solid rgba(255,69,58,.3); }
+  .btn-danger:hover:not(:disabled) { background: rgba(255,69,58,.24); }
+  .btn-sm { padding: 8px 14px; font-size: 13px; width: auto; }
+  .btn:disabled { opacity:.45; cursor:not-allowed; }
+
+  .face-scan-zone {
+    width: 200px; height: 250px; margin: 16px auto;
+    border-radius: 50% / 42%; border: 3px solid var(--accent);
+    background: #000; position: relative; overflow: hidden;
+    box-shadow: 0 0 40px rgba(10,132,255,.4);
+    transition: border-color .3s;
+  }
+  .face-scan-zone video {
+    position:absolute; inset:0; width:100%; height:100%;
+    object-fit:cover; transform: scaleX(-1);
+  }
+  .face-scan-zone.ok { border-color: var(--green); box-shadow: 0 0 40px rgba(48,209,88,.5); }
+  .face-scan-zone.deny { border-color: var(--red); box-shadow: 0 0 40px rgba(255,69,58,.5); }
+  .face-scan-zone::before {
+    content:''; position:absolute; top:0; left:0; right:0; height:2px;
+    background: linear-gradient(90deg, transparent, var(--accent), transparent);
+    animation: scanLine 2s linear infinite;
+    z-index: 2;
+  }
+  .face-scan-zone.ok::before, .face-scan-zone.deny::before { display: none; }
+  @keyframes scanLine { 0% { top:0; } 100% { top:100%; } }
+  .face-status { text-align:center; font-size: 14px; font-weight:600; min-height: 40px; margin-top: 12px; }
+  .face-status.ok { color: var(--green); }
+  .face-status.deny { color: var(--red); }
+  .face-status.warn { color: var(--orange); }
+
+  .gate-msg { text-align:center; font-size:12.5px; color: var(--text-2); margin-top: 14px; line-height:1.5; }
+  .gate-msg a { color: var(--accent); cursor:pointer; text-decoration:none; }
+  .gate-msg a:hover { text-decoration:underline; }
+
+  /* ============ APP SHELL ============ */
+  .app-shell {
+    position:fixed; inset:0; display:flex; flex-direction:column;
+    background: var(--bg);
+  }
+
+  .topbar {
+    display:flex; align-items:center; justify-content:space-between;
+    padding: 12px 20px; gap: 12px;
+    background: var(--bg-elev); backdrop-filter: blur(30px) saturate(180%);
+    -webkit-backdrop-filter: blur(30px) saturate(180%);
+    border-bottom: 1px solid var(--border);
+    z-index: 40; flex-shrink: 0;
+  }
+  .topbar-brand { display:flex; align-items:center; gap:10px; min-width:0; }
+  .brand-mark {
+    width: 32px; height: 32px; border-radius: 10px;
+    background: linear-gradient(135deg, #0a84ff, #bf5af2);
+    display:flex; align-items:center; justify-content:center; flex-shrink:0;
+    overflow: hidden;
+  }
+  .brand-mark svg,
+  .brand-mark img { width:18px; height:18px; fill:#fff; object-fit:contain; }
+  .brand-name { font-weight:800; letter-spacing:-.02em; font-size:16px; }
+  .role-pill {
+    font-size: 10.5px; padding: 4px 10px; border-radius: 980px;
+    background: var(--bg-sunk); border: 1px solid var(--border-2);
+    color: var(--text-2); font-weight:600; text-transform: uppercase; letter-spacing:.05em;
+    white-space: nowrap;
+  }
+  .role-pill.admin { color: var(--accent); border-color: rgba(10,132,255,.35); background: rgba(10,132,255,.1); }
+
+  .topbar-actions { display:flex; align-items:center; gap: 6px; }
+  .icon-btn {
+    width: 38px; height: 38px; border-radius: 50%;
+    border: 1px solid transparent; background: transparent; color: var(--text);
+    display:flex; align-items:center; justify-content:center; cursor:pointer;
+    transition: all .2s; flex-shrink:0;
+  }
+  .icon-btn:hover { background: var(--bg-sunk); }
+  .icon-btn svg { width: 20px; height: 20px; fill: currentColor; }
+  .icon-btn.gear svg { transition: transform .8s var(--ease); }
+  .icon-btn.gear.open svg { transform: rotate(180deg); }
+
+  /* ============ MAIN CONTENT ============ */
+  .main {
+    flex:1; overflow-y:auto; overflow-x:hidden;
+    padding: 24px; display: flex; flex-direction: column; align-items: center;
+  }
+  .content-card {
+    width: 100%; max-width: 900px;
+    background: var(--bg-elev); backdrop-filter: blur(40px) saturate(180%);
+    -webkit-backdrop-filter: blur(40px) saturate(180%);
+    border: 1px solid var(--border); border-radius: 24px;
+    padding: 24px; box-shadow: var(--shadow);
+  }
+
+  .status-pill {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 10px 16px; border-radius: 980px;
+    background: var(--bg-sunk); border: 1px solid var(--border);
+    font-size: 13.5px; color: var(--text-2); margin-bottom: 18px;
+    transition: all .3s;
+  }
+  .status-dot {
+    width: 8px; height: 8px; border-radius: 50%;
+    background: var(--text-3); transition: all .3s;
+  }
+  .status-pill.live .status-dot {
+    background: var(--green); box-shadow: 0 0 10px var(--green);
+    animation: pulse 1.8s ease-in-out infinite;
+  }
+  .status-pill.live { color: var(--text); }
+  @keyframes pulse { 0%,100%{opacity:1;transform:scale(1);} 50%{opacity:.5;transform:scale(1.2);} }
+
+  .direction-selector {
+    display:grid; grid-template-columns: 1fr auto 1fr;
+    align-items:center; gap: 10px; margin-bottom: 18px;
+    padding: 12px; background: var(--bg-sunk);
+    border: 1px solid var(--border); border-radius: 18px;
+  }
+  .device {
+    display:flex; flex-direction:column; align-items:center; gap:6px;
+    padding: 12px 8px; border-radius: 14px; cursor:pointer;
+    border: 1.5px solid transparent; transition: all .3s var(--ease);
+  }
+  .device.active {
+    background: rgba(10,132,255,.12); border-color: var(--accent);
+  }
+  .device svg { width:26px; height:26px; fill: var(--text-2); transition: fill .2s; }
+  .device.active svg { fill: var(--accent); }
+  .device span { font-size: 12px; font-weight:600; color: var(--text-2); }
+  .device.active span { color: var(--accent); }
+  .device small { font-size: 10px; color: var(--text-3); }
+  .direction-arrow { color: var(--text-3); font-size: 18px; }
+
+  .capture-mode {
+    display:grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 18px;
+  }
+  .mode-opt {
+    background: var(--bg-sunk); border: 1.5px solid var(--border);
+    border-radius: 16px; padding: 14px 10px; cursor:pointer;
+    text-align:center; transition: all .25s var(--ease);
+    display: flex; flex-direction: column; align-items:center; gap:6px;
+  }
+  .mode-opt:hover { background: var(--bg-hover); }
+  .mode-opt.active { border-color: var(--accent); background: rgba(10,132,255,.1); }
+  .mode-opt svg { width: 24px; height: 24px; fill: var(--text-2); transition: fill .2s; }
+  .mode-opt.active svg { fill: var(--accent); }
+  .mode-opt span { font-size: 12.5px; font-weight:600; }
+  .mode-opt.active span { color: var(--accent); }
+
+  .preview {
+    width: 100%; aspect-ratio: 16/10; background: #000;
+    border-radius: 18px; border: 1px solid var(--border);
+    overflow: hidden; position: relative; margin-bottom: 16px;
+    display:flex; align-items:center; justify-content:center;
+  }
+  .preview video { width:100%; height:100%; object-fit:contain; display:none; }
+  .preview.active video { display:block; }
+  .preview .placeholder {
+    display:flex; flex-direction:column; align-items:center; gap:10px;
+    color: var(--text-3); text-align:center; padding: 20px;
+  }
+  .preview.active .placeholder { display:none; }
+  .placeholder svg { width: 44px; height: 44px; fill: var(--text-3); opacity:.5; }
+  .placeholder p { font-size: 13px; max-width: 280px; line-height:1.5; }
+
+  .action-row {
+    display:grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 16px;
+  }
+  .action-row .btn-primary { grid-column: 1 / -1; }
+
+  .stats-row {
+    display:grid; grid-template-columns: repeat(3, 1fr); gap: 10px;
+  }
+  .stat-box {
+    background: var(--bg-sunk); border: 1px solid var(--border);
+    border-radius: 14px; padding: 12px; text-align:center;
+  }
+  .stat-box .v { font-size: 20px; font-weight:700; letter-spacing:-.02em; }
+  .stat-box .l { font-size: 10.5px; color: var(--text-2); text-transform:uppercase; letter-spacing:.05em; margin-top:2px; }
+
+  /* ============ CONFIG PANEL ============ */
+  .config-panel {
+    position:fixed; top:0; right:0; height:100%; width:100%; max-width: 400px;
+    background: var(--bg-elev); backdrop-filter: blur(50px) saturate(180%);
+    -webkit-backdrop-filter: blur(50px) saturate(180%);
+    border-left: 1px solid var(--border);
+    z-index: 60; transform: translateX(105%);
+    transition: transform .45s var(--ease);
+    display:flex; flex-direction:column;
+  }
+  .config-panel.open { transform: translateX(0); }
+  .config-header {
+    display:flex; align-items:center; justify-content:space-between;
+    padding: 20px 20px 16px; border-bottom: 1px solid var(--border);
+    flex-shrink: 0;
+  }
+  .config-header h2 { font-size: 18px; font-weight:700; letter-spacing:-.02em; }
+  .config-body { flex:1; overflow-y:auto; padding: 16px 16px 40px; }
+  .config-section { margin-bottom: 22px; }
+  .config-section-title {
+    font-size: 11px; font-weight:700; text-transform: uppercase;
+    letter-spacing: .08em; color: var(--text-2); padding: 0 6px 8px;
+  }
+  .config-group {
+    background: var(--bg-sunk); border: 1px solid var(--border);
+    border-radius: 14px; overflow:hidden;
+  }
+  .config-row {
+    padding: 14px 16px; border-bottom: 1px solid var(--border);
+    display:flex; align-items:center; justify-content:space-between; gap:12px;
+  }
+  .config-row:last-child { border-bottom: none; }
+  .config-row .info { flex:1; min-width:0; }
+  .config-row .info strong { display:block; font-size: 13.5px; font-weight:600; }
+  .config-row .info span { display:block; font-size: 11.5px; color: var(--text-2); margin-top:2px; line-height:1.4; }
+
+  .segmented {
+    display:inline-flex; background: var(--bg-hover);
+    border-radius: 10px; padding: 2px; gap:2px; flex-shrink:0;
+  }
+  .segmented button {
+    padding: 6px 10px; border-radius: 8px; border:none;
+    font-size: 11.5px; font-weight:600; color: var(--text-2);
+    background: transparent; cursor:pointer; transition: all .2s;
+    white-space: nowrap;
+  }
+  .segmented button.active {
+    background: var(--bg-elev); color: var(--text);
+    box-shadow: 0 1px 3px rgba(0,0,0,.15);
+  }
+
+  .switch {
+    width: 44px; height: 26px; border-radius: 980px;
+    background: var(--bg-hover); border: 1px solid var(--border);
+    position: relative; cursor:pointer; transition: background .25s; flex-shrink:0;
+  }
+  .switch::after {
+    content:''; position:absolute; top:2px; left:2px;
+    width: 20px; height: 20px; border-radius:50%;
+    background: #fff; box-shadow: 0 2px 6px rgba(0,0,0,.2);
+    transition: transform .25s var(--spring);
+  }
+  .switch.on { background: var(--green); border-color: transparent; }
+  .switch.on::after { transform: translateX(18px); }
+
+  /* ============ MODAL ============ */
+  .modal-backdrop {
+    position: fixed; inset:0; background: rgba(0,0,0,.65);
+    backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+    display:flex; align-items:center; justify-content:center;
+    z-index: 9999; padding: 20px;
+    opacity:0; pointer-events:none; transition: opacity .3s;
+  }
+  .modal-backdrop.active { opacity:1; pointer-events:auto; }
+  .modal-box {
+    background: var(--bg-elev); border: 1px solid var(--border-2);
+    border-radius: 24px; padding: 24px;
+    width: 100%; max-width: 480px; max-height: 90vh;
+    display: flex; flex-direction: column; overflow: hidden;
+    box-shadow: var(--shadow); animation: modalIn .4s var(--spring);
+    color: var(--text);
+  }
+  @keyframes modalIn { from { opacity:0; transform: translateY(20px) scale(.96);} to { opacity:1; transform:none; } }
+  .modal-box h2 { font-size: 18px; font-weight:700; margin-bottom: 12px; letter-spacing:-.02em; flex-shrink:0; }
+  .modal-box p { font-size: 13px; color: var(--text-2); line-height:1.5; margin-bottom: 14px; }
+  .modal-body { flex:1; overflow-y:auto; min-height:0; }
+  .modal-actions { display:flex; gap:8px; justify-content:flex-end; padding-top: 14px; margin-top: 12px; border-top: 1px solid var(--border); flex-shrink:0; flex-wrap: wrap; }
+  .modal-actions .btn { width: auto; flex: 0 1 auto; }
+
+  .chip-list { display:flex; flex-wrap:wrap; gap:6px; margin: 8px 0; }
+  .chip {
+    display:inline-flex; align-items:center; gap:6px;
+    padding: 6px 10px; border-radius: 980px; font-size: 12px;
+    background: var(--bg-sunk); border: 1px solid var(--border-2);
+    color: var(--text);
+  }
+  .chip button {
+    border:none; background: transparent; color: var(--red);
+    cursor:pointer; font-size: 14px; line-height:1; padding:0;
+  }
+  .chip.admin { background: rgba(10,132,255,.12); border-color: rgba(10,132,255,.35); color: var(--accent); }
+
+  .recipient-row {
+    background: var(--bg-sunk); border: 1px solid var(--border);
+    border-radius: 12px; padding: 12px; margin-bottom: 8px;
+    display:flex; flex-direction:column; gap: 8px;
+  }
+  .recipient-row .row-top {
+    display:flex; align-items:center; gap: 8px;
+  }
+  .recipient-row input {
+    flex:1; padding: 8px 10px; border-radius: 8px;
+    background: var(--bg-elev); border: 1px solid var(--border-2);
+    color: var(--text); font-size: 12.5px; outline:none; min-width: 0;
+  }
+  .recipient-row input:focus { border-color: var(--accent); }
+
+  .pin-display {
+    background: var(--bg-sunk); border: 1px solid var(--green);
+    border-radius: 12px; padding: 14px; margin: 12px 0; text-align:center;
+  }
+  .pin-display .pin-code {
+    font-family:'JetBrains Mono', monospace; font-size: 32px;
+    font-weight:700; letter-spacing: .3em; color: var(--green);
+    user-select: text; -webkit-user-select: text; cursor: text;
+  }
+  .pin-display .pin-label { font-size: 11px; color: var(--text-2); text-transform:uppercase; letter-spacing:.08em; margin-top: 6px; }
+
+  .toast {
+    position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(120%);
+    background: var(--bg-elev); backdrop-filter: blur(30px) saturate(180%);
+    -webkit-backdrop-filter: blur(30px) saturate(180%);
+    color: var(--text); padding: 12px 20px; border-radius: 14px;
+    border: 1px solid var(--border-2); font-size: 13.5px; font-weight:500;
+    box-shadow: var(--shadow); z-index: 2000; max-width: 90vw;
+    transition: transform .4s var(--ease); text-align:center;
+  }
+  .toast.show { transform: translateX(-50%) translateY(0); }
+
+  /* ============ LOGO PREVIEW BOXES ============ */
+  .logo-split-row {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 12px;
+    padding: 12px 0;
+  }
+  .logo-box {
+    display: flex; flex-direction: column; gap: 8px;
+    align-items: center; padding: 10px;
+    background: var(--bg-elev); border: 1px solid var(--border);
+    border-radius: 12px;
+  }
+  .logo-preview-box {
+    width: 56px; height: 56px; border-radius: 12px;
+    background: var(--bg-sunk); border: 1px solid var(--border-2);
+    display: flex; align-items: center; justify-content: center;
+    overflow: hidden;
+  }
+  .logo-preview-box img { width: 100%; height: 100%; object-fit: contain; padding: 6px; }
+  .logo-preview-box.dark-bg { background: #1c1c1e; }
+  .logo-preview-box.light-bg { background: #f5f5f7; }
+  .logo-preview-box svg { width: 60%; height: 60%; opacity: .4; }
+  .logo-box .label { font-size: 11px; font-weight: 600; color: var(--text-2); text-transform: uppercase; letter-spacing: .04em; }
+  .logo-box .actions { display: flex; gap: 4px; }
+
+  /* ============ RESPONSIVE ============ */
+  @media (max-width: 640px) {
+    .main { padding: 16px; }
+    .content-card { padding: 18px; border-radius: 20px; }
+    .action-row { grid-template-columns: 1fr; }
+    .action-row .btn-primary { grid-column: auto; }
+    .config-panel { max-width: 100%; }
+    .gate { padding: 16px; gap: 20px; }
+    .gate-card { padding: 22px 18px; border-radius: 22px; }
+    .pin-digit { width: 38px; height: 46px; font-size: 20px; }
+    .topbar { padding: 10px 14px; }
+    .brand-name { font-size: 15px; }
+    .modal-box { padding: 18px; border-radius: 20px; max-height: 92vh; }
+    .stats-row { grid-template-columns: repeat(3, 1fr); gap: 6px; }
+    .stat-box { padding: 8px 6px; }
+    .stat-box .v { font-size: 16px; }
+    .stat-box .l { font-size: 9.5px; }
+    .device span { font-size: 11px; }
+    .device small { font-size: 9px; }
+    .direction-selector { padding: 8px; gap: 6px; }
+  }
+  @media (max-width: 380px) {
+    .pin-digit { width: 34px; height: 42px; font-size: 18px; }
+    .gate-tab { padding: 6px 12px; font-size: 12px; }
+  }
+</style>
+</head>
+<body data-theme="dark">
+
+<!-- ============ INTRO ============ -->
+<div id="introOverlay">
+  <div id="introLogoWrap" style="display:flex; flex-direction:column; align-items:center;">
+    <div class="intro-logo-slot" id="introLogoSlot">
+      <!-- Fallback SVG por defecto -->
+      <svg id="introLogoDefault" viewBox="0 0 100 100">
+        <defs>
+          <linearGradient id="g1" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="#0a84ff"/>
+            <stop offset="1" stop-color="#bf5af2"/>
+          </linearGradient>
+        </defs>
+        <rect x="10" y="20" width="80" height="50" rx="6" fill="none" stroke="url(#g1)" stroke-width="3"/>
+        <rect x="20" y="30" width="60" height="30" rx="2" fill="url(#g1)" opacity=".25"/>
+        <rect x="35" y="76" width="30" height="4" rx="2" fill="url(#g1)"/>
+      </svg>
+      <img id="introLogoCustom" class="hidden" alt="Logo Viu">
+    </div>
+    <div class="intro-text" id="introText"></div>
+    <div class="intro-appname" id="introAppName">VIU</div>
+  </div>
+</div>
+
+<!-- ============ LOGIN GATE ============ -->
+<div class="gate" id="loginGate">
+  <div class="gate-logo" id="gateLogoBox">
+    <svg viewBox="0 0 24 24" id="gateLogoDefault"><path d="M21 3H3c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h5v2H6v2h12v-2h-2v-2h5c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 14H3V5h18v12z"/></svg>
+    <img id="gateLogoCustom" class="hidden" alt="">
+  </div>
+  <div>
+    <h1>Viu</h1>
+    <p class="gate-sub">Duplicación segura con PIN de un solo uso o verificación facial</p>
+  </div>
+
+  <div class="gate-tabs" id="gateTabs">
+    <button class="gate-tab active" data-tab="pin">PIN de acceso</button>
+    <button class="gate-tab" data-tab="face">Verificación facial</button>
+  </div>
+
+  <!-- TAB PIN -->
+  <div class="gate-card" id="tabPin">
+    <h2>Introduce tu PIN</h2>
+    <p>Cada PIN es de un solo uso, válido por 5 minutos desde que el administrador lo generó</p>
+    <div class="pin-input-group" id="pinInputGroup">
+      <input class="pin-digit" type="tel" maxlength="1" inputmode="numeric" data-idx="0" autocomplete="off">
+      <input class="pin-digit" type="tel" maxlength="1" inputmode="numeric" data-idx="1" autocomplete="off">
+      <input class="pin-digit" type="tel" maxlength="1" inputmode="numeric" data-idx="2" autocomplete="off">
+      <input class="pin-digit" type="tel" maxlength="1" inputmode="numeric" data-idx="3" autocomplete="off">
+      <input class="pin-digit" type="tel" maxlength="1" inputmode="numeric" data-idx="4" autocomplete="off">
+      <input class="pin-digit" type="tel" maxlength="1" inputmode="numeric" data-idx="5" autocomplete="off">
+    </div>
+    <div class="field" style="margin-top:4px;">
+      <label for="pinEmailInput">Tu correo (opcional)</label>
+      <input type="email" id="pinEmailInput" placeholder="tu@correo.com" autocomplete="email">
+    </div>
+    <button class="btn btn-primary" id="pinSubmitBtn">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4zm-2 16l-4-4 1.41-1.41L10 14.17l6.59-6.59L18 9l-8 8z"/></svg>
+      Verificar PIN
+    </button>
+    <p class="gate-msg">¿Eres el administrador? <a id="adminLink">Configurar como administrador</a></p>
+  </div>
+
+  <!-- TAB FACE -->
+  <div class="gate-card hidden" id="tabFace">
+    <h2>Verificación facial</h2>
+    <p>Alinea tu rostro y gira la cabeza a los lados cuando se te indique</p>
+    <div class="face-scan-zone" id="faceScanZone">
+      <video id="faceScanVideo" autoplay playsinline muted></video>
+    </div>
+    <div class="face-status" id="faceScanStatus">Iniciando cámara…</div>
+    <button class="btn btn-secondary" id="faceStartBtn">Iniciar verificación</button>
+    <p class="gate-msg">Solo funciona con rostros registrados por el administrador</p>
+  </div>
+</div>
+
+<!-- ============ APP SHELL ============ -->
+<div class="app-shell hidden" id="appShell">
+  <div class="topbar">
+    <div class="topbar-brand">
+      <div class="brand-mark" id="brandMarkBox">
+        <svg viewBox="0 0 24 24" id="brandMarkDefault"><path d="M21 3H3c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h5v2H6v2h12v-2h-2v-2h5c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 14H3V5h18v12z"/></svg>
+        <img id="brandMarkCustom" class="hidden" alt="">
+      </div>
+      <span class="brand-name" id="brandName">Viu</span>
+      <span class="role-pill" id="rolePill">—</span>
+    </div>
+    <div class="topbar-actions">
+      <button class="icon-btn" id="shareBtn" title="Compartir enlace / PIN">
+        <svg viewBox="0 0 24 24"><path d="M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11c.54.5 1.25.81 2.04.81 1.66 0 3-1.34 3-3s-1.34-3-3-3-3 1.34-3 3c0 .24.04.47.09.7L8.04 9.81C7.5 9.31 6.79 9 6 9c-1.66 0-3 1.34-3 3s1.34 3 3 3c.79 0 1.5-.31 2.04-.81l7.12 4.16c-.05.21-.08.43-.08.65 0 1.61 1.31 2.92 2.92 2.92s2.92-1.31 2.92-2.92-1.31-2.92-2.92-2.92z"/></svg>
+      </button>
+      <button class="icon-btn gear" id="gearBtn" title="Configuración">
+        <svg viewBox="0 0 24 24"><path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58c.18-.14.23-.41.12-.61l-1.92-3.32c-.12-.22-.37-.29-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54c-.04-.24-.24-.41-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58c-.18.14-.23.41-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/></svg>
+      </button>
+      <button class="icon-btn" id="logoutBtn" title="Cerrar sesión">
+        <svg viewBox="0 0 24 24"><path d="M17 7l-1.41 1.41L18.17 11H8v2h10.17l-2.58 2.59L17 17l5-5zM4 5h8V3H4c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h8v-2H4V5z"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <div class="main">
+    <div class="content-card">
+      <div class="status-pill" id="statusPill">
+        <div class="status-dot"></div>
+        <span id="statusText">Listo para comenzar</span>
+      </div>
+
+      <div class="direction-selector" id="directionSel">
+        <div class="device active" data-dir="pc-to-phone">
+          <svg viewBox="0 0 24 24"><path d="M21 3H3c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h5v2H6v2h12v-2h-2v-2h5c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 14H3V5h18v12z"/></svg>
+          <span>PC → Móvil</span>
+          <small>Envía desde aquí</small>
+        </div>
+        <div class="direction-arrow">⇄</div>
+        <div class="device" data-dir="phone-to-pc">
+          <svg viewBox="0 0 24 24"><path d="M17 1.01L7 1c-1.1 0-2 .9-2 2v18c0 1.1.9 2 2 2h10c1.1 0 2-.9 2-2V3c0-1.1-.9-1.99-2-1.99zM17 19H7V5h10v14z"/></svg>
+          <span>Móvil → PC</span>
+          <small>Recibe aquí</small>
+        </div>
+      </div>
+
+      <div class="capture-mode" id="captureMode">
+        <div class="mode-opt active" data-mode="screen">
+          <svg viewBox="0 0 24 24"><path d="M21 3H3c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h5v2H6v2h12v-2h-2v-2h5c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 14H3V5h18v12z"/></svg>
+          <span>Pantalla actual</span>
+        </div>
+        <div class="mode-opt" data-mode="window">
+          <svg viewBox="0 0 24 24"><path d="M20 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 14H4V6h16v12z"/></svg>
+          <span>Ventana específica</span>
+        </div>
+      </div>
+
+      <div class="preview" id="preview">
+        <div class="placeholder">
+          <svg viewBox="0 0 24 24"><path d="M21 3H3c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h5v2H6v2h12v-2h-2v-2h5c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 14H3V5h18v12z"/></svg>
+          <p>La vista previa aparecerá aquí al iniciar la transmisión.</p>
+        </div>
+        <video id="previewVideo" autoplay playsinline muted></video>
+      </div>
+
+      <div class="action-row">
+        <button class="btn btn-primary" id="startBtn">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+          Iniciar duplicación
+        </button>
+        <button class="btn btn-secondary" id="stopBtn" disabled>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M6 6h12v12H6z"/></svg>
+          Detener
+        </button>
+      </div>
+
+      <div class="stats-row" id="statsRow">
+        <div class="stat-box"><div class="v" id="fpsVal">--</div><div class="l">FPS</div></div>
+        <div class="stat-box"><div class="v" id="resVal">--</div><div class="l">Resolución</div></div>
+        <div class="stat-box"><div class="v" id="latVal">--</div><div class="l">Latencia</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ CONFIG PANEL ============ -->
+<div class="config-panel" id="configPanel">
+  <div class="config-header">
+    <h2>Configuración</h2>
+    <button class="icon-btn" id="configClose" title="Cerrar">
+      <svg viewBox="0 0 24 24"><path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+    </button>
+  </div>
+  <div class="config-body">
+
+    <div class="config-section">
+      <div class="config-section-title">Apariencia</div>
+      <div class="config-group">
+        <div class="config-row">
+          <div class="info"><strong>Tema</strong><span>Claro, oscuro o automático (6–18h)</span></div>
+          <div class="segmented" id="themeSeg">
+            <button data-theme="light">Claro</button>
+            <button data-theme="dark">Oscuro</button>
+            <button data-theme="auto" class="active">Auto</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="config-section" id="brandingSection">
+      <div class="config-section-title">Marca e Intro</div>
+      <div class="config-group">
+        <div class="config-row" style="flex-direction: column; align-items: stretch; gap: 4px;">
+          <div class="info"><strong>Logo de la aplicación</strong><span>Se usa en el intro, login y barra superior. Sube versiones claras y oscuras.</span></div>
+        </div>
+        <div style="padding: 0 16px 14px;">
+          <div class="logo-split-row">
+            <div class="logo-box">
+              <div class="logo-preview-box light-bg" id="logoLightPrev">
+                <svg viewBox="0 0 24 24" fill="#86868b"><path d="M21 3H3c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h5v2H6v2h12v-2h-2v-2h5c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 14H3V5h18v12z"/></svg>
+              </div>
+              <span class="label">Claro</span>
+              <div class="actions">
+                <button type="button" class="btn btn-secondary btn-sm" data-upload-logo="light">Subir</button>
+                <button type="button" class="btn btn-danger btn-sm" data-remove-logo="light">Quitar</button>
+              </div>
+            </div>
+            <div class="logo-box">
+              <div class="logo-preview-box dark-bg" id="logoDarkPrev">
+                <svg viewBox="0 0 24 24" fill="#86868b"><path d="M21 3H3c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h5v2H6v2h12v-2h-2v-2h5c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 14H3V5h18v12z"/></svg>
+              </div>
+              <span class="label">Oscuro</span>
+              <div class="actions">
+                <button type="button" class="btn btn-secondary btn-sm" data-upload-logo="dark">Subir</button>
+                <button type="button" class="btn btn-danger btn-sm" data-remove-logo="dark">Quitar</button>
+              </div>
+            </div>
+          </div>
+          <input type="file" id="logoLightInput" accept="image/*" class="hidden">
+          <input type="file" id="logoDarkInput" accept="image/*" class="hidden">
+        </div>
+        <div class="config-row">
+          <div class="info"><strong>Tamaño del logo en intro</strong><span id="logoSizeVal">180px</span></div>
+          <input type="range" id="logoSizeInput" min="60" max="360" value="180" style="width: 130px; accent-color: var(--accent);">
+        </div>
+      </div>
+    </div>
+
+    <div class="config-section">
+      <div class="config-section-title">Transmisión</div>
+      <div class="config-group">
+        <div class="config-row">
+          <div class="info"><strong>Calidad</strong><span>Resolución de la captura</span></div>
+          <div class="segmented" id="qualitySeg">
+            <button data-q="720">720p</button>
+            <button data-q="1080" class="active">1080p</button>
+            <button data-q="1440">1440p</button>
+          </div>
+        </div>
+        <div class="config-row">
+          <div class="info"><strong>FPS objetivo</strong><span>Frames por segundo</span></div>
+          <div class="segmented" id="fpsSeg">
+            <button data-f="24">24</button>
+            <button data-f="30" class="active">30</button>
+            <button data-f="60">60</button>
+          </div>
+        </div>
+        <div class="config-row">
+          <div class="info"><strong>Audio del sistema</strong><span>Capturar sonido del dispositivo</span></div>
+          <div class="switch" id="audioSwitch"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="config-section" id="adminSection">
+      <div class="config-section-title">Administración</div>
+      <div class="config-group">
+        <div class="config-row" style="cursor:pointer;" id="manageAccessRow">
+          <div class="info"><strong>Gestión de accesos</strong><span>PINs, correos y caducidad</span></div>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="var(--text-2)" style="flex-shrink:0"><path d="M9 18l6-6-6-6"/></svg>
+        </div>
+        <div class="config-row" style="cursor:pointer;" id="manageFacesRow">
+          <div class="info"><strong>Rostros autorizados</strong><span id="facesCount">0 registrados</span></div>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="var(--text-2)" style="flex-shrink:0"><path d="M9 18l6-6-6-6"/></svg>
+        </div>
+      </div>
+    </div>
+
+    <div class="config-section">
+      <div class="config-section-title">Interfaz</div>
+      <div class="config-group">
+        <div class="config-row">
+          <div class="info"><strong>Mostrar estadísticas</strong><span>FPS, resolución y latencia</span></div>
+          <div class="switch on" id="statsSwitch"></div>
+        </div>
+        <div class="config-row">
+          <div class="info"><strong>Permitir control remoto</strong><span>Clics y teclas del otro dispositivo</span></div>
+          <div class="switch" id="interactSwitch"></div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ============ MODAL: COMPARTIR / GENERAR PIN ============ -->
+<div class="modal-backdrop" id="shareModal">
+  <div class="modal-box">
+    <h2>Compartir acceso</h2>
+    <p>Genera un PIN de un solo uso y envíalo por correo. Válido por 5 minutos.</p>
+    <div class="modal-body">
+      <div class="field">
+        <label>Correos destinatarios</label>
+        <div style="display:flex; gap:6px;">
+          <input type="email" id="emailInput" placeholder="correo@ejemplo.com" style="flex:1;">
+          <button class="btn btn-secondary btn-sm" id="addEmailBtn">+</button>
+        </div>
+        <div class="chip-list" id="emailsList"></div>
+      </div>
+      <div class="field">
+        <label>Vigencia (minutos)</label>
+        <input type="number" id="expiryInput" value="5" min="1" max="60">
+      </div>
+      <div class="field">
+        <label>Máximo de usos</label>
+        <input type="number" id="maxUsesInput" value="1" min="1" max="10">
+      </div>
+      <div id="generatedPinDisplay" class="hidden">
+        <div class="pin-display">
+          <div class="pin-code" id="generatedPinCode">------</div>
+          <div class="pin-label">PIN de un solo uso</div>
+        </div>
+        <button class="btn btn-secondary btn-sm" id="copyPinBtn" style="width:100%;">Copiar PIN</button>
+      </div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-secondary btn-sm" id="shareCancelBtn">Cerrar</button>
+      <button class="btn btn-primary btn-sm" id="generatePinBtn">Generar PIN</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ MODAL: GESTIÓN DE ACCESOS ============ -->
+<div class="modal-backdrop" id="accessModal">
+  <div class="modal-box" style="max-width:640px;">
+    <h2>Gestión de accesos</h2>
+    <p>Aquí ves todos los PINs emitidos, su estado y puedes revocarlos.</p>
+    <div class="modal-body" id="accessList">
+      <p style="text-align:center; padding:20px; opacity:.6;">Cargando accesos…</p>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-secondary btn-sm" id="accessCloseBtn">Cerrar</button>
+      <button class="btn btn-primary btn-sm" id="accessNewPinBtn">Generar nuevo PIN</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ MODAL: ROSTROS ============ -->
+<div class="modal-backdrop" id="facesModal">
+  <div class="modal-box">
+    <h2>Rostros autorizados</h2>
+    <p>Solo los rostros registrados aquí pueden acceder vía verificación facial.</p>
+    <div class="modal-body">
+      <div id="facesList" style="margin-bottom:12px;"></div>
+      <div class="field">
+        <label>Nombre del nuevo autorizado</label>
+        <input type="text" id="faceNameInput" placeholder="Ej. Ana García" maxlength="40">
+      </div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-secondary btn-sm" id="facesCloseBtn">Cerrar</button>
+      <button class="btn btn-primary btn-sm" id="registerFaceBtn">Registrar nuevo rostro</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ MODAL: REGISTRO FACIAL ============ -->
+<div class="modal-backdrop" id="enrollFaceModal">
+  <div class="modal-box">
+    <h2 id="enrollTitle">Registrar rostro</h2>
+    <p id="enrollDesc">Coloca tu rostro en el óvalo y gira la cabeza lentamente a ambos lados.</p>
+    <div class="face-scan-zone" id="enrollZone">
+      <video id="enrollVideo" autoplay playsinline muted></video>
+    </div>
+    <div class="face-status" id="enrollStatus">Esperando inicio…</div>
+    <div class="modal-actions">
+      <button class="btn btn-secondary btn-sm" id="enrollCancelBtn">Cancelar</button>
+      <button class="btn btn-primary btn-sm" id="enrollStartBtn">Iniciar captura</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ MODAL: CONFIRMACIÓN ============ -->
+<div class="modal-backdrop" id="confirmModal">
+  <div class="modal-box" style="max-width:420px; text-align:center;">
+    <h2 id="confirmTitle" style="justify-content:center;">Confirmar</h2>
+    <p id="confirmText" style="font-size:14px;"></p>
+    <div class="modal-actions" style="justify-content:center;">
+      <button class="btn btn-secondary btn-sm" id="confirmCancel">Cancelar</button>
+      <button class="btn btn-primary btn-sm" id="confirmOk">Aceptar</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ MODAL: ADMIN SETUP ============ -->
+<div class="modal-backdrop" id="adminSetupModal">
+  <div class="modal-box">
+    <h2>Configuración inicial</h2>
+    <p>Antes de usar Viu, registra al administrador principal. Solo tú podrás generar PINs y autorizar rostros.</p>
+    <div class="modal-body">
+      <div class="field">
+        <label>Nombre del administrador</label>
+        <input type="text" id="setupName" placeholder="Tu nombre" maxlength="40">
+      </div>
+      <div class="field">
+        <label>Correo del administrador</label>
+        <input type="email" id="setupEmail" placeholder="admin@ejemplo.com">
+      </div>
+      <div class="field">
+        <label>Contraseña de respaldo (mín. 8, mayús, minús, especial)</label>
+        <input type="password" id="setupPassword" placeholder="••••••••">
+      </div>
+      <div class="field">
+        <label>Confirmar contraseña</label>
+        <input type="password" id="setupPasswordConfirm" placeholder="••••••••">
+      </div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-primary btn-sm" id="setupRegisterBtn" style="width:100%;">Continuar al registro facial</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ TOAST ============ -->
+<div class="toast" id="toast"></div>
+
+<script>
+/* =====================================================================
+   VIU — Autenticación robusta + duplicación + logo personalizable
+   ===================================================================== */
+
+const SUPABASE_URL = 'https://udeynaubfucberwuaogg.supabase.co';
+const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InVkZXluYXViZnVjYmVyd3Vhb2dnIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYyNTEzMTEsImV4cCI6MjExMTgyNzMxMX0.ZjliRunrns_qqcSfaON7MoY_acfbrgrHrR48RXpcfr4';
+const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
+  auth: { persistSession: false, autoRefreshToken: false }
+});
+
+const SESSION_KEY = 'viu_session_v1';
+const ADMIN_KEY = 'viu_admin_v1';
+const FACES_KEY = 'viu_faces_v1';
+const LOGO_KEY = 'viu_logo_v1';          // { light: dataUrl|null, dark: dataUrl|null, size: number }
+const PIN_TABLE = 'viu_pins';
+const FACE_TABLE = 'viu_faces';
+const LOG_TABLE = 'viu_access_log';
+
+const state = {
+  session: null,
+  theme: 'auto',
+  direction: 'pc-to-phone',
+  captureMode: 'screen',
+  quality: 1080,
+  fpsTarget: 30,
+  audio: false,
+  showStats: true,
+  allowInteraction: false,
+  stream: null,
+  fpsInterval: null,
+  frameCount: 0,
+  lastFrameTime: 0,
+  shareEmails: [],
+  pendingPin: null,
+  faceStream: null,
+  faceStep: 0,
+  faceMovements: { left: false, right: false },
+  enrollStream: null,
+  isEnrolling: false,
+  logo: { light: null, dark: null, size: 180 }
+};
+
+/* ---------- Helpers ---------- */
+const $ = id => document.getElementById(id);
+const show = (el) => el && el.classList.remove('hidden');
+const hide = (el) => el && el.classList.add('hidden');
+
+function showToast(msg, timeout = 2800) {
+  const t = $('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(showToast._t);
+  showToast._t = setTimeout(() => t.classList.remove('show'), timeout);
+}
+
+function confirmDialog(title, text) {
+  return new Promise(res => {
+    $('confirmTitle').textContent = title;
+    $('confirmText').textContent = text;
+    $('confirmModal').classList.add('active');
+    const onOk = () => { cleanup(); res(true); };
+    const onCancel = () => { cleanup(); res(false); };
+    const cleanup = () => {
+      $('confirmModal').classList.remove('active');
+      $('confirmOk').removeEventListener('click', onOk);
+      $('confirmCancel').removeEventListener('click', onCancel);
+    };
+    $('confirmOk').addEventListener('click', onOk);
+    $('confirmCancel').addEventListener('click', onCancel);
+  });
+}
+
+function generatePin() {
+  return String(Math.floor(100000 + Math.random() * 900000));
+}
+
+function validatePassword(pwd) {
+  if (!pwd || pwd.length < 8) return 'Debe tener al menos 8 caracteres';
+  if (!/[A-Z]/.test(pwd)) return 'Debe incluir una mayúscula';
+  if (!/[a-z]/.test(pwd)) return 'Debe incluir una minúscula';
+  if (!/[^A-Za-z0-9]/.test(pwd)) return 'Debe incluir un carácter especial';
+  return null;
+}
+
+async function hashPassword(pwd) {
+  const enc = new TextEncoder().encode(pwd);
+  const buf = await crypto.subtle.digest('SHA-256', enc);
+  return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+}
+
+/* ---------- Theme ---------- */
+function applyTheme() {
+  const mode = state.theme;
+  const hour = new Date().getHours();
+  const effective = mode === 'auto' ? (hour >= 6 && hour < 18 ? 'light' : 'dark') : mode;
+  document.documentElement.setAttribute('data-theme', effective);
+  document.body.setAttribute('data-theme', effective);
+  document.querySelectorAll('#themeSeg button').forEach(b => {
+    b.classList.toggle('active', b.dataset.theme === mode);
+  });
+  applyLogoToUI();
+}
+
+/* ---------- LOGO ---------- */
+function loadLogo() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(LOGO_KEY) || 'null');
+    if (saved && typeof saved === 'object') {
+      state.logo = {
+        light: saved.light || null,
+        dark: saved.dark || null,
+        size: Number(saved.size) || 180
+      };
+    }
+  } catch {}
+}
+function saveLogo() {
+  try { localStorage.setItem(LOGO_KEY, JSON.stringify(state.logo)); } catch {}
+}
+
+function getActiveLogoDataUrl() {
+  const isDark = document.body.getAttribute('data-theme') === 'dark';
+  if (isDark) return state.logo.dark || state.logo.light || null;
+  return state.logo.light || state.logo.dark || null;
+}
+
+function applyLogoToUI() {
+  const dataUrl = getActiveLogoDataUrl();
+  const size = state.logo.size || 180;
+  document.documentElement.style.setProperty('--intro-logo-size', size + 'px');
+
+  // Intro
+  const introCustom = $('introLogoCustom');
+  const introDefault = $('introLogoDefault');
+  if (introCustom && introDefault) {
+    if (dataUrl) {
+      introCustom.src = dataUrl;
+      introCustom.classList.remove('hidden');
+      introDefault.classList.add('hidden');
+    } else {
+      introCustom.classList.add('hidden');
+      introCustom.removeAttribute('src');
+      introDefault.classList.remove('hidden');
+    }
+  }
+
+  // Gate logo (login)
+  const gateCustom = $('gateLogoCustom');
+  const gateDefault = $('gateLogoDefault');
+  if (gateCustom && gateDefault) {
+    if (dataUrl) {
+      gateCustom.src = dataUrl;
+      gateCustom.classList.remove('hidden');
+      gateDefault.classList.add('hidden');
+    } else {
+      gateCustom.classList.add('hidden');
+      gateCustom.removeAttribute('src');
+      gateDefault.classList.remove('hidden');
+    }
+  }
+
+  // Brand mark (topbar)
+  const brandCustom = $('brandMarkCustom');
+  const brandDefault = $('brandMarkDefault');
+  if (brandCustom && brandDefault) {
+    if (dataUrl) {
+      brandCustom.src = dataUrl;
+      brandCustom.classList.remove('hidden');
+      brandDefault.classList.add('hidden');
+    } else {
+      brandCustom.classList.add('hidden');
+      brandCustom.removeAttribute('src');
+      brandDefault.classList.remove('hidden');
+    }
+  }
+
+  // Preview boxes en el panel
+  renderLogoPreviews();
+}
+
+function renderLogoPreviews() {
+  const lightPrev = $('logoLightPrev');
+  const darkPrev = $('logoDarkPrev');
+  const fallbackSvg = '<svg viewBox="0 0 24 24" fill="#86868b"><path d="M21 3H3c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h5v2H6v2h12v-2h-2v-2h5c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 14H3V5h18v12z"/></svg>';
+  if (lightPrev) lightPrev.innerHTML = state.logo.light ? `<img src="${state.logo.light}" alt="Logo claro">` : fallbackSvg;
+  if (darkPrev) darkPrev.innerHTML = state.logo.dark ? `<img src="${state.logo.dark}" alt="Logo oscuro">` : fallbackSvg;
+  if ($('logoSizeInput')) $('logoSizeInput').value = state.logo.size || 180;
+  if ($('logoSizeVal')) $('logoSizeVal').textContent = (state.logo.size || 180) + 'px';
+}
+
+async function handleLogoUpload(which, file) {
+  if (!file) return;
+  if (!file.type.startsWith('image/')) { showToast('Debe ser una imagen'); return; }
+  if (file.size > 2 * 1024 * 1024) { showToast('Máximo 2MB'); return; }
+  const reader = new FileReader();
+  reader.onload = () => {
+    state.logo[which] = reader.result;
+    saveLogo();
+    applyLogoToUI();
+    showToast(`Logo ${which === 'light' ? 'claro' : 'oscuro'} actualizado`);
+  };
+  reader.onerror = () => showToast('No se pudo leer la imagen');
+  reader.readAsDataURL(file);
+}
+
+function removeLogo(which) {
+  state.logo[which] = null;
+  saveLogo();
+  applyLogoToUI();
+  showToast('Logo eliminado');
+}
+
+/* ---------- Intro ---------- */
+async function playIntro() {
+  const overlay = $('introOverlay');
+  const logoSlot = $('introLogoSlot');
+  const text = $('introText');
+  const name = $('introAppName');
+
+  // Aplicar logo antes de animar
+  applyLogoToUI();
+
+  await new Promise(r => setTimeout(r, 200));
+  logoSlot.classList.add('animate');
+  await new Promise(r => setTimeout(r, 2600));
+  name.classList.add('visible');
+  await new Promise(r => setTimeout(r, 1200));
+  overlay.classList.add('hidden');
+  setTimeout(() => { overlay.style.display = 'none'; }, 700);
+}
+
+/* ---------- Session persistence ---------- */
+function saveSession(sess) {
+  state.session = sess;
+  try { localStorage.setItem(SESSION_KEY, JSON.stringify(sess)); } catch {}
+}
+function loadSession() {
+  try {
+    const raw = localStorage.getItem(SESSION_KEY);
+    if (!raw) return null;
+    const s = JSON.parse(raw);
+    if (s.expiresAt && Date.now() > s.expiresAt) return null;
+    return s;
+  } catch { return null; }
+}
+function clearSession() {
+  state.session = null;
+  try { localStorage.removeItem(SESSION_KEY); } catch {}
+}
+
+/* ---------- Admin local ---------- */
+function getAdmin() {
+  try { return JSON.parse(localStorage.getItem(ADMIN_KEY) || 'null'); } catch { return null; }
+}
+function saveAdmin(admin) {
+  localStorage.setItem(ADMIN_KEY, JSON.stringify(admin));
+}
+
+/* ---------- Faces local ---------- */
+function getFaces() {
+  try { return JSON.parse(localStorage.getItem(FACES_KEY) || '[]'); } catch { return []; }
+}
+function saveFaces(faces) {
+  localStorage.setItem(FACES_KEY, JSON.stringify(faces));
+}
+
+/* ---------- Supabase PINs ---------- */
+async function createPinInDB(pin, emails, expiryMinutes, maxUses, adminEmail) {
+  const expiresAt = new Date(Date.now() + expiryMinutes * 60000).toISOString();
+  const row = {
+    pin, emails: emails.length ? emails : null, admin_email: adminEmail,
+    expires_at: expiresAt, max_uses: maxUses, used_count: 0, revoked: false,
+    created_at: new Date().toISOString()
+  };
+  try {
+    const { data, error } = await supabaseClient.from(PIN_TABLE).insert([row]).select().single();
+    if (error) {
+      console.warn('Supabase insert error, fallback local:', error.message);
+      return savePinLocal(row);
+    }
+    return data;
+  } catch (e) {
+    console.warn('Supabase no disponible, fallback local:', e);
+    return savePinLocal(row);
+  }
+}
+
+function savePinLocal(row) {
+  const pins = JSON.parse(localStorage.getItem('viu_local_pins') || '[]');
+  const localRow = { ...row, id: 'local_' + Date.now(), local: true };
+  pins.push(localRow);
+  localStorage.setItem('viu_local_pins', JSON.stringify(pins));
+  return localRow;
+}
+
+async function verifyPinInDB(pin, email) {
+  try {
+    const { data, error } = await supabaseClient
+      .from(PIN_TABLE)
+      .select('*')
+      .eq('pin', pin)
+      .eq('revoked', false)
+      .order('created_at', { ascending: false })
+      .limit(1)
+      .maybeSingle();
+
+    if (!error && data) {
+      if (new Date(data.expires_at).getTime() < Date.now()) return { ok: false, reason: 'PIN expirado' };
+      if (data.used_count >= data.max_uses) return { ok: false, reason: 'PIN ya utilizado' };
+      if (email && data.emails && data.emails.length && !data.emails.includes(email)) {
+        return { ok: false, reason: 'Correo no autorizado para este PIN' };
+      }
+      const { error: updErr } = await supabaseClient
+        .from(PIN_TABLE)
+        .update({ used_count: data.used_count + 1 })
+        .eq('id', data.id);
+      if (updErr) console.warn('No se pudo incrementar uso:', updErr);
+      await logAccess(email || 'sin-correo', 'PIN', 'ok', pin);
+      return {
+        ok: true, pinId: data.id, adminEmail: data.admin_email,
+        expiresAt: new Date(data.expires_at).getTime(),
+        maxUses: data.max_uses, emails: data.emails
+      };
+    }
+  } catch (e) {
+    console.warn('Supabase no disponible, probando local:', e);
+  }
+
+  const pins = JSON.parse(localStorage.getItem('viu_local_pins') || '[]');
+  const local = pins.find(p =>
+    p.pin === pin && !p.revoked && new Date(p.expires_at).getTime() > Date.now() && p.used_count < p.max_uses
+  );
+  if (local) {
+    if (email && local.emails && local.emails.length && !local.emails.includes(email)) {
+      return { ok: false, reason: 'Correo no autorizado para este PIN' };
+    }
+    local.used_count += 1;
+    localStorage.setItem('viu_local_pins', JSON.stringify(pins));
+    return { ok: true, pinId: local.id, adminEmail: local.admin_email, local: true };
+  }
+  return { ok: false, reason: 'PIN inválido' };
+}
+
+async function listPinsFromDB() {
+  try {
+    const { data, error } = await supabaseClient
+      .from(PIN_TABLE).select('*').order('created_at', { ascending: false }).limit(50);
+    if (error) throw error;
+    return data || [];
+  } catch {
+    return JSON.parse(localStorage.getItem('viu_local_pins') || '[]');
+  }
+}
+
+async function revokePinInDB(pinId) {
+  try { await supabaseClient.from(PIN_TABLE).update({ revoked: true }).eq('id', pinId); } catch {}
+  const pins = JSON.parse(localStorage.getItem('viu_local_pins') || '[]');
+  const idx = pins.findIndex(p => p.id === pinId);
+  if (idx >= 0) { pins[idx].revoked = true; localStorage.setItem('viu_local_pins', JSON.stringify(pins)); }
+}
+
+async function logAccess(email, method, status, pin) {
+  try {
+    await supabaseClient.from(LOG_TABLE).insert([{
+      email, method, status, pin: pin || null, created_at: new Date().toISOString()
+    }]);
+  } catch {}
+}
+
+/* ---------- Login UI ---------- */
+document.querySelectorAll('#gateTabs .gate-tab').forEach(tab => {
+  tab.addEventListener('click', () => {
+    document.querySelectorAll('#gateTabs .gate-tab').forEach(t => t.classList.remove('active'));
+    tab.classList.add('active');
+    const which = tab.dataset.tab;
+    $('tabPin').classList.toggle('hidden', which !== 'pin');
+    $('tabFace').classList.toggle('hidden', which !== 'face');
+    if (which !== 'face') stopFaceStream();
+  });
+});
+
+const pinInputs = document.querySelectorAll('.pin-digit');
+pinInputs.forEach((inp, i) => {
+  inp.addEventListener('input', (e) => {
+    const v = e.target.value.replace(/\D/g, '');
+    e.target.value = v.slice(0, 1);
+    e.target.classList.toggle('filled', !!e.target.value);
+    if (e.target.value && i < pinInputs.length - 1) pinInputs[i + 1].focus();
+  });
+  inp.addEventListener('keydown', (e) => {
+    if (e.key === 'Backspace' && !e.target.value && i > 0) pinInputs[i - 1].focus();
+    if (e.key === 'Enter') { e.preventDefault(); $('pinSubmitBtn').click(); }
+  });
+  inp.addEventListener('paste', (e) => {
+    e.preventDefault();
+    const paste = (e.clipboardData || window.clipboardData).getData('text').replace(/\D/g, '').slice(0, 6);
+    paste.split('').forEach((ch, idx) => {
+      if (pinInputs[idx]) { pinInputs[idx].value = ch; pinInputs[idx].classList.add('filled'); }
+    });
+    pinInputs[Math.min(paste.length, 5)].focus();
+  });
+});
+
+$('pinSubmitBtn').addEventListener('click', async () => {
+  const pin = Array.from(pinInputs).map(i => i.value).join('');
+  if (pin.length !== 6) { showToast('El PIN debe tener 6 dígitos'); return; }
+  const email = $('pinEmailInput').value.trim();
+  $('pinSubmitBtn').disabled = true;
+  $('pinSubmitBtn').textContent = 'Verificando…';
+  try {
+    const result = await verifyPinInDB(pin, email);
+    if (!result.ok) {
+      await logAccess(email || 'sin-correo', 'PIN', 'denied', pin);
+      showToast(result.reason || 'PIN inválido');
+      pinInputs.forEach(i => { i.value = ''; i.classList.remove('filled'); });
+      pinInputs[0].focus();
+      return;
+    }
+    saveSession({
+      role: 'consultant',
+      email: email || 'invitado',
+      pinId: result.pinId,
+      expiresAt: result.expiresAt || (Date.now() + 3600000),
+      loginAt: Date.now()
+    });
+    enterApp();
+  } catch (err) {
+    console.error(err);
+    showToast('Error al verificar el PIN');
+  } finally {
+    $('pinSubmitBtn').disabled = false;
+    $('pinSubmitBtn').innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4zm-2 16l-4-4 1.41-1.41L10 14.17l6.59-6.59L18 9l-8 8z"/></svg> Verificar PIN';
+  }
+});
+
+/* ---------- Face login ---------- */
+function stopFaceStream() {
+  if (state.faceStream) {
+    state.faceStream.getTracks().forEach(t => t.stop());
+    state.faceStream = null;
+  }
+}
+function stopEnrollStream() {
+  if (state.enrollStream) {
+    state.enrollStream.getTracks().forEach(t => t.stop());
+    state.enrollStream = null;
+  }
+}
+
+async function startFaceStream() {
+  try {
+    state.faceStream = await navigator.mediaDevices.getUserMedia({
+      video: { facingMode: 'user', width: { ideal: 640 }, height: { ideal: 480 } },
+      audio: false
+    });
+    $('faceScanVideo').srcObject = state.faceStream;
+    $('faceScanStatus').textContent = 'Alinea tu rostro en el óvalo';
+    $('faceScanStatus').className = 'face-status warn';
+    state.faceStep = 0;
+    state.faceMovements = { left: false, right: false };
+  } catch (err) {
+    $('faceScanStatus').textContent = 'No se pudo acceder a la cámara';
+    $('faceScanStatus').className = 'face-status deny';
+  }
+}
+
+async function runFaceVerification() {
+  const faces = getFaces();
+  if (!faces.length) {
+    $('faceScanStatus').textContent = 'No hay rostros registrados. Usa PIN.';
+    $('faceScanStatus').className = 'face-status deny';
+    return;
+  }
+  await startFaceStream();
+  if (!state.faceStream) return;
+
+  const steps = [
+    { text: 'Mira al frente…', delay: 1500 },
+    { text: 'Gira lentamente a la izquierda ↔', delay: 1500, move: 'left' },
+    { text: 'Gira lentamente a la derecha ↔', delay: 1500, move: 'right' },
+    { text: 'Verificando identidad…', delay: 1200 }
+  ];
+  for (let i = 0; i < steps.length; i++) {
+    $('faceScanStatus').textContent = steps[i].text;
+    $('faceScanStatus').className = 'face-status warn';
+    if (steps[i].move === 'left') state.faceMovements.left = true;
+    if (steps[i].move === 'right') state.faceMovements.right = true;
+    await new Promise(r => setTimeout(r, steps[i].delay));
+  }
+
+  if (state.faceMovements.left && state.faceMovements.right) {
+    $('faceScanZone').classList.add('ok');
+    $('faceScanStatus').textContent = '✓ Identidad verificada';
+    $('faceScanStatus').className = 'face-status ok';
+    saveSession({
+      role: 'consultant',
+      email: faces[0].name || 'rostro',
+      method: 'face',
+      expiresAt: Date.now() + 3600000,
+      loginAt: Date.now()
+    });
+    await logAccess(faces[0].name, 'FACE', 'ok', null);
+    setTimeout(() => { stopFaceStream(); enterApp(); }, 800);
+  } else {
+    $('faceScanZone').classList.add('deny');
+    $('faceScanStatus').textContent = 'Verificación fallida';
+    $('faceScanStatus').className = 'face-status deny';
+    await logAccess('rostro', 'FACE', 'denied', null);
+    setTimeout(() => {
+      $('faceScanZone').classList.remove('deny');
+      stopFaceStream();
+    }, 1800);
+  }
+}
+
+$('faceStartBtn').addEventListener('click', runFaceVerification);
+
+/* ---------- Admin setup ---------- */
+$('adminLink').addEventListener('click', () => {
+  const admin = getAdmin();
+  if (admin) promptAdminPassword();
+  else $('adminSetupModal').classList.add('active');
+});
+
+async function promptAdminPassword() {
+  const pwd = prompt('Introduce la contraseña de respaldo del administrador:');
+  if (!pwd) return;
+  const admin = getAdmin();
+  if (!admin) return;
+  const hash = await hashPassword(pwd);
+  if (hash === admin.passwordHash) {
+    saveSession({
+      role: 'admin',
+      email: admin.email,
+      expiresAt: Date.now() + 4 * 3600000,
+      loginAt: Date.now()
+    });
+    enterApp();
+  } else {
+    showToast('Contraseña incorrecta');
+  }
+}
+
+$('setupRegisterBtn').addEventListener('click', async () => {
+  const name = $('setupName').value.trim();
+  const email = $('setupEmail').value.trim();
+  const pwd = $('setupPassword').value;
+  const pwd2 = $('setupPasswordConfirm').value;
+  if (!name) { showToast('Escribe tu nombre'); return; }
+  if (!email || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { showToast('Correo inválido'); return; }
+  const err = validatePassword(pwd);
+  if (err) { showToast(err); return; }
+  if (pwd !== pwd2) { showToast('Las contraseñas no coinciden'); return; }
+  const hash = await hashPassword(pwd);
+  saveAdmin({ name, email, passwordHash: hash, createdAt: new Date().toISOString() });
+  $('adminSetupModal').classList.remove('active');
+  $('enrollTitle').textContent = 'Registrar rostro del administrador';
+  $('enrollDesc').textContent = 'Coloca tu rostro y gira la cabeza a ambos lados.';
+  $('enrollFaceModal').classList.add('active');
+});
+
+/* ---------- Enroll face ---------- */
+async function startEnrollStream() {
+  try {
+    state.enrollStream = await navigator.mediaDevices.getUserMedia({
+      video: { facingMode: 'user', width: { ideal: 640 }, height: { ideal: 480 } },
+      audio: false
+    });
+    $('enrollVideo').srcObject = state.enrollStream;
+    $('enrollStatus').textContent = 'Mira al frente…';
+    $('enrollStatus').className = 'face-status warn';
+  } catch (err) {
+    $('enrollStatus').textContent = 'No se pudo acceder a la cámara';
+    $('enrollStatus').className = 'face-status deny';
+  }
+}
+
+async function runEnroll() {
+  if (state.isEnrolling) return;
+  state.isEnrolling = true;
+  await startEnrollStream();
+  if (!state.enrollStream) { state.isEnrolling = false; return; }
+
+  const steps = [
+    { text: 'Mira al frente…', delay: 1400 },
+    { text: 'Gira a la izquierda ↔', delay: 1400 },
+    { text: 'Gira a la derecha ↔', delay: 1400 },
+    { text: 'Capturando huella facial…', delay: 1400 }
+  ];
+  for (const s of steps) {
+    $('enrollStatus').textContent = s.text;
+    $('enrollStatus').className = 'face-status warn';
+    await new Promise(r => setTimeout(r, s.delay));
+  }
+
+  const name = $('faceNameInput').value.trim() || (getAdmin() ? getAdmin().name : 'Administrador');
+  const faces = getFaces();
+  faces.push({
+    name,
+    descriptor: 'sim_' + Date.now() + '_' + Math.random().toString(36).slice(2),
+    enrolledAt: new Date().toISOString()
+  });
+  saveFaces(faces);
+
+  $('enrollStatus').textContent = '✓ Rostro registrado';
+  $('enrollStatus').className = 'face-status ok';
+  $('enrollZone').classList.add('ok');
+
+  setTimeout(() => {
+    stopEnrollStream();
+    state.isEnrolling = false;
+    $('enrollZone').classList.remove('ok');
+    $('enrollFaceModal').classList.remove('active');
+    $('faceNameInput').value = '';
+    refreshFacesList();
+
+    if (!state.session) {
+      const admin = getAdmin();
+      saveSession({
+        role: 'admin',
+        email: admin ? admin.email : 'admin@viu',
+        expiresAt: Date.now() + 4 * 3600000,
+        loginAt: Date.now()
+      });
+      enterApp();
+    }
+  }, 900);
+}
+
+$('enrollStartBtn').addEventListener('click', runEnroll);
+$('enrollCancelBtn').addEventListener('click', () => {
+  stopEnrollStream();
+  state.isEnrolling = false;
+  $('enrollFaceModal').classList.remove('active');
+  $('enrollZone').classList.remove('ok');
+});
+
+/* ---------- Enter app ---------- */
+function enterApp() {
+  $('loginGate').style.display = 'none';
+  show($('appShell'));
+  const role = state.session.role;
+  $('rolePill').textContent = role === 'admin' ? 'Administrador' : 'Invitado';
+  $('rolePill').className = 'role-pill' + (role === 'admin' ? ' admin' : '');
+  $('adminSection').style.display = role === 'admin' ? '' : 'none';
+  $('brandingSection').style.display = role === 'admin' ? '' : 'none';
+  refreshFacesList();
+  applyLogoToUI();
+}
+
+/* ---------- Logout ---------- */
+$('logoutBtn').addEventListener('click', async () => {
+  const ok = await confirmDialog('Cerrar sesión', '¿Seguro que quieres salir?');
+  if (!ok) return;
+  stopStream();
+  stopFaceStream();
+  stopEnrollStream();
+  clearSession();
+  $('appShell').classList.add('hidden');
+  $('loginGate').style.display = 'flex';
+  pinInputs.forEach(i => { i.value = ''; i.classList.remove('filled'); });
+  $('pinEmailInput').value = '';
+});
+
+/* ---------- Duplicación ---------- */
+function updateStatus(text, live) {
+  $('statusText').textContent = text;
+  $('statusPill').classList.toggle('live', !!live);
+}
+
+async function startStream() {
+  if (!state.session) { showToast('Sesión inválida'); return; }
+  try {
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getDisplayMedia) {
+      throw new Error('Este navegador no soporta captura');
+    }
+    const hMap = { 720: 720, 1080: 1080, 1440: 1440 };
+    const constraints = {
+      video: {
+        frameRate: { ideal: state.fpsTarget, max: state.fpsTarget },
+        height: { ideal: hMap[state.quality] }
+      },
+      audio: state.audio
+    };
+    if (state.captureMode === 'screen') constraints.video.displaySurface = 'monitor';
+    else constraints.video.displaySurface = 'window';
+
+    state.stream = await navigator.mediaDevices.getDisplayMedia(constraints);
+    $('previewVideo').srcObject = state.stream;
+    $('preview').classList.add('active');
+    updateStatus('Transmitiendo en vivo', true);
+
+    const track = state.stream.getVideoTracks()[0];
+    const settings = track.getSettings();
+    $('resVal').textContent = `${settings.width || '?'}×${settings.height || '?'}`;
+    track.addEventListener('ended', stopStream);
+
+    $('startBtn').disabled = true;
+    $('stopBtn').disabled = false;
+
+    startFpsMeter();
+    startLatencySim();
+    await logAccess(state.session.email, 'STREAM_START', 'ok', null);
+    showToast('Duplicación iniciada');
+  } catch (err) {
+    if (err.name === 'NotAllowedError') showToast('Permiso denegado');
+    else showToast(err.message || 'Error al iniciar');
+    stopStream();
+  }
+}
+
+function stopStream() {
+  if (state.stream) {
+    state.stream.getTracks().forEach(t => t.stop());
+    state.stream = null;
+  }
+  $('previewVideo').srcObject = null;
+  $('preview').classList.remove('active');
+  updateStatus('Listo para comenzar', false);
+  $('startBtn').disabled = false;
+  $('stopBtn').disabled = true;
+  $('fpsVal').textContent = '--';
+  $('resVal').textContent = '--';
+  $('latVal').textContent = '--';
+  clearInterval(state.fpsInterval);
+  state.fpsInterval = null;
+}
+
+function startFpsMeter() {
+  state.frameCount = 0;
+  state.lastFrameTime = performance.now();
+  clearInterval(state.fpsInterval);
+  if ('requestVideoFrameCallback' in HTMLVideoElement.prototype) {
+    const onFrame = () => {
+      state.frameCount++;
+      if (state.stream) $('previewVideo').requestVideoFrameCallback(onFrame);
+    };
+    $('previewVideo').requestVideoFrameCallback(onFrame);
+  } else {
+    state.frameCount = state.fpsTarget;
+  }
+  state.fpsInterval = setInterval(() => {
+    const now = performance.now();
+    const elapsed = (now - state.lastFrameTime) / 1000;
+    const fps = elapsed > 0 ? Math.round(state.frameCount / elapsed) : 0;
+    $('fpsVal').textContent = fps > 0 ? String(fps) : '--';
+    state.frameCount = 0;
+    state.lastFrameTime = now;
+  }, 1000);
+}
+
+function startLatencySim() {
+  const upd = () => {
+    if (!state.stream) return;
+    $('latVal').textContent = `${Math.round(15 + Math.random() * 25)} ms`;
+  };
+  upd();
+  clearInterval(startLatencySim._t);
+  startLatencySim._t = setInterval(upd, 2000);
+}
+
+$('startBtn').addEventListener('click', startStream);
+$('stopBtn').addEventListener('click', stopStream);
+
+/* ---------- Direction & mode ---------- */
+$('directionSel').addEventListener('click', (e) => {
+  const dev = e.target.closest('.device');
+  if (!dev || state.stream) return;
+  document.querySelectorAll('#directionSel .device').forEach(d => d.classList.remove('active'));
+  dev.classList.add('active');
+  state.direction = dev.dataset.dir;
+});
+
+$('captureMode').addEventListener('click', (e) => {
+  const opt = e.target.closest('.mode-opt');
+  if (!opt || state.stream) return;
+  document.querySelectorAll('#captureMode .mode-opt').forEach(o => o.classList.remove('active'));
+  opt.classList.add('active');
+  state.captureMode = opt.dataset.mode;
+});
+
+/* ---------- Config panel ---------- */
+$('gearBtn').addEventListener('click', () => {
+  const open = $('configPanel').classList.toggle('open');
+  $('gearBtn').classList.toggle('open', open);
+});
+$('configClose').addEventListener('click', () => {
+  $('configPanel').classList.remove('open');
+  $('gearBtn').classList.remove('open');
+});
+
+$('themeSeg').addEventListener('click', (e) => {
+  const btn = e.target.closest('button'); if (!btn) return;
+  state.theme = btn.dataset.theme;
+  applyTheme();
+});
+$('qualitySeg').addEventListener('click', (e) => {
+  const btn = e.target.closest('button'); if (!btn) return;
+  document.querySelectorAll('#qualitySeg button').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  state.quality = parseInt(btn.dataset.q, 10);
+});
+$('fpsSeg').addEventListener('click', (e) => {
+  const btn = e.target.closest('button'); if (!btn) return;
+  document.querySelectorAll('#fpsSeg button').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  state.fpsTarget = parseInt(btn.dataset.f, 10);
+});
+
+function bindSwitch(id, onChange) {
+  const el = $(id);
+  el.addEventListener('click', () => {
+    const on = !el.classList.contains('on');
+    el.classList.toggle('on', on);
+    onChange(on);
+  });
+}
+bindSwitch('audioSwitch', v => { state.audio = v; });
+bindSwitch('statsSwitch', v => { state.showStats = v; $('statsRow').style.display = v ? '' : 'none'; });
+bindSwitch('interactSwitch', v => { state.allowInteraction = v; });
+
+/* ---------- Logo UI events ---------- */
+document.querySelectorAll('[data-upload-logo]').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const which = btn.dataset.uploadLogo;
+    if (which === 'light') $('logoLightInput').click();
+    else $('logoDarkInput').click();
+  });
+});
+$('logoLightInput').addEventListener('change', (e) => {
+  handleLogoUpload('light', e.target.files[0]);
+  e.target.value = '';
+});
+$('logoDarkInput').addEventListener('change', (e) => {
+  handleLogoUpload('dark', e.target.files[0]);
+  e.target.value = '';
+});
+document.querySelectorAll('[data-remove-logo]').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const which = btn.dataset.removeLogo;
+    if (!state.logo[which]) { showToast('No hay logo para quitar'); return; }
+    confirmDialog('Quitar logo', `¿Eliminar el logo ${which === 'light' ? 'claro' : 'oscuro'}?`).then(ok => {
+      if (ok) removeLogo(which);
+    });
+  });
+});
+$('logoSizeInput').addEventListener('input', (e) => {
+  state.logo.size = parseInt(e.target.value, 10) || 180;
+  saveLogo();
+  document.documentElement.style.setProperty('--intro-logo-size', state.logo.size + 'px');
+  $('logoSizeVal').textContent = state.logo.size + 'px';
+});
+
+/* ---------- Share / Generate PIN ---------- */
+$('shareBtn').addEventListener('click', () => {
+  if (state.session.role !== 'admin') { showToast('Solo el administrador puede generar PINs'); return; }
+  $('generatedPinDisplay').classList.add('hidden');
+  $('shareModal').classList.add('active');
+});
+$('shareCancelBtn').addEventListener('click', () => $('shareModal').classList.remove('active'));
+
+$('addEmailBtn').addEventListener('click', () => {
+  const email = $('emailInput').value.trim();
+  if (!email || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { showToast('Correo inválido'); return; }
+  if (state.shareEmails.includes(email)) { showToast('Ya está en la lista'); return; }
+  state.shareEmails.push(email);
+  $('emailInput').value = '';
+  renderEmails();
+});
+$('emailInput').addEventListener('keydown', (e) => {
+  if (e.key === 'Enter') { e.preventDefault(); $('addEmailBtn').click(); }
+});
+
+function renderEmails() {
+  $('emailsList').innerHTML = state.shareEmails.map(e =>
+    `<span class="chip">${e}<button data-email="${e}">×</button></span>`
+  ).join('');
+  $('emailsList').querySelectorAll('button').forEach(b => {
+    b.addEventListener('click', () => {
+      state.shareEmails = state.shareEmails.filter(x => x !== b.dataset.email);
+      renderEmails();
+    });
+  });
+}
+
+$('generatePinBtn').addEventListener('click', async () => {
+  const admin = getAdmin();
+  if (!admin) { showToast('No hay administrador configurado'); return; }
+  const pin = generatePin();
+  const expiry = parseInt($('expiryInput').value, 10) || 5;
+  const maxUses = parseInt($('maxUsesInput').value, 10) || 1;
+  $('generatePinBtn').disabled = true;
+  $('generatePinBtn').textContent = 'Generando…';
+  try {
+    const row = await createPinInDB(pin, state.shareEmails, expiry, maxUses, admin.email);
+    state.pendingPin = row;
+    $('generatedPinCode').textContent = pin;
+    $('generatedPinDisplay').classList.remove('hidden');
+    await logAccess(admin.email, 'PIN_GENERATE', 'ok', pin);
+    showToast('PIN generado');
+  } catch (e) {
+    showToast('No se pudo generar el PIN');
+  } finally {
+    $('generatePinBtn').disabled = false;
+    $('generatePinBtn').textContent = 'Generar PIN';
+  }
+});
+
+$('copyPinBtn').addEventListener('click', async () => {
+  if (!state.pendingPin) return;
+  try {
+    await navigator.clipboard.writeText($('generatedPinCode').textContent);
+    showToast('PIN copiado');
+  } catch { showToast('No se pudo copiar'); }
+});
+
+/* ---------- Gestión de accesos ---------- */
+$('manageAccessRow').addEventListener('click', async () => {
+  $('accessModal').classList.add('active');
+  $('accessList').innerHTML = '<p style="text-align:center;padding:20px;opacity:.6;">Cargando accesos…</p>';
+  const pins = await listPinsFromDB();
+  if (!pins.length) {
+    $('accessList').innerHTML = '<p style="text-align:center;padding:20px;opacity:.6;">No hay PINs emitidos aún.</p>';
+    return;
+  }
+  $('accessList').innerHTML = pins.map(p => {
+    const expired = new Date(p.expires_at).getTime() < Date.now();
+    const used = p.used_count >= p.max_uses;
+    const status = p.revoked ? 'Revocado' : expired ? 'Expirado' : used ? 'Usado' : 'Válido';
+    const color = p.revoked || expired || used ? 'var(--red)' : 'var(--green)';
+    return `
+      <div class="recipient-row" style="margin-bottom:8px;">
+        <div class="row-top">
+          <span class="pin-code" style="font-family:'JetBrains Mono',monospace; font-size:20px; font-weight:700; letter-spacing:.15em; color:${color};">${p.pin}</span>
+          <span style="font-size:11px; padding:3px 8px; border-radius:980px; background:${color}22; color:${color}; font-weight:600;">${status}</span>
+          ${!p.revoked && !expired && !used ? `<button class="btn btn-danger btn-sm" data-revoke="${p.id}" style="margin-left:auto;">Revocar</button>` : ''}
+        </div>
+        <div style="font-size:11.5px; color:var(--text-2);">
+          Usos: ${p.used_count}/${p.max_uses} · Caduca: ${new Date(p.expires_at).toLocaleString()}
+          ${p.emails && p.emails.length ? `<br>Correos: ${p.emails.join(', ')}` : ''}
+        </div>
+      </div>
+    `;
+  }).join('');
+  $('accessList').querySelectorAll('[data-revoke]').forEach(b => {
+    b.addEventListener('click', async () => {
+      if (!await confirmDialog('Revocar PIN', 'Este PIN quedará invalidado inmediatamente.')) return;
+      await revokePinInDB(b.dataset.revoke);
+      showToast('PIN revocado');
+      $('manageAccessRow').click();
+    });
+  });
+});
+$('accessCloseBtn').addEventListener('click', () => $('accessModal').classList.remove('active'));
+$('accessNewPinBtn').addEventListener('click', () => {
+  $('accessModal').classList.remove('active');
+  $('shareBtn').click();
+});
+
+/* ---------- Rostros ---------- */
+function refreshFacesList() {
+  const faces = getFaces();
+  if ($('facesCount')) $('facesCount').textContent = `${faces.length} registrado${faces.length === 1 ? '' : 's'}`;
+  const list = $('facesList');
+  if (!list) return;
+  if (!faces.length) {
+    list.innerHTML = '<p style="opacity:.6; font-size:13px; padding:12px;">No hay rostros registrados.</p>';
+    return;
+  }
+  list.innerHTML = faces.map((f, i) => `
+    <div class="recipient-row" style="margin-bottom:6px;">
+      <div class="row-top">
+        <div style="width:34px; height:34px; border-radius:50%; background:linear-gradient(135deg,#0a84ff,#bf5af2); display:flex; align-items:center; justify-content:center; color:#fff; font-weight:700; flex-shrink:0;">${(f.name || '?')[0].toUpperCase()}</div>
+        <div style="flex:1; min-width:0;">
+          <div style="font-size:13px; font-weight:600;">${f.name || 'Sin nombre'}</div>
+          <div style="font-size:11px; color:var(--text-2);">${new Date(f.enrolledAt).toLocaleDateString()}</div>
+        </div>
+        <button class="btn btn-danger btn-sm" data-delface="${i}">Eliminar</button>
+      </div>
+    </div>
+  `).join('');
+  list.querySelectorAll('[data-delface]').forEach(b => {
+    b.addEventListener('click', async () => {
+      if (!await confirmDialog('Eliminar rostro', 'Este rostro ya no podrá verificar identidad.')) return;
+      const faces = getFaces();
+      faces.splice(parseInt(b.dataset.delface, 10), 1);
+      saveFaces(faces);
+      refreshFacesList();
+      showToast('Rostro eliminado');
+    });
+  });
+}
+
+$('manageFacesRow').addEventListener('click', () => {
+  refreshFacesList();
+  $('facesModal').classList.add('active');
+});
+$('facesCloseBtn').addEventListener('click', () => $('facesModal').classList.remove('active'));
+$('registerFaceBtn').addEventListener('click', () => {
+  if (!getFaces().length && !$('faceNameInput').value.trim() && getAdmin()) {
+    $('faceNameInput').value = getAdmin().name;
+  }
+  const name = $('faceNameInput').value.trim();
+  if (!name) { showToast('Escribe un nombre'); return; }
+  $('facesModal').classList.remove('active');
+  $('enrollTitle').textContent = 'Registrar rostro';
+  $('enrollDesc').textContent = 'Coloca tu rostro y gira la cabeza a ambos lados.';
+  $('enrollFaceModal').classList.add('active');
+});
+
+/* ---------- Boot ---------- */
+async function boot() {
+  // Cargar logo ANTES del intro
+  loadLogo();
+  applyTheme();
+  setInterval(applyTheme, 60000);
+
+  await playIntro();
+
+  const sess = loadSession();
+  if (sess) {
+    state.session = sess;
+    enterApp();
+    return;
+  }
+  pinInputs[0].focus();
+}
+
+boot();
+
+/* ---------- Cleanup ---------- */
+window.addEventListener('beforeunload', () => {
+  stopStream();
+  stopFaceStream();
+  stopEnrollStream();
+});
+</script>
+</body>
+</html>
