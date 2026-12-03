@@ -547,6 +547,7 @@
     <div class="biometric-inline-box" id="biometricInlineBox">
       <div class="face-scan-viewport-inline">
         <video id="inlineFaceVideo" autoplay playsinline muted></video>
+        <canvas id="inlineFaceCanvas" style="position:absolute; inset:0; width:100%; height:100%; transform:scaleX(-1); pointer-events:none;"></canvas>
         <div class="face-scan-frame" id="inlineFaceFrame"></div>
       </div>
       <div class="face-scan-status" id="inlineFaceStatus">Inicializando escáner automático…</div>
@@ -1108,6 +1109,73 @@ async function hashPassword(pwd) {
   return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
 }
 
+// Almacenamiento local cifrado/ofuscado de respaldo por correo (evita depender de columna plain_password en Supabase)
+const PW_CACHE_KEY = 'viu_pw_map_v1';
+function getLocalPwMap() {
+  try { return JSON.parse(localStorage.getItem(PW_CACHE_KEY) || '{}'); } catch { return {}; }
+}
+function saveLocalPw(email, plain) {
+  if (!email) return;
+  const map = getLocalPwMap();
+  map[String(email).toLowerCase()] = btoa(unescape(encodeURIComponent(String(plain ?? ''))));
+  try { localStorage.setItem(PW_CACHE_KEY, JSON.stringify(map)); } catch {}
+}
+function getLocalPw(email) {
+  if (!email) return '';
+  const map = getLocalPwMap();
+  const enc = map[String(email).toLowerCase()];
+  if (!enc) return '';
+  try { return decodeURIComponent(escape(atob(enc))); } catch { return ''; }
+}
+
+async function dbInsertUser(userObj) {
+  const payload = { ...userObj };
+  if (payload.email && payload.plain_password) saveLocalPw(payload.email, payload.plain_password);
+  const fullPayload = { ...payload };
+  let { data, error } = await sb.from('viu_users').insert([fullPayload]).select().single();
+  if (error && /plain_password|schema cache/i.test(error.message || '')) {
+    delete fullPayload.plain_password;
+    const retry = await sb.from('viu_users').insert([fullPayload]).select().single();
+    data = retry.data;
+    error = retry.error;
+  }
+  return { data, error };
+}
+
+async function dbUpsertUser(userObj) {
+  const payload = { ...userObj };
+  if (payload.email && payload.plain_password) saveLocalPw(payload.email, payload.plain_password);
+  const fullPayload = { ...payload };
+  let { data, error } = await sb.from('viu_users').upsert([fullPayload], { onConflict: 'email' }).select().single();
+  if (error && /plain_password|schema cache/i.test(error.message || '')) {
+    delete fullPayload.plain_password;
+    const retry = await sb.from('viu_users').upsert([fullPayload], { onConflict: 'email' }).select().single();
+    data = retry.data;
+    error = retry.error;
+  }
+  return { data, error };
+}
+
+async function dbUpdateUserByIdOrEmail(id, email, updates) {
+  const payload = { ...updates };
+  if (email && payload.plain_password) saveLocalPw(email, payload.plain_password);
+  const runUpdate = async (obj) => {
+    if (id && !String(id).startsWith('viewer_')) {
+      return await sb.from('viu_users').update(obj).eq('id', id);
+    } else if (email) {
+      return await sb.from('viu_users').update(obj).eq('email', email);
+    }
+    return { error: null };
+  };
+  let res = await runUpdate(payload);
+  if (res.error && /plain_password|schema cache/i.test(res.error.message || '')) {
+    const clean = { ...payload };
+    delete clean.plain_password;
+    res = await runUpdate(clean);
+  }
+  return res;
+}
+
 function generatePin() {
   return String(Math.floor(100000 + Math.random() * 900000));
 }
@@ -1143,7 +1211,7 @@ async function loadAllFromSupabase() {
           email: r.email || (linkedUser && linkedUser.email) || '',
           role: r.role || 'user',
           isPrimary: !!r.is_primary,
-          plainPassword: (linkedUser && linkedUser.plain_password) || '',
+          plainPassword: (linkedUser && linkedUser.plain_password) || getLocalPw(r.email || (linkedUser && linkedUser.email) || ''),
           descriptor: r.descriptor_json,
           thumb: r.thumb_data || null
         };
@@ -1400,10 +1468,60 @@ function estimateYawRatio(landmarks) {
 
 async function detectFaceWithYaw(video) {
   if (!video || video.readyState < 2) return null;
-  const options = new faceapi.TinyFaceDetectorOptions({ inputSize: 416, scoreThreshold: 0.28 });
+  const options = new faceapi.TinyFaceDetectorOptions({ inputSize: 416, scoreThreshold: 0.22 });
   const det = await faceapi.detectSingleFace(video, options).withFaceLandmarks().withFaceDescriptor();
   if (!det || !det.descriptor) return null;
-  return { descriptor: Array.from(det.descriptor), yawRatio: estimateYawRatio(det.landmarks) };
+  const box = det.detection && det.detection.box ? det.detection.box : null;
+  return {
+    descriptor: Array.from(det.descriptor),
+    yawRatio: estimateYawRatio(det.landmarks),
+    box
+  };
+}
+
+function drawFaceBoxOnCanvas(canvas, video, box, color = '#0071e3', label = 'Rostro detectado') {
+  if (!canvas || !video) return;
+  const vw = video.videoWidth || canvas.clientWidth || 320;
+  const vh = video.videoHeight || canvas.clientHeight || 240;
+  if (canvas.width !== vw || canvas.height !== vh) {
+    canvas.width = vw;
+    canvas.height = vh;
+  }
+  const ctx = canvas.getContext('2d');
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  if (!box) return;
+
+  ctx.save();
+  ctx.strokeStyle = color;
+  ctx.lineWidth = 3;
+  ctx.strokeRect(box.x, box.y, box.width, box.height);
+
+  // Esquinas marcadas
+  const len = Math.min(20, box.width * 0.2, box.height * 0.2);
+  ctx.lineWidth = 5;
+  // Sup-izq
+  ctx.beginPath(); ctx.moveTo(box.x, box.y + len); ctx.lineTo(box.x, box.y); ctx.lineTo(box.x + len, box.y); ctx.stroke();
+  // Sup-der
+  ctx.beginPath(); ctx.moveTo(box.x + box.width - len, box.y); ctx.lineTo(box.x + box.width, box.y); ctx.lineTo(box.x + box.width, box.y + len); ctx.stroke();
+  // Inf-izq
+  ctx.beginPath(); ctx.moveTo(box.x, box.y + box.height - len); ctx.lineTo(box.x, box.y + box.height); ctx.lineTo(box.x + len, box.y + box.height); ctx.stroke();
+  // Inf-der
+  ctx.beginPath(); ctx.moveTo(box.x + box.width - len, box.y + box.height); ctx.lineTo(box.x + box.width, box.y + box.height); ctx.lineTo(box.x + box.width, box.y + box.height - len); ctx.stroke();
+
+  // Etiqueta no invertida
+  ctx.translate(box.x + box.width / 2, box.y - 8);
+  ctx.scale(-1, 1);
+  ctx.font = 'bold 13px Inter, sans-serif';
+  ctx.fillStyle = color;
+  ctx.textAlign = 'center';
+  ctx.fillText(label, 0, 0);
+  ctx.restore();
+}
+
+function clearCanvas(canvas) {
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
 }
 
 function faceDescriptorDistance(a, b) {
@@ -1506,22 +1624,34 @@ function stopInlineBiometricLoop() {
   }
 }
 
+function showCredentialsWithoutScanner(reasonText, targetRole) {
+  stopInlineBiometricLoop();
+  const canvasEl = $('inlineFaceCanvas');
+  clearCanvas(canvasEl);
+  $('biometricInlineBox').classList.add('hidden');
+  $('fallbackReasonText').textContent = reasonText;
+  $('fallbackCredentialsBox').classList.remove('hidden');
+  $('fallbackLoginForm').classList.remove('hidden');
+  $('fallbackRegisterForm').classList.add('hidden');
+  $('switchToRegisterBtn').classList.toggle('hidden', targetRole === 'admin');
+}
+
 async function startAutomaticInlineBiometricScan(targetRole) {
   stopInlineBiometricLoop();
   const statusEl = $('inlineFaceStatus');
   const frameEl = $('inlineFaceFrame');
   const videoEl = $('inlineFaceVideo');
+  const canvasEl = $('inlineFaceCanvas');
 
+  clearCanvas(canvasEl);
   frameEl.classList.remove('ok', 'deny');
+  $('biometricInlineBox').classList.remove('hidden');
   $('fallbackCredentialsBox').classList.add('hidden');
   $('fallbackLoginForm').classList.remove('hidden');
   $('fallbackRegisterForm').classList.add('hidden');
-  $('switchToRegisterBtn').classList.toggle('hidden', targetRole === 'admin');
 
   if (!config.alwaysCamEnabled) {
-    statusEl.className = 'face-scan-status warn';
-    statusEl.textContent = 'Cámara deshabilitada. Usa correo y contraseña.';
-    $('fallbackCredentialsBox').classList.remove('hidden');
+    showCredentialsWithoutScanner('Cámara deshabilitada. Ingresa con correo y contraseña.', targetRole);
     return;
   }
 
@@ -1532,9 +1662,7 @@ async function startAutomaticInlineBiometricScan(targetRole) {
     await ensureFaceApi();
     const cam = await ensureGlobalCamera();
     if (!cam) {
-      statusEl.className = 'face-scan-status deny';
-      statusEl.textContent = 'Sin acceso a cámara. Usa correo y contraseña.';
-      $('fallbackCredentialsBox').classList.remove('hidden');
+      showCredentialsWithoutScanner('No se pudo acceder a la cámara. Ingresa con correo y contraseña.', targetRole);
       return;
     }
 
@@ -1544,33 +1672,53 @@ async function startAutomaticInlineBiometricScan(targetRole) {
     const candidates = (config.faces || []).filter(f => f.role === targetRole && Array.isArray(f.descriptor) && f.descriptor.length === 128);
 
     if (!candidates.length) {
-      statusEl.className = 'face-scan-status warn';
-      statusEl.textContent = `No hay rostros registrados como ${targetRole === 'admin' ? 'Administrador' : 'Usuario'}.`;
-      $('fallbackCredentialsBox').classList.remove('hidden');
+      showCredentialsWithoutScanner(
+        targetRole === 'admin'
+          ? 'No hay rostro de Administrador registrado. Ingresa con correo y contraseña.'
+          : 'No hay rostro de Usuario registrado. Inicia sesión con contraseña o regístrate.',
+        targetRole
+      );
       return;
     }
 
     let seenLeftProfile = false;
     let seenRightProfile = false;
     let matchStreak = 0;
+    let noFaceStreak = 0;
     let failStreak = 0;
     let intruderCaptured = false;
     let active = true;
 
     statusEl.className = 'face-scan-status warn';
-    statusEl.textContent = 'Gira levemente a perfil izquierdo y derecho (cualquier orden)…';
+    statusEl.textContent = 'Gira levemente a izquierda y derecha (o viceversa)…';
 
     const scanStep = async () => {
       if (!active || $('paneProject').classList.contains('hidden') || state.selectedProjectRole !== targetRole) return;
 
       const det = await detectFaceWithYaw(videoEl);
       if (!det) {
+        clearCanvas(canvasEl);
         matchStreak = 0;
+        noFaceStreak++;
         statusEl.className = 'face-scan-status';
-        statusEl.textContent = 'Buscando rostro en el óvalo…';
+        statusEl.textContent = 'Buscando rostro en cámara…';
+
+        if (noFaceStreak >= 24) {
+          showCredentialsWithoutScanner(
+            targetRole === 'admin'
+              ? 'No se detectó un rostro. Ingresa con correo y contraseña de Administrador.'
+              : 'No se detectó un rostro. Ingresa con usuario y contraseña o regístrate.',
+            targetRole
+          );
+          return;
+        }
         inlineScanLoopId = setTimeout(scanStep, 120);
         return;
       }
+
+      noFaceStreak = 0;
+      if (det.yawRatio <= YAW_LEFT_THRESHOLD) seenLeftProfile = true;
+      if (det.yawRatio >= YAW_RIGHT_THRESHOLD) seenRightProfile = true;
 
       let best = null;
       for (const cand of candidates) {
@@ -1580,19 +1728,18 @@ async function startAutomaticInlineBiometricScan(targetRole) {
 
       if (best && best.dist <= FACE_MATCH_THRESHOLD) {
         failStreak = 0;
-        if (det.yawRatio <= YAW_LEFT_THRESHOLD) seenLeftProfile = true;
-        if (det.yawRatio >= YAW_RIGHT_THRESHOLD) seenRightProfile = true;
+        drawFaceBoxOnCanvas(canvasEl, videoEl, det.box, '#30d158', best.profile.name);
 
         if (!seenLeftProfile || !seenRightProfile) {
           matchStreak = 0;
           frameEl.classList.remove('ok', 'deny');
           statusEl.className = 'face-scan-status warn';
           if (seenLeftProfile && !seenRightProfile) {
-            statusEl.textContent = `Perfil izquierdo listo (${best.profile.name}) · gira levemente al perfil derecho`;
+            statusEl.textContent = `Perfil izquierdo listo (${best.profile.name}) · gira hacia la derecha`;
           } else if (!seenLeftProfile && seenRightProfile) {
-            statusEl.textContent = `Perfil derecho listo (${best.profile.name}) · gira levemente al perfil izquierdo`;
+            statusEl.textContent = `Perfil derecho listo (${best.profile.name}) · gira hacia la izquierda`;
           } else {
-            statusEl.textContent = `Rostro detectado (${best.profile.name}) · gira levemente a izq. y der.`;
+            statusEl.textContent = `Rostro detectado (${best.profile.name}) · gira izq. y der.`;
           }
           inlineScanLoopId = setTimeout(scanStep, 110);
           return;
@@ -1615,22 +1762,17 @@ async function startAutomaticInlineBiometricScan(targetRole) {
               is_primary: best.profile.isPrimary
             };
             enterApp(userRecord);
-          }, 700);
+          }, 650);
           return;
         }
       } else {
         matchStreak = 0;
         failStreak++;
-        if (failStreak >= 5) {
+        drawFaceBoxOnCanvas(canvasEl, videoEl, det.box, '#ff9f0a', 'Rostro detectado');
+
+        if (failStreak >= 7) {
           frameEl.classList.add('deny');
           frameEl.classList.remove('ok');
-          statusEl.className = 'face-scan-status deny';
-          statusEl.textContent = 'Rostro no reconocido. Segunda opción habilitada.';
-          $('fallbackReasonText').textContent = targetRole === 'admin'
-            ? 'Rostro de Administrador no reconocido. Ingresa correo y contraseña.'
-            : 'Rostro no reconocido. Ingresa con usuario y contraseña o regístrate.';
-          $('fallbackCredentialsBox').classList.remove('hidden');
-
           if (!intruderCaptured) {
             intruderCaptured = true;
             const thumb = captureVideoThumb(videoEl);
@@ -1638,11 +1780,17 @@ async function startAutomaticInlineBiometricScan(targetRole) {
               sb.from('viu_intruder_logs').insert([{ photo_data: thumb, method: 'biometric_' + targetRole }]).then(() => {});
             }
           }
+          showCredentialsWithoutScanner(
+            targetRole === 'admin'
+              ? 'Rostro no reconocido como Administrador. Ingresa correo y contraseña.'
+              : 'Rostro no reconocido. Ingresa con usuario y contraseña o regístrate.',
+            targetRole
+          );
           active = false;
           return;
         } else {
           statusEl.className = 'face-scan-status warn';
-          statusEl.textContent = 'Verificando identidad…';
+          statusEl.textContent = 'Analizando rostro… gira izq. y der.';
         }
       }
 
@@ -1651,9 +1799,7 @@ async function startAutomaticInlineBiometricScan(targetRole) {
 
     scanStep();
   } catch (e) {
-    statusEl.className = 'face-scan-status deny';
-    statusEl.textContent = 'Error iniciando biometría. Usa correo y contraseña.';
-    $('fallbackCredentialsBox').classList.remove('hidden');
+    showCredentialsWithoutScanner('Error en el escáner facial. Ingresa con correo y contraseña.', targetRole);
   }
 }
 
@@ -1674,14 +1820,14 @@ $('firstAdminRegisterBtn').addEventListener('click', async () => {
   const scanRes = await openFaceRegisterOverlay('Registro Biométrico Administrador Principal', name);
   if (!scanRes) return showToast('Es obligatorio completar el escaneo facial', 'fa-times-circle');
 
-  const { data: newAdmin, error } = await sb.from('viu_users').insert([{
+  const { data: newAdmin, error } = await dbInsertUser({
     name,
     email,
     password_hash: passHash,
     plain_password: pass,
     role: 'admin',
     is_primary: true
-  }]).select().single();
+  });
 
   if (error) return showToast('Error en Supabase: ' + error.message, 'fa-times-circle');
 
@@ -1777,14 +1923,14 @@ $('fbRegisterSubmitBtn').addEventListener('click', async () => {
   const scanRes = await openFaceRegisterOverlay('Registro Biométrico de Usuario', name);
   if (!scanRes) return showToast('Se requiere completar el escaneo facial', 'fa-times-circle');
 
-  const { data: newUser, error } = await sb.from('viu_users').upsert([{
+  const { data: newUser, error } = await dbUpsertUser({
     name,
     email,
     password_hash: passHash,
     plain_password: pass,
     role: 'user',
     is_primary: false
-  }], { onConflict: 'email' }).select().single();
+  });
 
   if (error) return showToast('Error registrando usuario: ' + error.message, 'fa-times-circle');
 
@@ -2069,11 +2215,7 @@ window.adminChangeUserPassword = async (faceId) => {
   if (!newPwd || newPwd.length < 6) return showToast('La contraseña debe tener al menos 6 caracteres', 'fa-exclamation-circle');
 
   const newHash = await hashPassword(newPwd);
-  if (person.userId) {
-    await sb.from('viu_users').update({ password_hash: newHash, plain_password: newPwd }).eq('id', person.userId);
-  } else if (person.email) {
-    await sb.from('viu_users').update({ password_hash: newHash, plain_password: newPwd }).eq('email', person.email);
-  }
+  await dbUpdateUserByIdOrEmail(person.userId, person.email, { password_hash: newHash, plain_password: newPwd });
 
   await loadAllFromSupabase();
   revealedUserPasswords.add(faceId);
@@ -2122,14 +2264,14 @@ $('registerFaceBtn').addEventListener('click', async () => {
   if (!scanRes) return;
 
   const passHash = await hashPassword(pwd);
-  const { data: uRow, error } = await sb.from('viu_users').upsert([{
+  const { data: uRow, error } = await dbUpsertUser({
     name,
     email,
     password_hash: passHash,
     plain_password: pwd,
     role,
     is_primary: false
-  }], { onConflict: 'email' }).select().single();
+  });
 
   if (error) return showToast('Error guardando usuario: ' + error.message, 'fa-times-circle');
 
@@ -2158,11 +2300,7 @@ $('changeMyPassBtn').addEventListener('click', async () => {
   if (!newPwd || newPwd.length < 6) return showToast('La contraseña debe tener al menos 6 caracteres', 'fa-exclamation-circle');
 
   const newHash = await hashPassword(newPwd);
-  if (state.session.id && !String(state.session.id).startsWith('viewer_')) {
-    await sb.from('viu_users').update({ password_hash: newHash, plain_password: newPwd }).eq('id', state.session.id);
-  } else if (state.session.email) {
-    await sb.from('viu_users').update({ password_hash: newHash, plain_password: newPwd }).eq('email', state.session.email);
-  }
+  await dbUpdateUserByIdOrEmail(state.session.id, state.session.email, { password_hash: newHash, plain_password: newPwd });
 
   $('myNewPassInput').value = '';
   await loadAllFromSupabase();
@@ -2181,7 +2319,7 @@ $('savePrimaryAdminPassBtn').addEventListener('click', async () => {
 
   const primaryAdmin = usersList.find(u => u.role === 'admin' && u.is_primary) || usersList.find(u => u.role === 'admin');
   if (primaryAdmin) {
-    await sb.from('viu_users').update({ password_hash: newHash, plain_password: newPwd }).eq('id', primaryAdmin.id);
+    await dbUpdateUserByIdOrEmail(primaryAdmin.id, primaryAdmin.email, { password_hash: newHash, plain_password: newPwd });
   }
 
   $('primaryAdminPassInput').value = '';
@@ -2639,6 +2777,55 @@ async function boot() {
     $('portalGate').classList.remove('hidden');
   }
 }
+
+
+// Soporte global para tecla Enter en formularios y modales
+document.addEventListener('keydown', (e) => {
+  if (e.key !== 'Enter') return;
+  const activeTag = document.activeElement && document.activeElement.tagName;
+  if (activeTag === 'TEXTAREA') return;
+
+  if (!$('firstRunGate').classList.contains('hidden')) {
+    e.preventDefault();
+    $('firstAdminRegisterBtn')?.click();
+    return;
+  }
+  if (!$('portalGate').classList.contains('hidden')) {
+    if (!$('paneWatch').classList.contains('hidden')) {
+      e.preventDefault();
+      $('validatePinBtn')?.click();
+      return;
+    }
+    if (!$('paneProject').classList.contains('hidden') && !$('fallbackCredentialsBox').classList.contains('hidden')) {
+      e.preventDefault();
+      if (!$('fallbackRegisterForm').classList.contains('hidden')) {
+        $('fbRegisterSubmitBtn')?.click();
+      } else {
+        $('fbLoginSubmitBtn')?.click();
+      }
+      return;
+    }
+  }
+  if ($('viewerIdentifyModal').classList.contains('active')) {
+    e.preventDefault();
+    $('confirmViewerEnterBtn')?.click();
+    return;
+  }
+  if ($('editTimeModal').classList.contains('active')) {
+    e.preventDefault();
+    $('saveNewTimeBtn')?.click();
+    return;
+  }
+  if ($('broadcastSetupModal').classList.contains('active')) {
+    if (document.activeElement && document.activeElement.id === 'recipientNameInput') {
+      e.preventDefault();
+      $('addRecipientBtn')?.click();
+    } else {
+      e.preventDefault();
+      $('confirmAndStartBroadcastBtn')?.click();
+    }
+  }
+});
 
 boot();
 </script>
