@@ -1185,6 +1185,7 @@ async function dbInsertFace(faceRow) {
     email: faceRow.email || null,
     role: faceRow.role || 'user',
     is_primary: !!faceRow.is_primary,
+    face_descriptor: descArr,
     descriptor_json: descArr,
     descriptor: JSON.stringify(descArr),
     thumb_data: faceRow.thumb_data || null
@@ -1239,10 +1240,10 @@ async function loadAllFromSupabase() {
     if (settingsRow && settingsRow.config_json) {
       config = { ...DEFAULT_CONFIG, ...settingsRow.config_json };
     }
-    const { data: uRows } = await sb.from('viu_users').select('*').order('created_at', { ascending: true });
+    const { data: uRows } = await sb.from('viu_users').select('*');
     if (uRows) usersList = uRows;
 
-    const { data: fRows, error: fErr } = await sb.from('viu_faces').select('*').order('created_at', { ascending: true });
+    const { data: fRows, error: fErr } = await sb.from('viu_faces').select('*');
     if (fErr) {
       console.warn('Error leyendo viu_faces desde Supabase:', fErr.message);
     }
@@ -1269,7 +1270,7 @@ async function loadAllFromSupabase() {
         const bkp = backupFaces.find(b => (b.email && r.email && b.email.toLowerCase() === r.email.toLowerCase()) || b.name === r.name);
         const resolvedRole = r.role || (linkedUser && linkedUser.role) || (bkp && bkp.role) || (idx === 0 ? 'admin' : 'user');
         const resolvedPrimary = typeof r.is_primary === 'boolean' ? r.is_primary : ((linkedUser && linkedUser.is_primary) || (bkp && bkp.isPrimary) || (idx === 0 && resolvedRole === 'admin'));
-        const desc = parseDesc(r.descriptor_json) || parseDesc(r.descriptor) || (bkp && parseDesc(bkp.descriptor)) || null;
+        const desc = parseDesc(r.face_descriptor) || parseDesc(r.descriptor_json) || parseDesc(r.descriptor) || (bkp && parseDesc(bkp.descriptor)) || null;
         return {
           id: r.id,
           userId: r.user_id || (linkedUser && linkedUser.id) || null,
@@ -1288,6 +1289,23 @@ async function loadAllFromSupabase() {
         ...f,
         descriptor: parseDesc(f.descriptor)
       }));
+      saveLocalFacesBackup();
+    } else if (usersList.length > 0) {
+      const adminUsers = usersList.filter(u => u.role === 'admin');
+      config.faces = adminUsers.map((au, i) => {
+        const bkp = backupFaces.find(b => (b.email && au.email && b.email.toLowerCase() === au.email.toLowerCase()) || b.name === au.name);
+        return {
+          id: au.id,
+          userId: au.id,
+          name: au.name,
+          email: au.email || '',
+          role: 'admin',
+          isPrimary: au.is_primary !== undefined ? !!au.is_primary : i === 0,
+          plainPassword: au.plain_password || getLocalPw(au.email || ''),
+          descriptor: (bkp && parseDesc(bkp.descriptor)) || null,
+          thumb: (bkp && bkp.thumb) || null
+        };
+      });
       saveLocalFacesBackup();
     } else if (!fErr && (!fRows || fRows.length === 0) && usersList.length === 0) {
       config.faces = [];
@@ -1709,14 +1727,12 @@ function showCredentialsWithoutScanner(reasonText, targetRole) {
   $('fallbackCredentialsBox').classList.remove('hidden');
   $('fallbackLoginForm').classList.remove('hidden');
   $('fallbackRegisterForm').classList.add('hidden');
-  // En el portal público solo los usuarios pueden registrarse;
-  // cualquier administrador adicional debe ser registrado desde la sesión del Administrador Principal
+  // Solo los usuarios pueden registrarse aquí; en Administrador queda estrictamente oculto
   const regBtn = $('switchToRegisterBtn');
   if (regBtn) {
     if (targetRole === 'admin') {
       regBtn.classList.add('hidden');
       regBtn.style.display = 'none';
-      $('fallbackRegisterForm')?.classList.add('hidden');
     } else {
       regBtn.classList.remove('hidden');
       regBtn.style.display = '';
@@ -1949,6 +1965,7 @@ $('firstAdminRegisterBtn').addEventListener('click', async () => {
     console.warn('Error insertando rostro admin en Supabase:', faceInsertRes.error);
   }
 
+  // Asegurar presencia inmediata en memoria y respaldo local
   const localFaceObj = {
     id: (faceInsertRes && faceInsertRes.data && faceInsertRes.data.id) || ('local_admin_' + Date.now()),
     userId: newAdmin.id,
@@ -1965,11 +1982,6 @@ $('firstAdminRegisterBtn').addEventListener('click', async () => {
   saveLocalFacesBackup();
   await saveConfigToSupabase();
   await loadAllFromSupabase();
-  // Asegurar que el admin principal siga en config.faces incluso si viu_faces tardó en replicar
-  if (!(config.faces || []).some(f => f.role === 'admin' && f.email === email)) {
-    config.faces = [localFaceObj, ...(config.faces || [])];
-    await saveConfigToSupabase();
-  }
   renderFaceList();
 
   $('firstRunGate').classList.add('hidden');
@@ -2303,7 +2315,7 @@ function renderFaceList() {
           <div class="auth-person-info">
             <div class="auth-person-name">
               ${esc(a.name)}
-              ${a.isPrimary ? '<span class="badge-primary-admin">Administrador Principal</span>' : '<span class="badge-primary-admin">Administrador adicional</span>'}
+              ${a.isPrimary ? '<span class="badge-primary-admin">Administrador Principal</span>' : '<span class="badge-primary-admin">Administrador</span>'}
             </div>
             <div class="auth-person-email">${esc(a.email || 'Sin correo')}</div>
           </div>
@@ -2461,10 +2473,10 @@ $('registerFaceBtn').addEventListener('click', async () => {
   if (!email || !email.includes('@')) return showToast('Escribe un correo válido', 'fa-exclamation-circle');
   if (!pwd || pwd.length < 6) return showToast('Escribe una contraseña de mínimo 6 caracteres', 'fa-exclamation-circle');
 
-  const ok = await verifyPrimaryAdminPasswordPrompt(`registrar a ${name} como ${role === 'admin' ? 'Administrador adicional' : 'Usuario'}`);
+  const ok = await verifyPrimaryAdminPasswordPrompt(`registrar a ${name}`);
   if (!ok) return;
 
-  const scanRes = await openFaceRegisterOverlay(`Registrar rostro (${role === 'admin' ? 'Administrador adicional' : 'Usuario'})`, name);
+  const scanRes = await openFaceRegisterOverlay(`Registrar rostro (${role === 'admin' ? 'Administrador' : 'Usuario'})`, name);
   if (!scanRes) return;
 
   const passHash = await hashPassword(pwd);
